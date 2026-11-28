@@ -4,8 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Thủ Thành Huyền Thoại</title>
-<meta name="description" content="Xây tháp, chọn nhánh nâng cấp và chỉ huy anh hùng để giữ 6 vùng đất trước đạo quân bóng tối.">
+<meta name="description" content="Xây tháp, chọn nhánh nâng cấp và chỉ huy anh hùng để giữ 16 vùng đất trước đạo quân bóng tối.">
 <meta name="theme-color" content="#2b2017">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Thủ Thành">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
@@ -31,9 +35,18 @@ h1 small{display:block;font:600 14px 'Be Vietnam Pro',sans-serif;color:var(--mut
 .res{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .chip{display:inline-flex;align-items:center;gap:5px;background:#120d09;border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 6px;font-weight:800;white-space:nowrap}
 .chip svg{width:18px;height:18px}
-.tabs{display:flex;gap:2px;overflow-x:auto;padding:0 10px;border-bottom:2px solid var(--line);position:sticky;top:0;background:#2b2017;z-index:2}
-.tabs button{flex:none;padding:12px;min-height:44px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px}
-.tabs button.on{color:var(--gold);border-color:var(--gold)}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px 8px 0;border-bottom:2px solid var(--line);position:sticky;top:0;background:#2b2017;z-index:2;flex-shrink:0}
+#menu>*{flex-shrink:0}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 8px;min-height:56px;font-size:12.5px;white-space:nowrap;font-weight:700;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px;border-radius:10px 10px 0 0;line-height:1.1;text-align:center}
+.tabs button svg{width:24px;height:24px}
+.tabs button.on{color:var(--gold);border-color:var(--gold);background:#3b2c1f}
+.qk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.qk button{display:flex;align-items:center;gap:10px;text-align:left;background:var(--wood2);border:2px solid var(--line);border-radius:14px;padding:8px 10px;min-height:64px}
+.qk button:hover{border-color:var(--gold)}
+.qk img{width:44px;height:44px;border-radius:10px;flex:none}
+.qk .ics{display:flex;flex:none}.qk .ics svg{width:22px;height:22px;margin-right:-4px}
+.qk b{display:block;font-size:14px;line-height:1.2}
+.qk small{display:block;font-size:12.5px;color:var(--gold);font-weight:700}
 .tab{display:none;padding:16px}.tab.on{display:block}
 .maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .mc{position:relative;text-align:left;background:var(--wood2);border:2px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
@@ -70,6 +83,11 @@ h1 small{display:block;font:600 14px 'Be Vietnam Pro',sans-serif;color:var(--mut
 #hud{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#1a130d;border-bottom:2px solid var(--line)}
 #hud .sp{flex:1}
 #hud .chip{padding:3px 8px 3px 5px}
+.hb svg{width:20px;height:20px;margin:auto}
+.fsb{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:#120d09;border:1px solid var(--line)}
+.fsb svg{width:22px;height:22px}
+:fullscreen #app,:-webkit-full-screen #app{max-width:none}
+#fsTip{margin:0 16px 8px;padding:10px 12px;border-radius:12px;background:#241a12;border:1px solid var(--line);font-size:13.5px;color:var(--mut)}
 .hb{min-width:44px;height:40px;border-radius:10px;background:var(--wood3);border:1px solid var(--line);font-weight:800}
 #stage{flex:1;min-height:0;position:relative;display:grid;place-items:center;overflow:hidden;background:#120d09}
 #cv{display:block;touch-action:none;border-radius:4px;box-shadow:0 0 0 3px #4d3a28,0 10px 30px rgba(0,0,0,.6)}
@@ -108,9 +126,31 @@ h1 small{display:block;font:600 14px 'Be Vietnam Pro',sans-serif;color:var(--mut
 .card h2{margin:0 0 6px;font:700 34px/1.05 Philosopher,serif;color:var(--gold)}
 .card p{margin:4px 0;color:var(--mut)}
 .card .st{justify-content:center;gap:6px;margin:10px 0}.card .st svg{width:42px;height:42px}
+.card .btns.col{flex-direction:column}.card .btns.col .btn{width:100%}
 .card .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
 #bar{display:flex;flex-wrap:wrap;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#1a130d;border-top:2px solid var(--line);justify-content:space-between}
 .hgrp,.igrp{display:flex;gap:6px}
+#ring{position:absolute;z-index:4;width:0;height:0;display:none}
+#ring.on{display:block}
+#ring button{position:absolute;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:rgba(36,26,18,.96);border:2px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.5);animation:pop .14s ease-out both}
+#ring button img{width:34px;height:34px;margin-top:-4px}
+#ring button span{position:absolute;bottom:-9px;background:#120d09;border:1px solid var(--line);border-radius:8px;padding:0 5px;font-size:12px;font-weight:800;color:var(--gold);line-height:16px}
+#ring button.no{border-color:var(--line);opacity:.6}
+#ring button svg{width:26px;height:26px;margin-top:-4px}
+#ring button.sell{border-color:#c0604a;background:rgba(58,31,24,.96)}
+#ring button.armed{box-shadow:0 0 0 4px rgba(242,193,78,.55),0 4px 12px rgba(0,0,0,.5);background:#5a3f18}
+#tinfo{position:absolute;z-index:4;display:none;background:rgba(26,19,13,.96);border:1.5px solid var(--line);border-radius:12px;padding:6px 9px;box-shadow:0 6px 18px rgba(0,0,0,.45);max-width:220px;pointer-events:none}
+#tinfo.on{display:block}
+#tinfo .nm{display:flex;align-items:center;gap:6px;font:700 14px/1.2 Philosopher,serif;white-space:nowrap}
+#tinfo .pp{display:flex;gap:2px}#tinfo .pp i{width:6px;height:6px;border-radius:50%;background:#4d3a28}#tinfo .pp i.f{background:var(--gold)}
+#tinfo .ch{display:flex;flex-wrap:wrap;gap:3px 9px;margin-top:3px;font-size:13px;font-weight:700;white-space:nowrap}
+#tinfo .ch span{display:inline-flex;align-items:center;gap:3px}
+#tinfo .ch svg{width:13px;height:13px;color:var(--mut)}
+#tinfo .ch em{font-style:normal;color:#8be06a}
+#tinfo .ds{margin-top:3px;font-size:12.5px;line-height:1.3;color:var(--mut);white-space:normal}
+#tinfo .ds b{color:var(--gold)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){#ring button{animation:none}}
 .port{position:relative;width:52px;height:52px;border-radius:12px;background:#241a12;border:2px solid var(--line);overflow:hidden}
 .port.mv{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,193,78,.4)}
 .port img{width:100%;height:100%;display:block}
@@ -132,15 +172,16 @@ h1 small{display:block;font:600 14px 'Be Vietnam Pro',sans-serif;color:var(--mut
 <div id="app">
   <section id="menu" class="screen on">
     <header class="mh">
-      <h1>Thủ Thành<br>Huyền Thoại<small>Giữ vững 6 vùng đất trước đạo quân bóng tối</small></h1>
-      <div class="res"><span class="chip" id="mStars"></span><span class="chip" id="mGems"></span></div>
+      <h1>Thủ Thành<br>Huyền Thoại<small>Giữ vững 16 vùng đất trước đạo quân bóng tối</small></h1>
+      <div class="res"><span class="chip" id="mStars"></span><span class="chip" id="mGems"></span><button class="fsb fs-toggle" aria-label="Toàn màn hình" title="Toàn màn hình (F)"></button></div>
     </header>
+    <p id="fsTip" hidden>Trình duyệt này không hỗ trợ nút toàn màn hình. Mẹo: bấm Chia sẻ → <b>Thêm vào MH chính</b>, rồi mở game từ biểu tượng để chơi tràn màn hình.</p>
     <nav class="tabs" id="tabs">
-      <button class="on" data-tab="maps">Bản đồ</button>
-      <button data-tab="heroes">Anh hùng</button>
-      <button data-tab="shop">Cửa hàng</button>
-      <button data-tab="ups">Nâng cấp</button>
-      <button data-tab="guide">Hướng dẫn</button>
+      <button class="on" data-tab="maps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Bản đồ</button>
+      <button data-tab="heroes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 11l2 2 4-4"/></svg>Anh hùng</button>
+      <button data-tab="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 3h4v4l4 6a6 6 0 0 1-5 8h-2a6 6 0 0 1-5-8l4-6z"/><path d="M8 13h8"/></svg>Vật phẩm</button>
+      <button data-tab="ups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 20V6M6 12l6-6 6 6"/><path d="M5 21h14"/></svg>Nâng cấp</button>
+      <button data-tab="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6"/></svg>Hướng dẫn</button>
     </nav>
     <div class="tab on" id="tab-maps"></div>
     <div class="tab" id="tab-heroes"></div>
@@ -154,14 +195,17 @@ h1 small{display:block;font:600 14px 'Be Vietnam Pro',sans-serif;color:var(--mut
       <span class="chip" id="hLives"></span>
       <span class="chip" id="hWave"></span>
       <span class="sp"></span>
+      <button class="hb fs-toggle" aria-label="Toàn màn hình" title="Toàn màn hình (F)"></button>
       <button class="hb" id="bSpeed" aria-label="Tốc độ">x1</button>
-      <button class="hb" id="bPause" aria-label="Tạm dừng">II</button>
+      <button class="hb" id="bPause" aria-label="Menu và tạm dừng" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="#f5ecd9" stroke-width="2.6" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </div>
     <div id="stage">
       <canvas id="cv"></canvas>
       <button id="nextBtn" class="btn pri" hidden></button>
       <div id="banner"></div>
       <div id="sheet"></div>
+      <div id="ring" role="menu" aria-label="Xây tháp"></div>
+      <div id="tinfo" aria-live="polite"></div>
       <div id="modal"></div>
     </div>
     <div id="bar">
@@ -200,30 +244,71 @@ merc:'<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-1
 
 /* ---------- data ---------- */
 const MAPS=[
-{name:'Đồng cỏ xanh',waves:8,gold:260,mech:null,mt:'Vùng đất yên bình, một con đường.',
+{name:'Đồng cỏ xanh',waves:8,gold:260,mech:null,fx:{},vis:[],mt:'Vùng đất yên bình, một con đường.',
  pool:['grunt','runner','bat'],
  th:{g1:'#5d9a3d',g2:'#67a546',tuft:'#4a8030',path:'#d4b27c',edge:'#9a7a4a',decor:['tree','tree','rock']},
  paths:[[[2,-1],[2,3],[7,3],[7,7],[2,7],[2,10],[6,10],[6,14]]]},
-{name:'Rừng sương mù',waves:10,gold:300,mech:'fog',mt:'Sương mù: tầm bắn mọi tháp -15%.',
+{name:'Rừng sương mù',waves:10,gold:300,mech:'fog',fx:{range:.85},vis:['fog'],mt:'Sương mù: tầm bắn mọi tháp -15%.',
  pool:['grunt','runner','bat','knight'],
  th:{g1:'#3c6c33',g2:'#44773a',tuft:'#2d5426',path:'#8c6a44',edge:'#5e462c',decor:['pine','pine','tree']},
  paths:[[[8,-1],[8,2],[1,2],[1,6],[6,6],[6,9],[2,9],[2,12],[8,12],[8,14]]]},
-{name:'Sa mạc bão cát',waves:10,gold:320,mech:'storm',mt:'Bão cát định kỳ: tầm bắn -30% trong 6 giây.',
+{name:'Sa mạc bão cát',waves:10,gold:320,mech:'storm',fx:{storm:1},vis:[],mt:'Bão cát định kỳ: tầm bắn -30% trong 6 giây.',
  pool:['grunt','runner','knight','shaman','bat'],
  th:{g1:'#d8b26a',g2:'#e0bd78',tuft:'#c19a52',path:'#b08850',edge:'#8a6838',decor:['cactus','rock','cactus']},
  paths:[[[-1,2],[4,2],[4,5],[8,5],[8,9],[3,9],[3,12],[6,12],[6,14]]]},
-{name:'Núi tuyết',waves:12,gold:380,mech:'ice',mt:'Đường băng trơn: quái di chuyển nhanh hơn 20%.',
+{name:'Núi tuyết',waves:12,gold:380,mech:'ice',fx:{speed:1.2},vis:['snow'],mt:'Đường băng trơn: quái di chuyển nhanh hơn 20%.',
  pool:['grunt','runner','knight','splitter','bat','shaman'],
  th:{g1:'#dbe6ee',g2:'#e9f1f6',tuft:'#c3d3de',path:'#9fb6c8',edge:'#7a92a6',decor:['snowpine','snowpine','rock']},
  paths:[[[5,-1],[5,2],[1,2],[1,4],[8,4],[8,7],[1,7],[1,10],[7,10],[7,14]]]},
-{name:'Núi lửa',waves:12,gold:460,mech:'lava',mt:'Phun trào: 2 tháp ngẫu nhiên tê liệt 5 giây. Hai cổng quái.',
+{name:'Núi lửa',waves:12,gold:460,mech:'lava',fx:{lava:1},vis:['embers'],mt:'Phun trào: 2 tháp ngẫu nhiên tê liệt 5 giây. Hai cổng quái.',
  pool:['grunt','knight','shaman','splitter','golem','bat'],
  th:{g1:'#4a3530',g2:'#543b35',tuft:'#3a2824',path:'#2f2523',edge:'#1c1514',decor:['lava','rock','rock']},
  paths:[[[1,-1],[1,4],[4,4],[4,10],[7,10],[7,14]],[[8,-1],[8,7],[4,7],[4,10],[7,10],[7,14]]]},
-{name:'Lâu đài bóng tối',waves:14,gold:520,mech:'dark',mt:'Hào quang hắc ám: quái hồi 0.6% máu mỗi giây. Hai cổng quái.',
+{name:'Lâu đài bóng tối',waves:14,gold:520,mech:'dark',fx:{regen:.006},vis:['dark'],mt:'Hào quang hắc ám: quái hồi 0.6% máu mỗi giây. Hai cổng quái.',
  pool:['grunt','runner','knight','bat','shaman','splitter','golem'],
  th:{g1:'#3b3a4a',g2:'#434256',tuft:'#2e2d3a',path:'#6b6478',edge:'#4a4456',decor:['grave','deadtree','grave']},
  paths:[[[-1,1],[3,1],[3,5],[6,5],[6,9],[2,9],[2,12],[5,12],[5,14]],[[10,3],[8,3],[8,7],[6,7],[6,9],[2,9],[2,12],[5,12],[5,14]]]}
+,
+{name:'Đầm lầy độc',waves:14,gold:540,mech:'swamp',fx:{speed:.9,regen:.004},vis:['swamp'],mt:'Bùn lầy: quái chậm 10% nhưng tự hồi máu.',
+ pool:['grunt','knight','shaman','splitter','bat','golem'],
+ th:{g1:'#4b5e3a',g2:'#536843',tuft:'#3a4a2c',path:'#6e5a3a',edge:'#4a3c26',decor:['reed','mushroom','deadtree']},
+ paths:[[[1,-1],[1,3],[8,3],[8,6],[1,6],[1,9],[8,9],[8,12],[4,12],[4,14]]]},
+{name:'Hẻm núi gió',waves:14,gold:560,mech:'wind',fx:{speed:1.25},vis:['wind'],mt:'Gió thổi mạnh: quái nhanh hơn 25%. Hai cổng quái.',
+ pool:['grunt','runner','knight','bat','shaman','splitter'],
+ th:{g1:'#b5653a',g2:'#bf7044',tuft:'#9a5230',path:'#8a4a2a',edge:'#6a3418',decor:['rock','cactus','rock']},
+ paths:[[[-1,2],[3,2],[3,8],[6,8],[6,14]],[[10,5],[7,5],[7,8],[6,8],[6,14]]]},
+{name:'Rừng nấm đêm',hard:1.05,waves:15,gold:580,mech:'night',fx:{range:.85},vis:['night'],mt:'Đêm tối: tầm bắn mọi tháp -15%.',
+ pool:['grunt','runner','knight','bat','shaman','splitter','golem'],
+ th:{g1:'#28383e',g2:'#2e4148',tuft:'#1e2c30',path:'#55586a',edge:'#363846',decor:['mushroom','pine','mushroom']},
+ paths:[[[-1,1],[7,1],[7,4],[2,4],[2,7],[8,7],[8,10],[2,10],[2,12],[6,12],[6,14]]]},
+{name:'Sông băng',hard:1.1,waves:15,gold:600,mech:'blizzard',fx:{speed:1.15,storm:1},vis:['snow'],stormTxt:'Bão tuyết! Tầm bắn -30%',stormCol:'rgba(235,245,255,.35)',mt:'Băng trơn (+15% tốc độ quái), bão tuyết định kỳ, trùm giữa trận. Hai cổng.',
+ pool:['grunt','runner','knight','bat','shaman','splitter','golem'],
+ th:{g1:'#cfe0ea',g2:'#dde9f1',tuft:'#b4c9d6',path:'#8fa9be',edge:'#6c879c',decor:['snowpine','crystal','rock']},
+ paths:[[[2,-1],[2,6],[5,6],[5,14]],[[10,9],[8,9],[8,6],[5,6],[5,14]]]},
+{name:'Phế tích cổ',hard:1.05,waves:16,gold:620,mech:'armor',fx:{armor:.15},vis:[],mt:'Quái mặc giáp cổ: +15% giáp và kháng phép. Nên dùng Giả Kim phá giáp.',
+ pool:['grunt','runner','knight','bat','shaman','splitter','golem'],
+ th:{g1:'#7a7466',g2:'#837d6e',tuft:'#66604f',path:'#5e584c',edge:'#45403a',decor:['ruin','rock','ruin']},
+ paths:[[[5,-1],[5,2],[1,2],[1,6],[5,6],[5,4],[8,4],[8,9],[2,9],[2,12],[7,12],[7,14]]]},
+{name:'Hoang mạc pha lê',hard:1.15,waves:16,gold:640,mech:'crystal',fx:{storm:1,range:.95},vis:['sparkle'],stormTxt:'Bão pha lê! Tầm bắn -30%',stormCol:'rgba(200,150,240,.3)',mt:'Bão pha lê định kỳ, tầm bắn -5%. Hai cổng quái.',
+ pool:['grunt','runner','knight','bat','shaman','splitter','golem'],
+ th:{g1:'#c3a3d3',g2:'#ccaedb',tuft:'#a888ba',path:'#9a7ab0',edge:'#7a5a90',decor:['crystal','rock','crystal']},
+ paths:[[[-1,3],[4,3],[4,10],[7,10],[7,14]],[[10,1],[7,1],[7,7],[4,7],[4,10],[7,10],[7,14]]]},
+{name:'Núi lửa giận dữ',hard:1.3,waves:17,gold:780,mech:'lava2',fx:{lava:1,speed:1.1},vis:['embers'],mt:'Phun trào liên tục, quái nhanh hơn 10%. Hai cổng quái.',
+ pool:['grunt','runner','knight','bat','shaman','splitter','golem'],
+ th:{g1:'#3a2420',g2:'#432a25',tuft:'#2c1a17',path:'#2a201e',edge:'#170f0d',decor:['lava','rock','lava']},
+ paths:[[[1,-1],[1,6],[4,6],[4,11],[5,11],[5,14]],[[8,-1],[8,3],[4,3],[4,6],[4,11],[5,11],[5,14]]]},
+{name:'Thành phố ma',hard:1.0,waves:18,gold:820,mech:'ghost',fx:{regen:.006,range:.95},vis:['dark','night'],mt:'Linh hồn hồi máu cho quái 0.6%/giây, tầm bắn -5%. Hai cổng.',
+ pool:['grunt','runner','knight','bat','shaman','splitter','golem'],
+ th:{g1:'#2f2d3a',g2:'#36344a',tuft:'#24222e',path:'#5a5470',edge:'#3c3650',decor:['grave','ruin','deadtree']},
+ paths:[[[-1,2],[6,2],[6,5],[2,5],[2,9],[6,9],[6,14]],[[8,-1],[8,11],[6,11],[6,14]]]},
+{name:'Vực thẳm',hard:1.45,waves:18,gold:880,mech:'abyss',fx:{lava:1,regen:.005},vis:['dark','sparkle'],mt:'Vực sâu phun lửa và quái tự hồi máu. Ba cổng dồn về một lối.',
+ pool:['grunt','runner','knight','bat','shaman','splitter','golem'],
+ th:{g1:'#1e1a2a',g2:'#241f33',tuft:'#15121e',path:'#4a3f5e',edge:'#2e2640',decor:['crystal','grave','deadtree']},
+ paths:[[[2,-1],[2,4],[5,4],[5,7],[8,7],[8,10],[2,10],[2,12],[5,12],[5,14]],[[7,-1],[7,4],[5,4],[5,7],[8,7],[8,10],[2,10],[2,12],[5,12],[5,14]],[[-1,7],[5,7],[8,7],[8,10],[2,10],[2,12],[5,12],[5,14]]]},
+{name:'Ngai vàng Quỷ Vương',hard:1.55,waves:20,gold:960,mech:'final',fx:{lava:1,regen:.006,range:.9,armor:.1},vis:['dark','embers'],mt:'Trận cuối: mọi hiểm họa cùng lúc, hai trùm ở đợt cuối. Ba cổng.',
+ pool:['grunt','runner','knight','bat','shaman','splitter','golem'],
+ th:{g1:'#3a1418',g2:'#451a1e',tuft:'#2c0e11',path:'#5a2a2a',edge:'#3a1414',decor:['grave','lava','ruin']},
+ paths:[[[-1,1],[2,1],[2,6],[4,6],[4,9],[8,9],[8,12],[2,12],[2,14]],[[10,1],[7,1],[7,6],[4,6],[4,9],[8,9],[8,12],[2,12],[2,14]],[[4,-1],[4,6],[4,9],[8,9],[8,12],[2,12],[2,14]]]}
 ];
 const TW={
 archer:{name:'Tháp Cung',tag:'Nhanh · bắn quái bay',cost:70,air:1,
@@ -290,10 +375,10 @@ const ITEMS=[
 {id:'merc',n:'Lính đánh thuê',cost:20,ic:'merc',d:'3 chiến binh mạnh chặn đường 30 giây'}
 ];
 const UPS=[
-{id:'gold',n:'Kho báu',d:'+40 vàng khởi đầu mỗi cấp',c:[1,2,3]},
-{id:'dmg',n:'Rèn vũ khí',d:'+6% sát thương mọi tháp mỗi cấp',c:[2,3,4]},
-{id:'wall',n:'Tường thành',d:'+3 mạng mỗi cấp',c:[1,2,3]},
-{id:'hero',n:'Huấn luyện',d:'+10% máu và sát thương anh hùng mỗi cấp',c:[2,3,4]}
+{id:'gold',n:'Kho báu',d:'+40 vàng khởi đầu mỗi cấp',c:[1,2,3,4,5]},
+{id:'dmg',n:'Rèn vũ khí',d:'+6% sát thương mọi tháp mỗi cấp',c:[2,3,4,5,6]},
+{id:'wall',n:'Tường thành',d:'+3 mạng mỗi cấp',c:[1,2,3,4,5]},
+{id:'hero',n:'Huấn luyện',d:'+10% máu và sát thương anh hùng mỗi cấp',c:[2,3,4,5,6]}
 ];
 
 /* ---------- save ---------- */
@@ -301,6 +386,7 @@ const KEY='thu_thanh_save_v1';
 let save={stars:[0,0,0,0,0,0],spent:0,gems:30,heroes:['sword','archer'],hero:'sword',items:{bomb:2,freeze:1,potion:1,gold:1,merc:1},up:{gold:0,dmg:0,wall:0,hero:0}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.stars)){const it=Object.assign({},save.items,s.items),up=Object.assign({},save.up,s.up);save=Object.assign(save,s,{items:it,up})}}catch(e){}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+while(save.stars.length<MAPS.length)save.stars.push(0);
 const starsAvail=()=>save.stars.reduce((a,b)=>a+b,0)-save.spent;
 
 /* ---------- helpers ---------- */
@@ -338,6 +424,10 @@ function drawDecor(g,d){
  case'cactus':g.fillStyle='#4f8f45';rr(g,x-.08,y-.38*s,.16,.62*s,.08);g.fill();rr(g,x-.26,y-.2*s,.1,.24,.05);g.fill();rr(g,x+.16,y-.3*s,.1,.22,.05);g.fill();g.fillRect(x-.2,y-.02,.14,.07);g.fillRect(x+.06,y-.12,.14,.07);break;
  case'lava':ell(g,x,y,.42*s,.3*s,'#2a1a14');ell(g,x,y,.34*s,.23*s,'#ff6a1a');ell(g,x-.05,y-.03,.2*s,.12*s,'#ffd24a');break;
  case'grave':g.fillStyle='#7d7a88';rr(g,x-.15,y-.32*s,.3,.5*s,.12);g.fill();line(g,x,y-.22*s,x,y-.02,'#4e4b58',.04);line(g,x-.07,y-.15*s,x+.07,y-.15*s,'#4e4b58',.04);ell(g,x,y+.2,.24,.06,'#2c2b36');break;
+ case'reed':for(let k=-1;k<=1;k++){line(g,x+k*.12,y+.2,x+k*.16,y-.3*s,'#5a6a34',.04);ell(g,x+k*.16,y-.32*s,.035,.09,'#6a4a2a')}break;
+ case'mushroom':g.fillStyle='#e8dcc8';g.fillRect(x-.05,y-.08,.1,.26);g.fillStyle=d.y%2?'#c0392b':'#7a5ad0';g.beginPath();g.arc(x,y-.08,.22*s,Math.PI,0);g.fill();circ(g,x-.08,y-.17,.03,'#fff');circ(g,x+.07,y-.13,.025,'#fff');break;
+ case'crystal':for(const[k,h,c]of[[-.13,.32,'#9a6ad0'],[.0,.48,'#c79cff'],[.14,.3,'#7fd3ff']]){g.fillStyle=c;g.beginPath();g.moveTo(x+k-.07,y+.18);g.lineTo(x+k,y+.18-h*s);g.lineTo(x+k+.07,y+.18);g.closePath();g.fill()}break;
+ case'ruin':g.fillStyle='#8f897a';g.fillRect(x-.24,y-.3*s,.14,.5*s);g.fillRect(x+.08,y-.12,.14,.32);g.fillStyle='#a8a292';g.fillRect(x-.27,y-.34*s,.2,.06);g.fillRect(x-.3,y+.14,.6,.08);break;
  case'deadtree':g.lineCap='round';line(g,x,y+.25,x,y-.25,'#3d302a',.09);line(g,x,y-.05,x-.22,y-.3,'#3d302a',.06);line(g,x,y-.15,x+.2,y-.38,'#3d302a',.06);line(g,x-.12,y-.18,x-.2,y-.42,'#3d302a',.04);break;
  }
 }
@@ -352,7 +442,7 @@ function renderBg(c,md,m,S){
  for(const p of md.paths){trace(p.pts);g.strokeStyle=th.edge;g.lineWidth=.98;g.stroke()}
  for(const p of md.paths){trace(p.pts);g.strokeStyle=th.path;g.lineWidth=.8;g.stroke()}
  let q=0;for(const k of md.ps){const[cx,cy]=k.split(',').map(Number);const n=md.noise[(cy*COLS+cx)%md.noise.length];q++;g.globalAlpha=.35;circ(g,cx+.25+n*.5,cy+.3+((q*.37)%1)*.4,.04,th.edge);circ(g,cx+.7-n*.3,cy+.65,.03,th.edge);g.globalAlpha=1}
- if(m.mech==='lava'){for(const k of md.ps){const[cx,cy]=k.split(',').map(Number);if(md.noise[cy*COLS+cx]<.3){g.globalAlpha=.5;line(g,cx+.3,cy+.4,cx+.6,cy+.55,'#ff6a1a',.03);g.globalAlpha=1}}}
+ if(m.fx.lava){for(const k of md.ps){const[cx,cy]=k.split(',').map(Number);if(md.noise[cy*COLS+cx]<.3){g.globalAlpha=.5;line(g,cx+.3,cy+.4,cx+.6,cy+.55,'#ff6a1a',.03);g.globalAlpha=1}}}
  [...md.deco].sort((a,b)=>a.y-b.y).forEach(d=>drawDecor(g,d));
  const ins=p=>[clamp(p[0],.45,COLS-.45),clamp(p[1],.45,ROWS-.45)];
  for(const p of md.paths){const[x,y]=ins(p.pts[0]);ell(g,x,y,.42,.42,'#1a0e24');g.strokeStyle='#9a5ad8';g.lineWidth=.06;g.beginPath();g.arc(x,y,.36,0,TAU);g.stroke();ell(g,x,y,.22,.22,'#4a2370')}
@@ -435,28 +525,29 @@ function startGame(i){
  G={mi:i,m,md,paths:md.paths,grid:md.grid.slice(),gold:m.gold+save.up.gold*40,lives:20+save.up.wall*3,wave:0,queue:[],spawnT:0,nextT:-1,
   towers:[],enemies:[],proj:[],parts:[],rings:[],texts:[],units:[],mines:[],turrets:[],timers:[],t:0,speed:1,paused:false,over:false,
   mechT:0,storm:0,sel:null,heroMove:false,buffAll:0,buffAllT:0,hpMul:1,atkMul:1,pRot:0,dmgUp:save.up.dmg*.06,started:false,shake:0,flash:null};
- G.maxLives=G.lives;G.hero=mkHero(save.hero);
+ G.maxLives=G.lives;G.hero=mkHero(save.hero);G.brush=null;G.hover=null;
  show('game');resize();buildBar();closeSheet();hideModal();
  banner(m.name,2.2);setTimeout(()=>{if(G&&!G.started)banner('Chạm ô cỏ để xây tháp',2.5)},2400);
 }
 function mkHero(id){const d=HEROES.find(h=>h.id===id)||HEROES[0];const p=pointAt(G.paths[0],.55);const hm=1+save.up.hero*.1;
  return{isHero:1,d,x:p.x,y:p.y,hx:p.x,hy:p.y,hp:d.hp*hm,max:d.hp*hm,dmg:d.dmg*hm,arm:d.arm,rate:d.rate,lvl:1,xp:0,cd:[0,0],tgt:null,atkT:0,rCd:0,dead:false,resp:0,respT:12,inv:0,noMelee:!!d.ranged,walking:false,leash:1.1,spd:2.6,face:1,swing:0}}
 const stat=t=>t.br>=0?TW[t.k].br[t.br]:TW[t.k].lv[t.lvl];
-const rng=r=>r*(G.m.mech==='fog'?.85:1)*(G.storm?.7:1);
+const rng=r=>r*(G.m.fx.range||1)*(G.storm?.7:1);
 const skillMul=()=>(1+.15*(G.hero.lvl-1))*(1+save.up.hero*.1);
 
 /* ---------- waves ---------- */
 function genWave(mi,w){
  const m=MAPS[mi],last=w===m.waves-1,list=[];
- const pool=m.pool.filter(k=>Math.max(k==='golem'?3:0,(UNLOCK[k]||0)-Math.floor(mi/2))<=w);
- let budget=7+w*3.5+mi*2;
+ const pool=m.pool.filter(k=>Math.max(k==='golem'?3:0,(UNLOCK[k]||0)-Math.min(3,Math.floor(mi/2)))<=w);
+ let budget=7+w*3.5+mi*2*Math.min(1,(w+1)/6);
  while(budget>0){const k=pool[Math.floor(rnd()*pool.length)];const g=1+Math.floor(rnd()*3);for(let j=0;j<g&&budget>0;j++){list.push({k,gap:k==='golem'?1.6:k==='runner'?.5:.75});budget-=WCOST[k]}list[list.length-1].gap+=.9}
- if(last){list.push({k:'boss',gap:2});for(let j=0;j<4;j++)list.push({k:'grunt',gap:.6})}
+ if(mi>=9&&w===Math.floor(m.waves/2))list.push({k:'boss',gap:2,bs:mi>=13?.45:.35});
+ if(last){list.push({k:'boss',gap:2});if(mi>=12)list.push({k:'boss',gap:3,bs:mi>=15?1:.6});for(let j=0;j<4;j++)list.push({k:'grunt',gap:.6})}
  return list;
 }
 function startWave(){
  if(G.wave>=G.m.waves)return;const w=G.wave;
- G.hpMul=(1+.11*w)*(1+.15*G.mi);G.atkMul=1+.06*w+.1*G.mi;
+ G.hpMul=(1+((G.m.hard||1)-1)*Math.min(1,w/6))*(1+(G.mi>=6?.09:.11)*w)*(1+(.15*Math.min(G.mi,5)+.1*Math.max(0,G.mi-5))*(G.mi>=6?.55+.45*Math.min(1,w/7):1));G.atkMul=1+.06*w+.1*G.mi;
  const hp=G.hpMul;const wasEmpty=!G.queue.length;
  G.queue=G.queue.concat(genWave(G.mi,w).map(q=>Object.assign(q,{hp})));
  if(wasEmpty)G.spawnT=.4;
@@ -464,8 +555,8 @@ function startWave(){
  for(const t of G.towers){const s=stat(t);if(s.income){G.gold+=s.income;txt(t.x,t.y-.6,'+'+s.income,'#f2c14e')}}
  banner(w===G.m.waves-1?'Đợt cuối! Trùm xuất hiện':'Đợt '+(w+1)+'/'+G.m.waves,1.6);
 }
-function spawn(k,pi,hpMul,at){
- const d=EN[k],P=G.paths[pi];const hm=k==='boss'?(900+G.mi*700)/d.hp:hpMul;
+function spawn(k,pi,hpMul,at,bs){
+ const d=EN[k],P=G.paths[pi];const hm=k==='boss'?(900+Math.min(G.mi,5)*700+Math.max(0,G.mi-5)*450)*(bs||1)/d.hp:hpMul;
  const e={k,d,pi,seg:0,prog:0,x:P.pts[0][0],y:P.pts[0][1],hp:d.hp*hm,max:d.hp*hm,spd:d.spd,slowF:0,slowT:0,stun:0,frz:0,burn:0,burnT:0,poi:[],shred:0,shredT:0,curse:0,blk:null,atkT:0,healT:2,sumT:6,dead:false,anim:rnd()*6,hitT:0,dirx:1,rem:P.total,id:++EID};
  if(at){e.seg=at.seg;e.prog=Math.max(0,at.prog);e.x=at.x;e.y=at.y}
  G.enemies.push(e);return e;
@@ -474,12 +565,12 @@ function spawn(k,pi,hpMul,at){
 /* ---------- combat ---------- */
 function hurt(e,dmg,type,src){
  if(e.dead)return;let m=1;
- if(type==='phys')m=1-Math.max(0,e.d.arm-e.shred);else if(type==='magic')m=1-Math.max(0,e.d.mr-e.shred*.5);
+ const xa=G.m.fx.armor||0;if(type==='phys')m=1-Math.max(0,e.d.arm+xa-e.shred);else if(type==='magic')m=1-Math.max(0,e.d.mr+xa-e.shred*.5);
  if(e.curse)m*=1.25;e.hp-=dmg*m;if(type!=='true')e.hitT=.08;
  if(e.hp<=0)kill(e,src);
 }
 function kill(e,src){
- e.dead=true;const d=e.d,g=d.gold+(e.curse?1:0);G.gold+=g;txt(e.x,e.y-.3,'+'+g,'#f2c14e');burst(e.x,e.y-(d.fly?.3:0),d.col,10);
+ e.dead=true;const d=e.d,g=Math.round(d.gold*(1+.06*G.mi))+(e.curse?1:0);G.gold+=g;txt(e.x,e.y-.3,'+'+g,'#f2c14e');burst(e.x,e.y-(d.fly?.3:0),d.col,10);
  heroXp(d.gold*2+(d.boss?100:0));
  const h=G.hero;if(h.d.id==='sword'&&!h.dead&&dist(h,e)<1.6)h.hp=Math.min(h.max,h.hp+10);
  if(d.split)for(let i=0;i<2;i++){const s=spawn('slime',e.pi,G.hpMul,{seg:e.seg,prog:e.prog-i*.15,x:e.x+(i?.12:-.12),y:e.y+(i?.08:-.08)});s.anim=i*3}
@@ -559,7 +650,7 @@ function updTower(t,dt){
 function dropMine(t,R,dmg){if(G.mines.filter(m=>m.own===t).length>=4)return;const cells=[...G.md.ps].map(k=>k.split(',').map(Number)).filter(([c,r])=>Math.hypot(c+.5-t.x,r+.5-t.y)<=R);if(!cells.length)return;const[c,r]=cells[Math.floor(rnd()*cells.length)];G.mines.push({x:c+.3+rnd()*.4,y:r+.3+rnd()*.4,dmg,arm:.6,own:t})}
 
 /* ---------- player actions ---------- */
-function build(k,c,r){const D=TW[k];if(G.gold<D.cost||G.grid[r*COLS+c]!==0)return;G.gold-=D.cost;
+function build(k,c,r){const D=TW[k];if(G.grid[r*COLS+c]!==0)return;if(G.gold<D.cost){txt(c+.5,r+.4,'Thiếu vàng','#ff8a7a');return}G.gold-=D.cost;
  const t={k,c,r,x:c+.5,y:r+.5,lvl:0,br:-1,spent:D.cost,cd:0,ang:-1.2,buff:0,haste:0,dis:0,mineT:2};
  if(k==='barracks')mkSoldiers(t);G.towers.push(t);G.grid[r*COLS+c]=3;ring(t.x,t.y,.6,'#f2c14e');dust(t.x,t.y);closeSheet()}
 function upgrade(t){const D=TW[t.k],cost=D.up[t.lvl];if(t.lvl>=2||t.br>=0||G.gold<cost)return;G.gold-=cost;t.spent+=cost;t.lvl++;if(t.k==='barracks')applySoldierStats(t);ring(t.x,t.y,.6,'#f2c14e');openTower(t)}
@@ -610,10 +701,10 @@ function step(dt){
  if(G.shake>0)G.shake-=dt;if(G.flash){G.flash.t-=dt;if(G.flash.t<=0)G.flash=null}
  const mech=G.m.mech;
  if(G.started&&!G.over){
-  if(mech==='storm'){G.mechT+=dt;if(G.mechT>=30)G.mechT=0;const on=G.mechT>=24?1:0;if(on&&!G.storm)banner('Bão cát! Tầm bắn -30%',1.5);G.storm=on}
-  if(mech==='lava'){G.mechT+=dt;if(G.mechT>=32){G.mechT=0;const ts=[...G.towers].sort(()=>rnd()-.5).slice(0,2);ts.forEach(t=>{t.dis=5;explode(t.x,t.y,.5,0,'true',null,true,'#ff6a1a')});G.shake=.4;banner('Núi lửa phun trào!',1.5)}}
+  const fx=G.m.fx;if(fx.storm){G.stT=(G.stT||0)+dt;if(G.stT>=30)G.stT=0;const on=G.stT>=24?1:0;if(on&&!G.storm)banner(G.m.stormTxt||'Bão cát! Tầm bắn -30%',1.5);G.storm=on}
+  if(fx.lava){G.mechT+=dt;if(G.mechT>=(G.mi>=10?24:32)){G.mechT=0;const ts=[...G.towers].sort(()=>rnd()-.5).slice(0,2);ts.forEach(t=>{t.dis=5;explode(t.x,t.y,.5,0,'true',null,true,'#ff6a1a')});G.shake=.4;banner(G.mi===14?'Vực thẳm phun lửa!':'Núi lửa phun trào!',1.5)}}
  }
- if(G.queue.length){G.spawnT-=dt;if(G.spawnT<=0){const q=G.queue.shift();spawn(q.k,G.pRot++%G.paths.length,q.hp);G.spawnT=q.gap}}
+ if(G.queue.length){G.spawnT-=dt;if(G.spawnT<=0){const q=G.queue.shift();spawn(q.k,G.pRot++%G.paths.length,q.hp,null,q.bs);G.spawnT=q.gap}}
  else if(G.started&&G.nextT<0&&G.wave<G.m.waves)G.nextT=16;
  if(G.nextT>0){G.nextT-=dt;if(G.nextT<=0)startWave()}
  for(const e of G.enemies)e.curse=0;
@@ -652,12 +743,12 @@ function updEnemy(e,dt){
  if(e.burnT>0){e.burnT-=dt;hurt(e,e.burn*dt,'true','dot');if(e.dead)return;if(rnd()<dt*8)G.parts.push({x:e.x+(rnd()-.5)*.3,y:e.y-.2,vx:0,vy:-1.2,t:0,dur:.4,col:'#ff8a2a',s:.05,gr:0})}
  if(e.poi.length){let s=0;for(const p of e.poi){s+=p.d;p.t-=dt}e.poi=e.poi.filter(p=>p.t>0);hurt(e,s*dt,'true','dot');if(e.dead)return}
  if(e.shredT>0){e.shredT-=dt;if(e.shredT<=0)e.shred=0}
- if(G.m.mech==='dark')e.hp=Math.min(e.max,e.hp+e.max*.006*dt);
+ if(G.m.fx.regen)e.hp=Math.min(e.max,e.hp+e.max*G.m.fx.regen*dt);
  if(d.heal){e.healT-=dt;if(e.healT<=0){e.healT=2.5;let n=0;for(const o of G.enemies)if(!o.dead&&o!==e&&o.hp<o.max&&dist(o,e)<1.6){o.hp=Math.min(o.max,o.hp+o.max*.1);n++}if(n)ring(e.x,e.y,1.6,'#7aff9a')}}
  if(d.boss){e.sumT-=dt;if(e.sumT<=0){e.sumT=7;for(let i=0;i<3;i++)spawn('grunt',e.pi,G.hpMul,{seg:e.seg,prog:e.prog-.2*(i+1),x:e.x+(rnd()-.5)*.4,y:e.y+(rnd()-.5)*.4});ring(e.x,e.y,1,'#ff3a2a')}}
  if(e.stun>0){e.stun-=dt;return}
  if(e.blk){const b=e.blk;if(b.dead||b.tgt!==e)e.blk=null;else if(dist(b,e)<.65){e.atkT-=dt;if(e.atkT<=0){e.atkT=1;dmgUnit(b,d.atk*G.atkMul)}return}}
- let sp=e.spd*(G.m.mech==='ice'?1.2:1)*(1-e.slowF)*dt;const P=G.paths[e.pi].pts;
+ let sp=e.spd*(G.m.fx.speed||1)*(1-e.slowF)*dt;const P=G.paths[e.pi].pts;
  while(sp>0&&e.seg<P.length-1){const[tx,ty]=P[e.seg+1],dx=tx-e.x,dy=ty-e.y,ds=Math.hypot(dx,dy);
   if(ds<=sp){e.x=tx;e.y=ty;e.seg++;sp-=ds;e.prog+=ds}else{e.x+=dx/ds*sp;e.y+=dy/ds*sp;e.prog+=sp;if(Math.abs(dx)>.01)e.dirx=Math.sign(dx);sp=0}}
  if(e.seg>=P.length-1){e.dead=true;G.lives-=d.lv;G.shake=.25;txt(e.x,e.y-.6,'-'+d.lv+' mạng','#ff6a5a');if(G.lives<=0){G.lives=0;lose()}}
@@ -720,6 +811,8 @@ function draw(){
   else{const t=G.sel.t,s=stat(t);ctx.beginPath();ctx.arc(t.x,t.y,rng(s.range),0,TAU);ctx.fillStyle='rgba(255,255,255,.08)';ctx.fill();ctx.setLineDash([.15,.12]);ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=.04;ctx.stroke();ctx.setLineDash([]);
    if(t.rally){line(ctx,t.rally.x,t.rally.y+.1,t.rally.x,t.rally.y-.4,'#4a3220',.03);ctx.fillStyle='#e05a47';ctx.beginPath();ctx.moveTo(t.rally.x,t.rally.y-.4);ctx.lineTo(t.rally.x+.22,t.rally.y-.33);ctx.lineTo(t.rally.x,t.rally.y-.25);ctx.fill()}}
   ctx.strokeStyle='#f2c14e';ctx.lineWidth=.05;ctx.strokeRect(c+.04,r+.04,.92,.92)}
+ if(G.brush){const D=TW[G.brush];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(G.grid[r*COLS+c]===0){ctx.strokeStyle='rgba(255,236,170,.45)';ctx.lineWidth=.03;ctx.setLineDash([.1,.08]);ctx.strokeRect(c+.1,r+.1,.8,.8)}ctx.setLineDash([]);
+  const hv=G.hover;if(hv&&hv.c>=0&&hv.c<COLS&&hv.r>=0&&hv.r<ROWS&&G.grid[hv.r*COLS+hv.c]===0){const x=hv.c+.5,y=hv.r+.5,R=rng(D.lv[0].range);ctx.beginPath();ctx.arc(x,y,R,0,TAU);ctx.fillStyle=G.gold>=D.cost?'rgba(255,255,255,.08)':'rgba(255,80,60,.12)';ctx.fill();ctx.globalAlpha=.55;drawTowerShape(ctx,G.brush,x,y,0,-1,-1.2,tm);ctx.globalAlpha=1}}
  for(const m of G.mines){circ(ctx,m.x,m.y,.09,'#3a3a3a');circ(ctx,m.x,m.y-.02,.03,m.arm>0?'#666':(Math.sin(tm*8)>0?'#ff4a3a':'#7a2a2a'))}
  const L=[];
  for(const t of G.towers){L.push([t.y+.2,0,t]);if(t.sold)for(const u of t.sold)if(!u.dead)L.push([u.y,1,Object.assign(u,{br:t.br})])}
@@ -736,13 +829,18 @@ function draw(){
  for(const p of G.proj)drawProj(p);
  for(const r of G.rings){const k=r.t/r.dur;ctx.globalAlpha=1-k;ctx.strokeStyle=r.col;ctx.lineWidth=.06;ctx.beginPath();ctx.arc(r.x,r.y,r.r*(.3+.7*k),0,TAU);ctx.stroke()}ctx.globalAlpha=1;
  for(const p of G.parts){if(p.bolt){ctx.globalAlpha=1-p.t/p.dur;ctx.strokeStyle='#fff6c0';ctx.lineWidth=.08;ctx.beginPath();ctx.moveTo(p.x+.3,p.y-6);for(let i=1;i<6;i++)ctx.lineTo(p.x+(i%2?-.2:.2),p.y-6+i);ctx.lineTo(p.x,p.y);ctx.stroke();continue}ctx.globalAlpha=1-p.t/p.dur;circ(ctx,p.x,p.y,p.s,p.col)}ctx.globalAlpha=1;
- const mech=G.m.mech;
- if(mech==='fog')for(let i=0;i<7;i++){const x=(i*2.3+tm*.15*(1+i%3))%(COLS+4)-2,y=(i*3.1)%ROWS+.5;const gr=ctx.createRadialGradient(x,y,0,x,y,2.2);gr.addColorStop(0,'rgba(230,240,235,.22)');gr.addColorStop(1,'rgba(230,240,235,0)');ctx.fillStyle=gr;ctx.fillRect(x-2.2,y-2.2,4.4,4.4)}
- if(mech==='storm'&&G.storm){ctx.fillStyle='rgba(214,170,100,.3)';ctx.fillRect(0,0,COLS,ROWS);for(let i=0;i<40;i++){const x=(i*1.7+tm*6)%(COLS+2)-1,y=(i*.37*ROWS)%ROWS;line(ctx,x,y,x+.6,y+.05,'rgba(255,230,180,.5)',.03)}}
- if(mech==='ice')for(let i=0;i<40;i++){const x=(i*3.71+Math.sin(tm+i)*.3)%COLS,y=(i*1.37+tm*(.5+i%4*.15))%ROWS;ctx.globalAlpha=.8;circ(ctx,x,y,.035,'#fff')}
- if(mech==='lava')for(let i=0;i<25;i++){const x=(i*2.31)%COLS,y=ROWS-((i*1.9+tm*(.4+i%3*.2))%ROWS);ctx.globalAlpha=.7;circ(ctx,x+Math.sin(tm+i)*.2,y,.03,'#ff9a3a')}
+ const vis=G.m.vis;
+ if(vis.includes('fog'))for(let i=0;i<7;i++){const x=(i*2.3+tm*.15*(1+i%3))%(COLS+4)-2,y=(i*3.1)%ROWS+.5;const gr=ctx.createRadialGradient(x,y,0,x,y,2.2);gr.addColorStop(0,'rgba(230,240,235,.22)');gr.addColorStop(1,'rgba(230,240,235,0)');ctx.fillStyle=gr;ctx.fillRect(x-2.2,y-2.2,4.4,4.4)}
+ if(G.storm){ctx.fillStyle=G.m.stormCol||'rgba(214,170,100,.3)';ctx.fillRect(0,0,COLS,ROWS);for(let i=0;i<40;i++){const x=(i*1.7+tm*6)%(COLS+2)-1,y=(i*.37*ROWS)%ROWS;line(ctx,x,y,x+.6,y+.05,'rgba(255,230,180,.5)',.03)}}
+ if(vis.includes('snow'))for(let i=0;i<40;i++){const x=(i*3.71+Math.sin(tm+i)*.3)%COLS,y=(i*1.37+tm*(.5+i%4*.15))%ROWS;ctx.globalAlpha=.8;circ(ctx,x,y,.035,'#fff')}
+ if(vis.includes('embers'))for(let i=0;i<25;i++){const x=(i*2.31)%COLS,y=ROWS-((i*1.9+tm*(.4+i%3*.2))%ROWS);ctx.globalAlpha=.7;circ(ctx,x+Math.sin(tm+i)*.2,y,.03,'#ff9a3a')}
  ctx.globalAlpha=1;
- if(mech==='dark'){const gr=ctx.createRadialGradient(COLS/2,ROWS/2,3,COLS/2,ROWS/2,9);gr.addColorStop(0,'rgba(20,0,30,0)');gr.addColorStop(1,'rgba(30,0,40,.45)');ctx.fillStyle=gr;ctx.fillRect(0,0,COLS,ROWS)}
+ if(vis.includes('swamp'))for(let i=0;i<6;i++){const x=(i*2.7+tm*.12*(1+i%2))%(COLS+4)-2,y=(i*2.9)%ROWS+1;const gr=ctx.createRadialGradient(x,y,0,x,y,2);gr.addColorStop(0,'rgba(150,200,90,.2)');gr.addColorStop(1,'rgba(150,200,90,0)');ctx.fillStyle=gr;ctx.fillRect(x-2,y-2,4,4)}
+ if(vis.includes('wind'))for(let i=0;i<22;i++){const x=(i*2.13+tm*4*(1+i%3*.3))%(COLS+2)-1,y=(i*.731*ROWS)%ROWS;line(ctx,x,y,x+.5,y-.02,'rgba(255,235,210,.35)',.025)}
+ if(vis.includes('night')){ctx.fillStyle='rgba(5,10,30,.28)';ctx.fillRect(0,0,COLS,ROWS);for(let i=0;i<14;i++){const x=(i*3.3+Math.sin(tm*.7+i)*.6)%COLS,y=(i*2.1+Math.cos(tm*.5+i)*.5)%ROWS;ctx.globalAlpha=.5+.5*Math.sin(tm*3+i);circ(ctx,x,y,.04,'#d8ff8a')}ctx.globalAlpha=1}
+ if(vis.includes('sparkle'))for(let i=0;i<18;i++){const x=(i*2.77)%COLS,y=(i*1.61)%ROWS;ctx.globalAlpha=Math.max(0,Math.sin(tm*2+i*1.7));circ(ctx,x,y,.035,'#f4e0ff')}
+ ctx.globalAlpha=1;
+ if(vis.includes('dark')){const gr=ctx.createRadialGradient(COLS/2,ROWS/2,3,COLS/2,ROWS/2,9);gr.addColorStop(0,'rgba(20,0,30,0)');gr.addColorStop(1,'rgba(30,0,40,.45)');ctx.fillStyle=gr;ctx.fillRect(0,0,COLS,ROWS)}
  if(G.flash){ctx.fillStyle=G.flash.col+(G.flash.t*.6)+')';ctx.fillRect(0,0,COLS,ROWS)}
  if(G.heroMove){ctx.strokeStyle='#f2c14e';ctx.lineWidth=.05;ctx.setLineDash([.12,.1]);ctx.beginPath();ctx.arc(h.x,h.y,.45,0,TAU);ctx.stroke();ctx.setLineDash([])}
  ctx.setTransform(DPR,0,0,DPR,ox,oy);
@@ -758,24 +856,52 @@ function setH(id,html){if(cache[id]!==html){cache[id]=html;$(id).innerHTML=html}
 function show(s){$('menu').classList.toggle('on',s==='menu');$('game').classList.toggle('on',s==='game')}
 let banTo=0;function banner(s,d){const b=$('banner');b.textContent=s;b.classList.add('on');clearTimeout(banTo);banTo=setTimeout(()=>b.classList.remove('on'),d*1000)}
 function sheet(html,r){const s=$('sheet');s.innerHTML=html;s.classList.add('on');s.classList.toggle('top',r>=ROWS*.55)}
-function closeSheet(){$('sheet').classList.remove('on');if(G)G.sel=null}
+function closeSheet(){$('sheet').classList.remove('on');$('ring').classList.remove('on');$('tinfo').classList.remove('on');if(G){G.sel=null;G.armBr=-1}}
 function showModal(html){$('modal').innerHTML=html;$('modal').classList.add('on')}
 function hideModal(){$('modal').classList.remove('on')}
-function openBuild(c,r){G.sel={c,r,type:'build'};
- sheet(`<div class="sh-h"><b>Xây tháp</b><button class="x" data-close aria-label="Đóng">×</button></div><div class="tg">${Object.keys(TW).map(k=>{const D=TW[k];return`<button class="tb${G.gold<D.cost?' no':''}" data-build="${k}" data-cost="${D.cost}"><img src="${TICON[k+'-1']}" alt=""><b>${D.name}</b><em>${D.tag}</em><span>${IC.gold}${D.cost}</span></button>`}).join('')}</div>`,r)}
+function ringAt(c,r,R){const st=$('stage'),pad=30,cx=clamp(cv.offsetLeft+(c+.5)*T,R+pad,st.clientWidth-R-pad),cy=clamp(cv.offsetTop+(r+.5)*T,R+pad,st.clientHeight-R-pad);const ring=$('ring');ring.style.left=cx+'px';ring.style.top=cy+'px';return{cx,cy,ring}}
+function openRing(c,r){$('sheet').classList.remove('on');$('tinfo').classList.remove('on');G.sel={c,r,type:'build'};
+ const R=58,{ring}=ringAt(c,r,R);
+ ring.innerHTML=Object.keys(TW).map((k,i)=>{const a=-Math.PI/2+i*Math.PI/3,D=TW[k];return`<button style="left:${Math.round(Math.cos(a)*R)}px;top:${Math.round(Math.sin(a)*R)}px;animation-delay:${i*15}ms" class="${G.gold<D.cost?'no':''}" data-rb="${k}" data-cost="${D.cost}" aria-label="${D.name}, ${D.cost} vàng" title="${D.name} — ${D.tag}"><img src="${TICON[k+'-1']}" alt=""><span>${D.cost}</span></button>`}).join('');
+ ring.classList.add('on')}
+function setBrush(k){G.brush=G.brush===k?null:k;closeSheet();if(G.brush)banner(TW[k].name+': chạm ô cỏ để xây (Esc để thôi)',1.5)}
 function statText(t){const s=stat(t),D=TW[t.k];
  if(t.k==='barracks')return`3 lính · Máu ${s.shp} · Sát thương ${s.sdmg} · Giáp ${Math.round(s.sarm*100)}%${s.dodge?' · Né 30%':''}${s.crit?' · Chí mạng 25%':''}`;
  if(t.k==='temple')return`Tháp lân cận +${Math.round(s.buff*100)}% sát thương${s.haste?' · +15% tốc độ':''}${s.curse?' · Quái chịu thêm 25% sát thương':''} · Tầm ${s.range}`;
  let x=`Sát thương ${s.dmg}${s.multi?' ×'+s.multi+' mục tiêu':''} · ${(1/s.rate).toFixed(1)} đòn/giây · Tầm ${s.range}`;
  if(s.poison)x+=` · Độc ${s.poison}/giây`;if(s.income)x+=` · +${s.income} vàng/đợt`;if(t.buff)x+=` · Được ban phước +${Math.round(t.buff*100)}%`;
  return x+(D.air?'':' · Không bắn quái bay')}
-function openTower(t){G.sel={c:t.c,r:t.r,type:'tower',t};const D=TW[t.k];
- const name=t.br>=0?D.br[t.br].name:D.name,lvTxt=t.br>=0?'Cấp 4 · tối đa':'Cấp '+(t.lvl+1)+'/4';
- let acts='';
- if(t.br<0&&t.lvl<2){const c=D.up[t.lvl],nx=D.lv[t.lvl+1];acts+=`<button class="ab up${G.gold<c?' no':''}" data-up data-cost="${c}"><b>Nâng cấp ${IC.gold}${c}</b><small>${t.k==='barracks'?'Lính '+nx.shp+' máu':t.k==='temple'?'+'+Math.round(nx.buff*100)+'% sát thương':'Sát thương '+nx.dmg+', tầm '+nx.range}</small></button>`}
- else if(t.br<0)D.br.forEach((b,i)=>{acts+=`<button class="ab up${G.gold<b.cost?' no':''}" data-br="${i}" data-cost="${b.cost}"><b>${b.name} ${IC.gold}${b.cost}</b><small>${b.desc}</small></button>`});
- acts+=`<button class="ab sell" data-sell><b>Bán +${Math.floor(t.spent*.7)} ${IC.gold}</b><small>Hoàn lại 70%</small></button>`;
- sheet(`<div class="sh-h"><img src="${TICON[t.k+t.br]}" alt=""><b>${name}<small>${lvTxt}</small></b><button class="x" data-close aria-label="Đóng">×</button></div><p class="stats">${statText(t)}</p><div class="acts">${acts}</div>`,t.r)}
+const SI={
+dmg:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 13L12 4M10 3h3v3M2 11l3 3"/></svg>',
+spd:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 1L3 9h4l-1 6 6-8H8z"/></svg>',
+rng:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2"/></svg>',
+hp:'<svg viewBox="0 0 16 16"><path d="M8 14s-6-3.6-6-7.6A3.3 3.3 0 0 1 8 4.3a3.3 3.3 0 0 1 6 2.1C14 10.4 8 14 8 14z" fill="currentColor"/></svg>',
+arm:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 1.5l5.5 2v4.2c0 3.4-2.4 5.7-5.5 6.8-3.1-1.1-5.5-3.4-5.5-6.8V3.5z"/></svg>',
+buf:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 13V3M4 7l4-4 4 4"/></svg>',
+poi:'<svg viewBox="0 0 16 16"><path d="M8 1.5S3.5 7 3.5 10a4.5 4.5 0 0 0 9 0C12.5 7 8 1.5 8 1.5z" fill="currentColor"/></svg>',
+gold:'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="currentColor"/></svg>',
+up:'<svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6 11l6-6 6 6"/></svg>',
+sell:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#f2c14e" stroke="#a87a1a" stroke-width="2"/><path d="M12 8v8M9.5 10.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4" stroke="#7a5212" stroke-width="1.6" fill="none"/></svg>'};
+function chips(t,n){const s=stat(t),f=v=>Math.round(v*10)/10,c=(ic,v,nv,suf='')=>`<span title="">${SI[ic]}${v}${suf}${nv!=null&&nv!==false&&String(nv)!==String(v)?`<em>→${nv}${suf}</em>`:''}</span>`;
+ if(t.k==='barracks')return c('hp',s.shp,n&&n.shp)+c('dmg',s.sdmg,n&&n.sdmg)+c('arm',Math.round(s.sarm*100),n&&Math.round(n.sarm*100),'%');
+ if(t.k==='temple')return c('buf','+'+Math.round(s.buff*100),n&&('+'+Math.round(n.buff*100)),'%')+c('rng',s.range,n&&n.range);
+ let h=c('dmg',s.dmg+(s.multi?'×'+s.multi:''),n&&(n.dmg+(n.multi?'×'+n.multi:'')))+c('spd',f(1/s.rate),n&&f(1/n.rate),'/s')+c('rng',s.range,n&&n.range);
+ if(s.poison)h+=c('poi',s.poison,n&&n.poison,'/s');if(s.income)h+=c('gold','+'+s.income);return h}
+function openTower(t){$('sheet').classList.remove('on');G.sel={c:t.c,r:t.r,type:'tower',t};const D=TW[t.k];if(G.armBr===undefined)G.armBr=-1;
+ const R=56,{cx,cy,ring}=ringAt(t.c,t.r,R),pos=a=>`left:${Math.round(Math.cos(a)*R)}px;top:${Math.round(Math.sin(a)*R)}px`;
+ let html='',nx=null,ds='';
+ if(t.br<0&&t.lvl<2){const c=D.up[t.lvl];nx=D.lv[t.lvl+1];html+=`<button style="${pos(-Math.PI/2)}" class="${G.gold<c?'no':''}" data-up data-cost="${c}" aria-label="Nâng cấp, ${c} vàng" title="Nâng cấp">${SI.up}<span>${c}</span></button>`}
+ else if(t.br<0){D.br.forEach((b,i)=>{html+=`<button style="${pos(-Math.PI/2+(i?.62:-.62))}" class="${G.gold<b.cost?'no':''}${G.armBr===i?' armed':''}" data-br="${i}" data-cost="${b.cost}" aria-label="${b.name}, ${b.cost} vàng" title="${b.name}"><img src="${TICON[t.k+i]}" alt=""><span>${b.cost}</span></button>`});
+  if(G.armBr>=0){const b=D.br[G.armBr];nx=b;ds=`<b>${b.name}</b>: ${b.desc}. Chạm lại để chọn.`}else ds='Chọn nhánh: '+D.br.map(b=>`<b>${b.name}</b>`).join(' hoặc ')}
+ html+=`<button style="${pos(Math.PI/2)}" class="sell" data-sell aria-label="Bán, nhận ${Math.floor(t.spent*.7)} vàng" title="Bán (hoàn 70%)">${SI.sell}<span>+${Math.floor(t.spent*.7)}</span></button>`;
+ ring.innerHTML=html;ring.classList.add('on');
+ const name=t.br>=0?D.br[t.br].name:D.name,lv=t.br>=0?4:t.lvl+1;
+ if(t.buff&&!ds)ds=`Được ban phước +${Math.round(t.buff*100)}%`;if(!D.air&&!ds&&t.k!=='barracks')ds='Không bắn quái bay';
+ const ti=$('tinfo');ti.innerHTML=`<div class="nm">${name}<span class="pp">${[1,2,3,4].map(i=>`<i class="${i<=lv?'f':''}"></i>`).join('')}</span></div><div class="ch">${chips(t,nx)}</div>${ds?`<div class="ds">${ds}</div>`:''}`;
+ ti.classList.add('on');const st=$('stage'),w=ti.offsetWidth,h=ti.offsetHeight;
+ const side=cx+R+34+w<st.clientWidth-6?1:cx-R-34-w>6?-1:0;let x,y;
+ if(side){x=side>0?cx+R+32:cx-R-32-w;y=clamp(cy-h/2,6,st.clientHeight-h-6)}else{x=clamp(cx-w/2,6,st.clientWidth-w-6);y=cy-R-34-h>6?cy-R-34-h:cy+R+34}
+ ti.style.left=x+'px';ti.style.top=y+'px'}
 function buildBar(){const h=G.hero;$('hImg').src=HICON[h.d.id];
  [0,1].forEach(i=>{$('sk'+i).querySelector('span').textContent=h.d.sk[i].n;$('sk'+i).setAttribute('aria-label',h.d.sk[i].n+': '+h.d.sk[i].d)});buildItems()}
 function buildItems(){$('items').innerHTML=ITEMS.map(it=>`<button class="it${(save.items[it.id]||0)<=0?' no':''}" data-item="${it.id}" aria-label="${it.n}: ${it.d}">${IC[it.ic]}<b>${save.items[it.id]||0}</b></button>`).join('')}
@@ -788,35 +914,38 @@ function updUI(){
  const nb=$('nextBtn');let html='',cls='btn pri';
  if(!G.started){html='Bắt đầu trận đánh';cls+=' pulse'}else if(G.nextT>0&&G.wave<G.m.waves)html=`Gọi đợt ${G.wave+1} sớm +${Math.ceil(G.nextT)*2}${IC.gold}`;
  nb.hidden=!html||G.over;nb.className=cls;setH('nextBtn',html);
- if(++uiTick%8===0)for(const b of $('sheet').querySelectorAll('[data-cost]'))b.classList.toggle('no',G.gold<+b.dataset.cost);
+ if(++uiTick%8===0)for(const b of document.querySelectorAll('#sheet [data-cost],#ring [data-cost]'))b.classList.toggle('no',G.gold<+b.dataset.cost);
 }
 function win(){G.over=true;closeSheet();const r=G.lives/G.maxLives,st=r>=.9?3:r>=.5?2:1;const gems=10+G.mi*5+st*5;
  save.stars[G.mi]=Math.max(save.stars[G.mi],st);save.gems+=gems;persist();const next=G.mi+1<MAPS.length;
- showModal(`<div class="card"><h2>Chiến thắng!</h2><p>${G.m.name} đã được bảo vệ</p><div class="st">${[0,1,2].map(i=>i<st?IC.star:IC.starO).join('')}</div><p>+${gems} kim cương · còn ${G.lives} mạng</p><div class="btns"><button class="btn" data-act="menu">Bản đồ</button><button class="btn" data-act="retry">Chơi lại</button>${next?'<button class="btn pri" data-act="next">Map tiếp</button>':''}</div></div>`)}
+ showModal(`<div class="card"><h2>Chiến thắng!</h2><p>${G.m.name} đã được bảo vệ</p><div class="st">${[0,1,2].map(i=>i<st?IC.star:IC.starO).join('')}</div><p>+${gems} kim cương · còn ${G.lives} mạng</p><div class="btns"><button class="btn" data-act="menu">Menu chính</button><button class="btn" data-act="retry">Chơi lại</button>${next?'<button class="btn pri" data-act="next">Map tiếp</button>':''}</div></div>`)}
 function lose(){if(G.over)return;G.over=true;closeSheet();save.gems+=3;persist();
- showModal(`<div class="card"><h2>Thất thủ</h2><p>Thành đã vỡ ở đợt ${G.wave}/${G.m.waves}.</p><p>+3 kim cương an ủi. Thử nâng cấp tháp hoặc mua vật phẩm.</p><div class="btns"><button class="btn" data-act="menu">Bản đồ</button><button class="btn pri" data-act="retry">Thử lại</button></div></div>`)}
+ showModal(`<div class="card"><h2>Thất thủ</h2><p>Thành đã vỡ ở đợt ${G.wave}/${G.m.waves}.</p><p>+3 kim cương an ủi. Thử nâng cấp tháp hoặc mua vật phẩm.</p><div class="btns"><button class="btn" data-act="menu">Menu chính</button><button class="btn pri" data-act="retry">Thử lại</button></div></div>`)}
 function toMenu(){G=null;hideModal();closeSheet();show('menu');renderMenu()}
 
 /* ---------- menu ---------- */
 const THUMB=MAPS.map((m,i)=>{const md=buildMapData(i),c=document.createElement('canvas');c.width=COLS*16;c.height=ROWS*16;renderBg(c,md,m,16);try{return c.toDataURL()}catch(e){return''}});
 function renderMenu(){
  $('mStars').innerHTML=IC.star+starsAvail();$('mGems').innerHTML=IC.gem+save.gems;
- $('tab-maps').innerHTML=`<div class="maps">${MAPS.map((m,i)=>{const lock=i>0&&!save.stars[i-1];return`<button class="mc${lock?' lock':''}" data-map="${i}"${lock?' aria-disabled="true"':''}><span class="num">${i+1}</span><img src="${THUMB[i]}" alt=""><span class="in"><b>${m.name}</b><span class="st">${[0,1,2].map(j=>j<save.stars[i]?IC.star:IC.starO).join('')}</span><p>${m.waves} đợt · ${m.mt}</p></span></button>`}).join('')}</div>`;
+ const ch=HEROES.find(h=>h.id===save.hero)||HEROES[0],itot=ITEMS.reduce((a,it)=>a+(save.items[it.id]||0),0);
+ $('tab-maps').innerHTML=`<div class="qk"><button data-go="heroes"><img src="${HICON[ch.id]}" alt=""><span><b>${ch.name}</b><small>Đổi anh hùng ›</small></span></button><button data-go="shop"><span class="ics">${IC.bomb}${IC.potion}</span><span><b>${itot} vật phẩm</b><small>Mua thêm ›</small></span></button></div><div class="maps">${MAPS.map((m,i)=>{const lock=i>0&&!save.stars[i-1];return`<button class="mc${lock?' lock':''}" data-map="${i}"${lock?' aria-disabled="true"':''}><span class="num">${i+1}</span><img src="${THUMB[i]}" alt=""><span class="in"><b>${m.name}</b><span class="st">${[0,1,2].map(j=>j<save.stars[i]?IC.star:IC.starO).join('')}</span><p>${m.waves} đợt · ${m.mt}</p></span></button>`}).join('')}</div>`;
  $('tab-heroes').innerHTML=`<div class="list">${HEROES.map(h=>{const own=save.heroes.includes(h.id),cur=save.hero===h.id;return`<div class="row"><img src="${HICON[h.id]}" alt="" style="border-radius:12px"><div class="tx"><h3>${h.name}</h3><p>Máu ${h.hp} · Sát thương ${h.dmg} · ${h.ranged?'Đánh xa':'Cận chiến'}</p><p><b>Nội tại:</b> ${h.passive}</p><p><b>${h.sk[0].n}</b> (${h.sk[0].cd}s): ${h.sk[0].d}</p><p><b>${h.sk[1].n}</b> (${h.sk[1].cd}s): ${h.sk[1].d}</p></div>${cur?'<span class="btn dim">Đang dùng</span>':own?`<button class="btn pri" data-hero="${h.id}">Chọn</button>`:`<button class="btn${save.gems<h.cost?' no':''}" data-hero="${h.id}">Mở ${IC.gem}${h.cost}</button>`}</div>`}).join('')}</div>`;
- $('tab-shop').innerHTML=`<p class="sec">Vật phẩm dùng trong trận</p><div class="list">${ITEMS.map(it=>`<div class="row"><span class="ic">${IC[it.ic]}</span><div class="tx"><h3>${it.n}</h3><p>${it.d}</p><p>Đang có: <b>${save.items[it.id]||0}</b></p></div><button class="btn${save.gems<it.cost?' no':''}" data-buy="${it.id}">Mua ${IC.gem}${it.cost}</button></div>`).join('')}</div>`;
- $('tab-ups').innerHTML=`<p class="sec">Dùng sao để nâng cấp vĩnh viễn</p><div class="list">${UPS.map(u=>{const lv=save.up[u.id],c=u.c[lv];return`<div class="row"><div class="tx"><h3>${u.n}</h3><p>${u.d}</p><div class="lv">${[0,1,2].map(j=>`<i class="${j<lv?'f':''}"></i>`).join('')}</div></div>${lv>=3?'<span class="btn dim">Tối đa</span>':`<button class="btn${starsAvail()<c?' no':''}" data-upg="${u.id}">${IC.star}${c}</button>`}</div>`}).join('')}</div>`;
- $('tab-guide').innerHTML=`<p class="sec">Cách chơi</p><ol class="howto"><li>Chạm ô cỏ trống để xây tháp. Chạm tháp để nâng cấp hoặc bán.</li><li>Lên cấp 3 thì chọn 1 trong 2 nhánh chuyên sâu.</li><li>Chạm anh hùng (hoặc ảnh chân dung) rồi chạm nơi cần đến để di chuyển.</li><li>Kỹ năng và vật phẩm nằm ở thanh dưới cùng.</li><li>Gọi đợt sớm để nhận thêm vàng. Giữ càng nhiều mạng, càng nhiều sao.</li></ol>
+ $('tab-shop').innerHTML=`<p class="sec">Vật phẩm dùng trong trận</p><p class="gt" style="margin:-4px 0 10px;color:var(--mut);font-size:13.5px">Mua bằng kim cương. Trong trận, vật phẩm nằm ở hàng nút dưới cùng.</p><div class="list">${ITEMS.map(it=>`<div class="row"><span class="ic">${IC[it.ic]}</span><div class="tx"><h3>${it.n}</h3><p>${it.d}</p><p>Đang có: <b>${save.items[it.id]||0}</b></p></div><button class="btn${save.gems<it.cost?' no':''}" data-buy="${it.id}">Mua ${IC.gem}${it.cost}</button></div>`).join('')}</div>`;
+ $('tab-ups').innerHTML=`<p class="sec">Dùng sao để nâng cấp vĩnh viễn</p><div class="list">${UPS.map(u=>{const lv=save.up[u.id],c=u.c[lv];return`<div class="row"><div class="tx"><h3>${u.n}</h3><p>${u.d}</p><div class="lv">${u.c.map((_,j)=>`<i class="${j<lv?'f':''}"></i>`).join('')}</div></div>${lv>=u.c.length?'<span class="btn dim">Tối đa</span>':`<button class="btn${starsAvail()<c?' no':''}" data-upg="${u.id}">${IC.star}${c}</button>`}</div>`}).join('')}</div>`;
+ $('tab-guide').innerHTML=`<p class="sec">Cách chơi</p><ol class="howto"><li>Chạm ô cỏ trống: vòng chọn tháp hiện ngay tại chỗ, chạm tháp muốn xây.</li><li>Chạm tháp đã xây: nút nâng cấp, chọn nhánh và bán hiện ngay cạnh tháp. Chọn nhánh thì chạm 2 lần để xác nhận.</li><li>Trên máy tính: phím 1–6 để xây liên tục một loại tháp, Esc để thôi.</li><li>Lên cấp 3 thì chọn 1 trong 2 nhánh chuyên sâu.</li><li>Chạm anh hùng (hoặc ảnh chân dung) rồi chạm nơi cần đến để di chuyển.</li><li>Kỹ năng và vật phẩm nằm ở thanh dưới cùng.</li><li>Gọi đợt sớm để nhận thêm vàng. Giữ càng nhiều mạng, càng nhiều sao.</li></ol>
  <p class="sec">Tháp và nhánh nâng cấp</p><div class="list">${Object.keys(TW).map(k=>{const D=TW[k];return`<div class="row"><img src="${TICON[k+'-1']}" alt=""><div class="tx"><h3>${D.name}</h3><p>${D.tag} · Giá ${D.cost}</p></div><div class="br2">${D.br.map(b=>`<div><b>${b.name}</b> · ${b.desc}</div>`).join('')}</div></div>`}).join('')}</div>
  <p class="sec">Quái vật</p><div class="list">${Object.keys(EN).map(k=>`<div class="row"><img src="${EICON[k]}" alt=""><div class="tx"><h3>${EN[k].name}</h3><p>${EN[k].tr} · Máu ${k==='boss'?'900+':EN[k].hp}</p></div></div>`).join('')}</div>`;
 }
 
 /* ---------- events ---------- */
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;for(const x of $('tabs').children)x.classList.toggle('on',x===b);for(const t of document.querySelectorAll('.tab'))t.classList.toggle('on',t.id==='tab-'+b.dataset.tab)});
+function goTab(id){for(const x of $('tabs').children)x.classList.toggle('on',x.dataset.tab===id);for(const t of document.querySelectorAll('.tab'))t.classList.toggle('on',t.id==='tab-'+id);$('menu').scrollTop=0}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)goTab(b.dataset.tab)});
 $('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go){goTab(b.dataset.go);return}
  if(b.dataset.map!==undefined){startGame(+b.dataset.map);return}
  if(b.dataset.hero){const h=HEROES.find(x=>x.id===b.dataset.hero);if(!save.heroes.includes(h.id)){if(save.gems<h.cost)return;save.gems-=h.cost;save.heroes.push(h.id)}save.hero=h.id;persist();renderMenu()}
  if(b.dataset.buy){const it=ITEMS.find(x=>x.id===b.dataset.buy);if(save.gems<it.cost)return;save.gems-=it.cost;save.items[it.id]=(save.items[it.id]||0)+1;persist();renderMenu()}
- if(b.dataset.upg){const u=UPS.find(x=>x.id===b.dataset.upg),lv=save.up[u.id];if(lv>=3||starsAvail()<u.c[lv])return;save.spent+=u.c[lv];save.up[u.id]++;persist();renderMenu()}
+ if(b.dataset.upg){const u=UPS.find(x=>x.id===b.dataset.upg),lv=save.up[u.id];if(lv>=u.c.length||starsAvail()<u.c[lv])return;save.spent+=u.c[lv];save.up[u.id]++;persist();renderMenu()}
 });
 $('sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G)return;
  if(b.hasAttribute('data-close')){closeSheet();return}
@@ -825,28 +954,57 @@ $('sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  if(b.hasAttribute('data-up'))upgrade(t);else if(b.dataset.br!==undefined)branch(t,+b.dataset.br);else if(b.hasAttribute('data-sell'))sell(t)});
 $('modal').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!G)return;const a=b.dataset.act;
  if(a==='resume'){G.paused=false;hideModal()}else if(a==='retry')startGame(G.mi);else if(a==='next')startGame(G.mi+1);else if(a==='menu')toMenu()});
+$('ring').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G||!G.sel)return;
+ if(b.dataset.rb){build(b.dataset.rb,G.sel.c,G.sel.r);return}
+ const t=G.sel.t;if(!t)return;
+ if(b.hasAttribute('data-up')){if(G.gold<+b.dataset.cost){txt(t.x,t.y-.5,'Thiếu vàng','#ff8a7a');return}upgrade(t)}
+ else if(b.dataset.br!==undefined){const i=+b.dataset.br;if(G.armBr===i){if(G.gold<+b.dataset.cost){txt(t.x,t.y-.5,'Thiếu vàng','#ff8a7a');return}G.armBr=-1;branch(t,i)}else{G.armBr=i;openTower(t)}}
+ else if(b.hasAttribute('data-sell'))sell(t)});
+cv.addEventListener('pointermove',ev=>{if(!G||ev.pointerType==='touch')return;const rc=cv.getBoundingClientRect();G.hover={c:Math.floor((ev.clientX-rc.left)/rc.width*COLS),r:Math.floor((ev.clientY-rc.top)/rc.height*ROWS)}});
+cv.addEventListener('pointerleave',()=>{if(G)G.hover=null});
+cv.addEventListener('contextmenu',e=>{if(G&&G.brush){e.preventDefault();setBrush(G.brush)}});
 cv.addEventListener('pointerdown',ev=>{if(!G||G.over||G.paused)return;const rc=cv.getBoundingClientRect();onTap((ev.clientX-rc.left)/rc.width*COLS,(ev.clientY-rc.top)/rc.height*ROWS)});
 function onTap(x,y){const h=G.hero;
  if(G.heroMove){G.heroMove=false;if(!h.dead){h.hx=clamp(x,.3,COLS-.3);h.hy=clamp(y,.3,ROWS-.3);h.walking=true;ring(h.hx,h.hy,.4,'#f2c14e')}return}
  if(!h.dead&&Math.hypot(x-h.x,y-h.y)<.45){G.heroMove=true;closeSheet();return}
  const c=Math.floor(x),r=Math.floor(y);if(c<0||c>=COLS||r<0||r>=ROWS)return;
- const t=G.towers.find(t=>t.c===c&&t.r===r);if(t){openTower(t);return}
- if(G.grid[r*COLS+c]===0){openBuild(c,r);return}
+ const t=G.towers.find(t=>t.c===c&&t.r===r);if(t){if(G.sel&&G.sel.t===t){closeSheet();return}G.armBr=-1;openTower(t);return}
+ if(G.grid[r*COLS+c]===0){if(G.brush)build(G.brush,c,r);else if($('ring').classList.contains('on')&&G.sel&&G.sel.c===c&&G.sel.r===r)closeSheet();else openRing(c,r);return}
  closeSheet()}
 $('hPort').addEventListener('click',()=>{if(!G||G.over||G.hero.dead)return;G.heroMove=!G.heroMove;closeSheet()});
 $('sk0').addEventListener('click',()=>useSkill(0));$('sk1').addEventListener('click',()=>useSkill(1));
 $('items').addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(b)useItem(b.dataset.item)});
 $('nextBtn').addEventListener('click',()=>{if(!G||G.over)return;if(G.started&&G.nextT>0){const b=Math.ceil(G.nextT)*2;G.gold+=b;txt(5,1,'+'+b+' vàng','#f2c14e')}startWave()});
 $('bSpeed').addEventListener('click',()=>{if(!G)return;G.speed=G.speed%3+1;$('bSpeed').textContent='x'+G.speed});
-$('bPause').addEventListener('click',()=>{if(!G||G.over)return;G.paused=true;closeSheet();showModal(`<div class="card"><h2>Tạm dừng</h2><p>${G.m.name} · Đợt ${G.wave}/${G.m.waves}</p><div class="btns"><button class="btn pri" data-act="resume">Tiếp tục</button><button class="btn" data-act="retry">Chơi lại</button><button class="btn" data-act="menu">Thoát</button></div></div>`)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&G){if(G.heroMove)G.heroMove=false;else closeSheet()}});
-window.addEventListener('resize',resize);
+$('bPause').addEventListener('click',()=>{if(!G||G.over)return;G.paused=true;closeSheet();showModal(`<div class="card"><h2>Menu</h2><p>Trận đấu đang tạm dừng</p><p>${G.m.name} · Đợt ${G.wave}/${G.m.waves}</p><div class="btns col"><button class="btn pri" data-act="resume">Tiếp tục</button><button class="btn" data-act="retry">Chơi lại</button><button class="btn" data-act="menu">Menu chính</button></div></div>`)});
+
+/* ---------- fullscreen ---------- */
+const FS_IN='<svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const FS_OUT='<svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
+const fsOK=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+function fsUpdate(){const on=!!fsEl();for(const b of document.querySelectorAll('.fs-toggle')){b.innerHTML=on?FS_OUT:FS_IN;b.setAttribute('aria-label',on?'Thoát toàn màn hình':'Toàn màn hình');b.title=(on?'Thoát toàn màn hình':'Toàn màn hình')+' (F)';b.hidden=!fsOK}
+ $('fsTip').hidden=fsOK||standalone||!/iPhone|iPad|iPod/.test(navigator.userAgent);setTimeout(resize,60)}
+async function toggleFS(){
+ try{
+  if(fsEl()){if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();return}
+  const el=document.documentElement;
+  if(el.requestFullscreen)await el.requestFullscreen({navigationUI:'hide'});else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
+  try{if(screen.orientation&&screen.orientation.lock&&matchMedia('(pointer:coarse)').matches)await screen.orientation.lock('portrait')}catch(e){}
+ }catch(e){banner('Trình duyệt chặn chế độ toàn màn hình',1.6)}
+}
+for(const b of document.querySelectorAll('.fs-toggle'))b.addEventListener('click',toggleFS);
+document.addEventListener('fullscreenchange',fsUpdate);document.addEventListener('webkitfullscreenchange',fsUpdate);
+fsUpdate();
+document.addEventListener('keydown',e=>{if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){toggleFS();return}const ks=Object.keys(TW);if(G&&!G.over&&/^[1-6]$/.test(e.key)){setBrush(ks[+e.key-1]);return}if(e.key==='Escape'&&G){if(G.heroMove)G.heroMove=false;else if(G.brush)setBrush(G.brush);else closeSheet()}});
+let lastSz='';window.addEventListener('resize',()=>{resize();const st=$('stage'),sz=st.clientWidth+'x'+st.clientHeight;if(sz!==lastSz){lastSz=sz;if(G&&G.sel&&$('ring').classList.contains('on')){if(G.sel.type==='build')openRing(G.sel.c,G.sel.r);else openTower(G.sel.t)}}});
 let last=0;
 function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
  if(!G)return;if(!G.paused&&!G.over)for(let i=0;i<G.speed;i++){step(dt);if(!G||G.over)break}
  if(G){draw();updUI()}}
 renderMenu();requestAnimationFrame(loop);
-window.__td={startGame,step,build,upgrade,branch,useSkill,useItem,startWave,draw,updUI,get G(){return G}};
+window.__td={get save(){return save},startGame,step,build,upgrade,branch,useSkill,useItem,startWave,draw,updUI,get G(){return G}};
 }
 </script>
 </body>

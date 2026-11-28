@@ -4,7 +4,7 @@ window.GAMES = [
     "slug": "thu-thanh",
     "url": "thu-thanh/",
     "title": "Thủ Thành Huyền Thoại",
-    "description": "Xây 6 loại tháp, chọn nhánh nâng cấp và chỉ huy anh hùng để giữ 6 vùng đất trước đạo quân bóng tối.",
+    "description": "Xây 6 loại tháp, chọn nhánh nâng cấp và chỉ huy anh hùng để giữ 16 vùng đất trước đạo quân bóng tối.",
     "tags": [
       "Chiến thuật",
       "Thủ thành"
@@ -17,7 +17,7 @@ window.GAMES = [
     "slug": "cung-thu",
     "url": "cung-thu/",
     "title": "Cung Thủ Hầm Ngục",
-    "description": "Vượt qua từng phòng quái vật trong hầm ngục. Kéo để di chuyển, đứng yên để tự bắn, chọn kỹ năng khi lên cấp và hạ trùm mỗi 5 phòng.",
+    "description": "Vượt qua từng phòng quái vật trong hầm ngục. Đứng yên để tự bắn, ghép 25 kỹ năng, nhặt vũ khí và vật phẩm như giáp gai, thuốc cuồng nộ, bom để hạ trùm.",
     "tags": [
       "Hành động",
       "Nhập vai"
