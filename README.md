@@ -60,7 +60,7 @@ Rồi mở http://localhost:8787. Hoặc mở thẳng file `index.html` bằng t
    ```bash
    git branch -M main && git remote add origin https://github.com/<tài-khoản>/<tên-repo>.git && git push -u origin main
    ```
-2. Vào [dash.cloudflare.com](https://dash.cloudflare.com) → **Workers & Pages** → **Create** → chọn tab **Pages** → **Connect to Git** (nếu màn hình mặc định là Workers, tìm dòng *"Looking to deploy Pages? Get started"*).
+2. Vào [dash.cloudflare.com](https://dash.cloudflare.com) → **Workers & Pages** → **Create** → chọn tab **Pages** → **Connect to Git** (nếu màn hình mặc định là Workers, tìm dòng _"Looking to deploy Pages? Get started"_).
 3. Chọn repo vừa tạo, cấu hình build:
    | Mục | Giá trị |
    |---|---|
@@ -77,3 +77,4 @@ Rồi mở http://localhost:8787. Hoặc mở thẳng file `index.html` bằng t
 - Game nên dùng đường dẫn tương đối (`img/a.png`, không dùng `/img/a.png`) để chạy đúng trong thư mục con.
 - Các game cùng tên miền nên dùng chung `localStorage`. Đặt khoá lưu có tiền tố riêng cho từng game (như `dts_` của Sinh Tồn) để không ghi đè nhau.
 - Thư mục bắt đầu bằng `.` hoặc `_`, cùng `dist/`, `node_modules/`, `functions/`, không được tính là game.
+  -trigger build
