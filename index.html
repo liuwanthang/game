@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101316">
+<meta name="description" content="Tuyển tập game chơi ngay trên trình duyệt, không cần cài đặt.">
+<title>Trò Chơi</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#101316;--surface:#181d22;--surface2:#1f262c;--line:#2b333b;
+  --ink:#f3ece0;--muted:#a49a8c;--accent:#ff8a3d;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;background:var(--bg);color:var(--ink);
+  font:16px/1.5 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+  background-image:radial-gradient(1200px 500px at 50% -180px,#ff8a3d1f,transparent 70%);
+  background-repeat:no-repeat;
+}
+a{color:inherit}
+.wrap{width:min(1160px,100%);margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+
+header{padding:clamp(40px,9vw,88px) 0 clamp(24px,4vw,40px);text-align:center}
+.brand{display:inline-flex;align-items:center;gap:14px}
+.brand img{width:clamp(40px,7vw,56px);height:auto}
+h1{margin:0;font:700 clamp(42px,9vw,76px)/1 "Oswald",sans-serif;letter-spacing:.01em;text-transform:uppercase}
+.sub{margin:14px 0 0;color:var(--muted);font-size:clamp(15px,2.2vw,17px)}
+
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 28px}
+.search{position:relative;flex:1 1 280px;max-width:420px}
+.search input{
+  width:100%;height:46px;padding:0 16px 0 44px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink);font:inherit;outline:none;
+}
+.search input:focus{border-color:var(--accent)}
+.search svg{position:absolute;left:16px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
+.chip{
+  height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;
+  color:var(--muted);font:600 14px/1 "Be Vietnam Pro",system-ui,sans-serif;cursor:pointer;
+}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+
+.grid{
+  display:grid;gap:clamp(16px,2.4vw,24px);
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),360px));
+  justify-content:center;margin:0;padding:0;list-style:none;
+}
+.card{
+  display:flex;flex-direction:column;height:100%;text-decoration:none;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.card:hover,.card:focus-visible{transform:translateY(-4px);border-color:#ff8a3d99;box-shadow:0 18px 40px #0008}
+.card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.cover{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--surface2)}
+.cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s ease}
+.card:hover .cover img{transform:scale(1.04)}
+.gen{
+  position:absolute;inset:0;display:grid;place-items:center;
+  background:
+    radial-gradient(120% 90% at 30% 20%,hsl(var(--h) 90% 60% / .55),transparent 60%),
+    radial-gradient(90% 80% at 85% 100%,hsl(calc(var(--h) + 40) 90% 50% / .35),transparent 60%),
+    var(--c,#14181c);
+}
+.gen::after{
+  content:"";position:absolute;inset:0;opacity:.18;
+  background:repeating-linear-gradient(135deg,#fff0 0 14px,#ffffff14 14px 15px);
+}
+.gen span{
+  position:relative;z-index:1;font:700 clamp(46px,9vw,64px)/1 "Oswald",sans-serif;color:#fff;
+  text-shadow:0 4px 18px #0007;letter-spacing:.02em;
+}
+.play{
+  position:absolute;right:12px;bottom:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;
+  height:36px;padding:0 14px 0 12px;border-radius:999px;background:var(--accent);color:#14181c;
+  font:700 14px/1 "Be Vietnam Pro",sans-serif;box-shadow:0 6px 18px #0006;
+}
+.play svg{width:14px;height:14px}
+.body{display:flex;flex-direction:column;gap:8px;padding:16px 18px 18px;flex:1}
+.body h2{margin:0;font:700 22px/1.2 "Oswald",sans-serif;letter-spacing:.01em;text-wrap:balance}
+.desc{
+  margin:0;color:var(--muted);font-size:14.5px;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}
+.tags span{font-size:12px;font-weight:600;color:var(--ink);background:#ffffff12;border-radius:6px;padding:3px 8px}
+
+.empty{max-width:520px;margin:20px auto;text-align:center;color:var(--muted);padding:32px 24px;border:1px dashed var(--line);border-radius:var(--radius)}
+.empty code{color:var(--ink);background:var(--surface2);padding:2px 6px;border-radius:6px}
+
+footer{padding:56px 0 max(32px,env(safe-area-inset-bottom));text-align:center;color:#6f685e;font-size:13px}
+
+@media (prefers-reduced-motion:reduce){.card,.cover img{transition:none}.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="brand"><img src="favicon.svg" alt=""><h1>Trò Chơi</h1></div>
+  <p class="sub" id="sub">Chơi ngay trên trình duyệt, không cần cài đặt</p>
+</header>
+
+<main class="wrap">
+  <div class="tools" id="tools" hidden>
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Tìm game…" autocomplete="off" aria-label="Tìm game">
+    </label>
+    <div class="chips" id="chips"></div>
+  </div>
+  <ul class="grid" id="grid"></ul>
+  <div class="empty" id="empty" hidden></div>
+</main>
+
+<footer class="wrap" id="foot"></footer>
+
+<script src="games.js"></script>
+<script>
+(function () {
+  const games = Array.isArray(window.GAMES) ? window.GAMES : [];
+  const local = location.protocol === 'file:';
+  const $ = (id) => document.getElementById(id);
+  const grid = $('grid'), empty = $('empty');
+  const norm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+  const hue = (s) => { let h = 0; for (const ch of s) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h % 360; };
+  const initials = (t) => t.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => [...w][0]).join('').toUpperCase();
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+  function card(g) {
+    const li = el('li');
+    const a = el('a', 'card');
+    a.href = g.url + (local ? 'index.html' : '');
+
+    const cover = el('div', 'cover');
+    if (g.cover) {
+      const img = el('img');
+      img.src = g.cover; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+      img.onerror = () => { img.remove(); cover.prepend(gen(g)); };
+      cover.append(img);
+    } else cover.append(gen(g));
+    const play = el('span', 'play');
+    play.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>';
+    play.append('Chơi');
+    cover.append(play);
+
+    const body = el('div', 'body');
+    body.append(el('h2', '', g.title));
+    if (g.description) body.append(el('p', 'desc', g.description));
+    if (g.tags && g.tags.length) {
+      const tags = el('div', 'tags');
+      g.tags.forEach((t) => tags.append(el('span', '', t)));
+      body.append(tags);
+    }
+    a.append(cover, body);
+    li.append(a);
+    li._search = norm([g.title, g.description, ...(g.tags || [])].join(' '));
+    li._tags = g.tags || [];
+    return li;
+  }
+
+  function gen(g) {
+    const d = el('div', 'gen');
+    d.style.setProperty('--h', hue(g.slug));
+    if (g.color) d.style.setProperty('--c', g.color);
+    d.append(el('span', '', g.icon || initials(g.title)));
+    return d;
+  }
+
+  const items = games.map(card);
+  grid.append(...items);
+  $('foot').textContent = `${games.length} game · Trò Chơi`;
+
+  if (!games.length) {
+    empty.hidden = false;
+    empty.innerHTML = 'Chưa có game nào. Thêm một thư mục có <code>index.html</code> rồi chạy <code>node build.mjs</code>.';
+    return;
+  }
+
+  // Ô tìm kiếm và bộ lọc thể loại chỉ hiện khi có từ 4 game trở lên
+  if (games.length < 4) return;
+  $('tools').hidden = false;
+  const allTags = [...new Set(games.flatMap((g) => g.tags || []))].sort((a, b) => a.localeCompare(b, 'vi'));
+  let tag = '';
+  const chips = $('chips');
+  if (allTags.length) {
+    ['', ...allTags].forEach((t) => {
+      const b = el('button', 'chip', t || 'Tất cả');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(t === tag));
+      b.onclick = () => { tag = t; chips.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === b))); apply(); };
+      chips.append(b);
+    });
+  } else chips.remove();
+
+  const q = $('q');
+  function apply() {
+    const words = norm(q.value).split(/\s+/).filter(Boolean);
+    let shown = 0;
+    items.forEach((li) => {
+      const ok = words.every((w) => li._search.includes(w)) && (!tag || li._tags.includes(tag));
+      li.hidden = !ok; if (ok) shown++;
+    });
+    empty.hidden = shown > 0;
+    empty.textContent = shown ? '' : 'Không tìm thấy game phù hợp.';
+  }
+  q.addEventListener('input', apply);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+# Trò Chơi
+
+Website liệt kê các game HTML, bấm vào là chơi ngay trên trình duyệt.
+
+```
+Game/
+├── index.html      ← trang chủ (danh sách game)
+├── favicon.svg
+├── build.mjs       ← quét thư mục game, tạo games.js và thư mục dist/
+├── games.js        ← tự sinh, đừng sửa tay
+└── sinh-ton/       ← mỗi game là một thư mục
+    ├── index.html  ← bắt buộc
+    ├── cover.jpg   ← tuỳ chọn: ảnh bìa (tỉ lệ 16:10 đẹp nhất)
+    └── game.json   ← tuỳ chọn: mô tả, thể loại…
+```
+
+## Thêm game mới
+
+1. Tạo thư mục mới, ví dụ `xep-hinh/`, đặt `index.html` của game vào. Tên thư mục chính là đường dẫn: `ten-mien.com/xep-hinh/`. Nên dùng chữ thường, không dấu, nối bằng dấu `-`.
+2. (Tuỳ chọn) Thêm `cover.jpg` / `cover.png` / `cover.webp` làm ảnh bìa. Nếu không có, website tự tạo ảnh bìa từ tên game.
+3. (Tuỳ chọn) Thêm `game.json`:
+   ```json
+   {
+     "description": "Mô tả ngắn hiện trên thẻ game",
+     "tags": ["Giải đố"],
+     "icon": "🧩",
+     "order": 1
+   }
+   ```
+   Các trường đều không bắt buộc:
+   - `title`: tên game. Mặc định lấy từ thẻ `<title>`.
+   - `description`: mô tả. Mặc định lấy từ `<meta name="description">`.
+   - `tags`: thể loại. Khi có từ 4 game trở lên, trang chủ hiện ô tìm kiếm và nút lọc theo thể loại.
+   - `icon`: emoji hoặc chữ hiện trên ảnh bìa tự tạo.
+   - `color`: màu nền ảnh bìa tự tạo.
+   - `order`: số nhỏ đứng trước. Game không có `order` xếp theo tên.
+   - `hidden: true`: ẩn khỏi danh sách nhưng vẫn chơi được qua đường dẫn.
+4. Đẩy lên GitHub. Cloudflare tự build lại và game mới xuất hiện sau khoảng 1 phút.
+
+## Xem thử trên máy
+
+```bash
+node build.mjs
+```
+
+```bash
+python3 -m http.server 8787 --directory dist
+```
+
+Rồi mở http://localhost:8787. Hoặc mở thẳng file `index.html` bằng trình duyệt (sau khi đã chạy `node build.mjs`).
+
+## Đưa lên Cloudflare Pages (qua GitHub)
+
+**Lần đầu:**
+
+1. Tạo repo mới trên GitHub (có thể để Private), rồi đẩy thư mục này lên:
+   ```bash
+   git init && git add . && git commit -m "Website Trò Chơi"
+   ```
+   ```bash
+   git branch -M main && git remote add origin https://github.com/<tài-khoản>/<tên-repo>.git && git push -u origin main
+   ```
+2. Vào [dash.cloudflare.com](https://dash.cloudflare.com) → **Workers & Pages** → **Create** → chọn tab **Pages** → **Connect to Git** (nếu màn hình mặc định là Workers, tìm dòng *"Looking to deploy Pages? Get started"*).
+3. Chọn repo vừa tạo, cấu hình build:
+   | Mục | Giá trị |
+   |---|---|
+   | Framework preset | `None` |
+   | Build command | `node build.mjs` |
+   | Build output directory | `dist` |
+4. **Save and Deploy**. Website sẽ có địa chỉ dạng `ten-du-an.pages.dev`. Muốn dùng tên miền riêng: vào dự án → **Custom domains**.
+
+**Các lần sau:** chỉ cần `git add . && git commit -m "Thêm game X" && git push`. Cloudflare tự deploy.
+
+## Lưu ý
+
+- Mỗi file tối đa 25 MB, cả website tối đa 20.000 file (giới hạn của Cloudflare Pages).
+- Game nên dùng đường dẫn tương đối (`img/a.png`, không dùng `/img/a.png`) để chạy đúng trong thư mục con.
+- Các game cùng tên miền nên dùng chung `localStorage`. Đặt khoá lưu có tiền tố riêng cho từng game (như `dts_` của Sinh Tồn) để không ghi đè nhau.
+- Thư mục bắt đầu bằng `.` hoặc `_`, cùng `dist/`, `node_modules/`, `functions/`, không được tính là game.
