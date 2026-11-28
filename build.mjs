@@ -21,7 +21,29 @@ const OUT = path.join(ROOT, 'dist');
 const SKIP = new Set(['dist', 'node_modules', 'functions']);
 const COVER_NAMES = ['cover', 'thumb', 'thumbnail'];
 const COVER_EXTS = ['.webp', '.png', '.jpg', '.jpeg', '.gif', '.svg', '.avif'];
-const JUNK = new Set(['.DS_Store', 'Thumbs.db', 'desktop.ini', 'game.json']);
+// Không đưa lên web: file rác của hệ điều hành, file cấu hình và ghi chú của game
+const JUNK = new Set(['.DS_Store', 'Thumbs.db', 'desktop.ini', 'game.json', '_headers', '_redirects', 'README.md']);
+
+// Cloudflare chỉ đọc _headers ở thư mục gốc, nên gộp _headers của từng game vào đó
+// và thêm tiền tố /<thư-mục-game> cho mỗi đường dẫn.
+function gameHeaders(slug) {
+  const file = path.join(ROOT, slug, '_headers');
+  if (!fs.existsSync(file)) return '';
+  // Tách thành các khối: một dòng đường dẫn, theo sau là các dòng header thụt lề
+  const blocks = [];
+  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    if (line.startsWith('/')) blocks.push({ url: line.trim(), headers: [] });
+    else if (/^\s+\S/.test(line) && blocks.length) blocks.at(-1).headers.push(line.trimEnd());
+  }
+  const out = [`# ${slug}/_headers`];
+  for (const b of blocks) {
+    const urls = [`/${slug}${b.url}`];
+    // index.html được phục vụ ở địa chỉ thư mục (/game/), nên áp dụng cho cả hai
+    if (b.url.endsWith('/index.html')) urls.push(`/${slug}${b.url.slice(0, -'index.html'.length)}`);
+    for (const u of urls) out.push(u, ...b.headers);
+  }
+  return out.join('\n') + '\n';
+}
 
 const decode = (s) =>
   s.replace(/&(#x?[0-9a-f]+|amp|lt|gt|quot|apos|nbsp);/gi, (m, e) => {
@@ -102,15 +124,20 @@ fs.writeFileSync(path.join(ROOT, 'games.js'), js);
 // Tạo thư mục dist/ để đưa lên Cloudflare
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT);
-for (const f of ['index.html', 'games.js', 'favicon.svg', '_headers']) {
+for (const f of ['index.html', 'games.js', 'favicon.svg', '_redirects']) {
   if (fs.existsSync(path.join(ROOT, f))) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
 }
+const headers = [];
+if (fs.existsSync(path.join(ROOT, '_headers'))) headers.push(fs.readFileSync(path.join(ROOT, '_headers'), 'utf8').trimEnd() + '\n');
 for (const slug of slugs) {
   fs.cpSync(path.join(ROOT, slug), path.join(OUT, slug), {
     recursive: true,
     filter: (src) => !JUNK.has(path.basename(src)),
   });
+  const h = gameHeaders(slug);
+  if (h) headers.push(h);
 }
+if (headers.length) fs.writeFileSync(path.join(OUT, '_headers'), headers.join('\n'));
 
 console.log(`✅ ${games.length} game → dist/`);
 for (const g of games) console.log(`   • ${g.title}  (/${g.slug}/)${g.cover ? '' : '  [chưa có ảnh bìa]'}`);

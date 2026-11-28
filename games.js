@@ -1,17 +1,17 @@
 // Tự động tạo bởi build.mjs, đừng sửa tay. Chạy lại: node build.mjs
 window.GAMES = [
   {
-    "slug": "thu-thanh",
-    "url": "thu-thanh/",
-    "title": "Thủ Thành Huyền Thoại",
-    "description": "Xây 6 loại tháp, chọn nhánh nâng cấp và chỉ huy anh hùng để giữ 16 vùng đất trước đạo quân bóng tối.",
+    "slug": "sinh-ton",
+    "url": "sinh-ton/",
+    "title": "Đấu Trường Sinh Tồn",
+    "description": "Chọn lớp nhân vật và trụ vững giữa đấu trường đầy quái vật. Nhân vật tự động tấn công, bạn chỉ cần di chuyển, nhặt đồ và chọn kỹ năng khi lên cấp.",
     "tags": [
-      "Chiến thuật",
-      "Thủ thành"
+      "Hành động",
+      "Sinh tồn"
     ],
-    "icon": "🏰",
-    "color": "#2b2017",
-    "cover": "thu-thanh/cover.jpg"
+    "icon": "⚔️",
+    "color": "#14181c",
+    "cover": "sinh-ton/cover.jpg"
   },
   {
     "slug": "cung-thu",
@@ -27,16 +27,29 @@ window.GAMES = [
     "cover": "cung-thu/cover.jpg"
   },
   {
-    "slug": "sinh-ton",
-    "url": "sinh-ton/",
-    "title": "Đấu Trường Sinh Tồn",
-    "description": "Chọn lớp nhân vật và trụ vững giữa đấu trường đầy quái vật. Nhân vật tự động tấn công, bạn chỉ cần di chuyển, nhặt đồ và chọn kỹ năng khi lên cấp.",
+    "slug": "thu-thanh",
+    "url": "thu-thanh/",
+    "title": "Thủ Thành Huyền Thoại",
+    "description": "Xây 6 loại tháp, chọn nhánh nâng cấp và chỉ huy anh hùng để giữ 16 vùng đất trước đạo quân bóng tối.",
     "tags": [
-      "Hành động",
-      "Sinh tồn"
+      "Chiến thuật",
+      "Thủ thành"
     ],
-    "icon": "⚔️",
-    "color": "#14181c",
-    "cover": "sinh-ton/cover.jpg"
+    "icon": "🏰",
+    "color": "#2b2017",
+    "cover": "thu-thanh/cover.jpg"
+  },
+  {
+    "slug": "game-xe-cong-truong",
+    "url": "game-xe-cong-truong/",
+    "title": "Bé Lái Xe Công Trường",
+    "description": "Game cho bé 2 tuổi: lái máy xúc, máy cẩu, xe ben, xe trộn bê tông, xe lu qua 10 bản đồ. Chạm để lái, bấm nút để làm việc, nhặt sao để nâng cấp bánh xe, gầu xúc và nhiều đồ mới.",
+    "tags": [
+      "Trẻ em",
+      "Lái xe"
+    ],
+    "icon": "🚜",
+    "color": "#8fd3ff",
+    "cover": "game-xe-cong-truong/cover.jpg"
   }
 ];

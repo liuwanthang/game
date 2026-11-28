@@ -77,4 +77,5 @@ Rồi mở http://localhost:8787. Hoặc mở thẳng file `index.html` bằng t
 - Game nên dùng đường dẫn tương đối (`img/a.png`, không dùng `/img/a.png`) để chạy đúng trong thư mục con.
 - Các game cùng tên miền nên dùng chung `localStorage`. Đặt khoá lưu có tiền tố riêng cho từng game (như `dts_` của Sinh Tồn) để không ghi đè nhau.
 - Thư mục bắt đầu bằng `.` hoặc `_`, cùng `dist/`, `node_modules/`, `functions/`, không được tính là game.
+- Game có file `_headers` riêng (viết đường dẫn như khi game nằm ở gốc, ví dụ `/sw.js`) thì build tự gộp vào `_headers` chung, vì Cloudflare chỉ đọc file ở thư mục gốc. Các file `README.md`, `game.json`, `_headers` trong thư mục game không được đưa lên web.
   -trigger build

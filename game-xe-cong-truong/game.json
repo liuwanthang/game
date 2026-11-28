@@ -2,5 +2,6 @@
   "description": "Game cho bé 2 tuổi: lái máy xúc, máy cẩu, xe ben, xe trộn bê tông, xe lu qua 10 bản đồ. Chạm để lái, bấm nút để làm việc, nhặt sao để nâng cấp bánh xe, gầu xúc và nhiều đồ mới.",
   "tags": ["Trẻ em", "Lái xe"],
   "icon": "🚜",
-  "color": "#8fd3ff"
+  "color": "#8fd3ff",
+  "order": 4
 }
