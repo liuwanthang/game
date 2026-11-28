@@ -244,15 +244,15 @@ merc:'<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-1
 
 /* ---------- data ---------- */
 const MAPS=[
-{name:'Đồng cỏ xanh',waves:8,gold:260,mech:null,fx:{},vis:[],mt:'Vùng đất yên bình, một con đường.',
+{name:'Đồng cỏ xanh',bounty:2,waves:8,gold:300,mech:null,fx:{},vis:[],mt:'Vùng đất yên bình, một con đường.',
  pool:['grunt','runner','bat'],
  th:{g1:'#5d9a3d',g2:'#67a546',tuft:'#4a8030',path:'#d4b27c',edge:'#9a7a4a',decor:['tree','tree','rock']},
  paths:[[[2,-1],[2,3],[7,3],[7,7],[2,7],[2,10],[6,10],[6,14]]]},
-{name:'Rừng sương mù',waves:10,gold:300,mech:'fog',fx:{range:.85},vis:['fog'],mt:'Sương mù: tầm bắn mọi tháp -15%.',
+{name:'Rừng sương mù',bounty:1.3,waves:10,gold:300,mech:'fog',fx:{range:.85},vis:['fog'],mt:'Sương mù: tầm bắn mọi tháp -15%.',
  pool:['grunt','runner','bat','knight'],
  th:{g1:'#3c6c33',g2:'#44773a',tuft:'#2d5426',path:'#8c6a44',edge:'#5e462c',decor:['pine','pine','tree']},
  paths:[[[8,-1],[8,2],[1,2],[1,6],[6,6],[6,9],[2,9],[2,12],[8,12],[8,14]]]},
-{name:'Sa mạc bão cát',waves:10,gold:320,mech:'storm',fx:{storm:1},vis:[],mt:'Bão cát định kỳ: tầm bắn -30% trong 6 giây.',
+{name:'Sa mạc bão cát',bounty:1.1,waves:10,gold:320,mech:'storm',fx:{storm:1},vis:[],mt:'Bão cát định kỳ: tầm bắn -30% trong 6 giây.',
  pool:['grunt','runner','knight','shaman','bat'],
  th:{g1:'#d8b26a',g2:'#e0bd78',tuft:'#c19a52',path:'#b08850',edge:'#8a6838',decor:['cactus','rock','cactus']},
  paths:[[[-1,2],[4,2],[4,5],[8,5],[8,9],[3,9],[3,12],[6,12],[6,14]]]},
@@ -269,7 +269,7 @@ const MAPS=[
  th:{g1:'#3b3a4a',g2:'#434256',tuft:'#2e2d3a',path:'#6b6478',edge:'#4a4456',decor:['grave','deadtree','grave']},
  paths:[[[-1,1],[3,1],[3,5],[6,5],[6,9],[2,9],[2,12],[5,12],[5,14]],[[10,3],[8,3],[8,7],[6,7],[6,9],[2,9],[2,12],[5,12],[5,14]]]}
 ,
-{name:'Đầm lầy độc',waves:14,gold:540,mech:'swamp',fx:{speed:.9,regen:.004},vis:['swamp'],mt:'Bùn lầy: quái chậm 10% nhưng tự hồi máu.',
+{name:'Đầm lầy độc',hard:1.3,waves:14,gold:540,mech:'swamp',fx:{speed:.9,regen:.004},vis:['swamp'],mt:'Bùn lầy: quái chậm 10% nhưng tự hồi máu.',
  pool:['grunt','knight','shaman','splitter','bat','golem'],
  th:{g1:'#4b5e3a',g2:'#536843',tuft:'#3a4a2c',path:'#6e5a3a',edge:'#4a3c26',decor:['reed','mushroom','deadtree']},
  paths:[[[1,-1],[1,3],[8,3],[8,6],[1,6],[1,9],[8,9],[8,12],[4,12],[4,14]]]},
@@ -277,7 +277,7 @@ const MAPS=[
  pool:['grunt','runner','knight','bat','shaman','splitter'],
  th:{g1:'#b5653a',g2:'#bf7044',tuft:'#9a5230',path:'#8a4a2a',edge:'#6a3418',decor:['rock','cactus','rock']},
  paths:[[[-1,2],[3,2],[3,8],[6,8],[6,14]],[[10,5],[7,5],[7,8],[6,8],[6,14]]]},
-{name:'Rừng nấm đêm',hard:1.05,waves:15,gold:580,mech:'night',fx:{range:.85},vis:['night'],mt:'Đêm tối: tầm bắn mọi tháp -15%.',
+{name:'Rừng nấm đêm',hard:1.2,waves:15,gold:580,mech:'night',fx:{range:.85},vis:['night'],mt:'Đêm tối: tầm bắn mọi tháp -15%.',
  pool:['grunt','runner','knight','bat','shaman','splitter','golem'],
  th:{g1:'#28383e',g2:'#2e4148',tuft:'#1e2c30',path:'#55586a',edge:'#363846',decor:['mushroom','pine','mushroom']},
  paths:[[[-1,1],[7,1],[7,4],[2,4],[2,7],[8,7],[8,10],[2,10],[2,12],[6,12],[6,14]]]},
@@ -285,11 +285,11 @@ const MAPS=[
  pool:['grunt','runner','knight','bat','shaman','splitter','golem'],
  th:{g1:'#cfe0ea',g2:'#dde9f1',tuft:'#b4c9d6',path:'#8fa9be',edge:'#6c879c',decor:['snowpine','crystal','rock']},
  paths:[[[2,-1],[2,6],[5,6],[5,14]],[[10,9],[8,9],[8,6],[5,6],[5,14]]]},
-{name:'Phế tích cổ',hard:1.05,waves:16,gold:620,mech:'armor',fx:{armor:.15},vis:[],mt:'Quái mặc giáp cổ: +15% giáp và kháng phép. Nên dùng Giả Kim phá giáp.',
+{name:'Phế tích cổ',hard:1.25,waves:16,gold:620,mech:'armor',fx:{armor:.15},vis:[],mt:'Quái mặc giáp cổ: +15% giáp và kháng phép. Nên dùng Giả Kim phá giáp.',
  pool:['grunt','runner','knight','bat','shaman','splitter','golem'],
  th:{g1:'#7a7466',g2:'#837d6e',tuft:'#66604f',path:'#5e584c',edge:'#45403a',decor:['ruin','rock','ruin']},
  paths:[[[5,-1],[5,2],[1,2],[1,6],[5,6],[5,4],[8,4],[8,9],[2,9],[2,12],[7,12],[7,14]]]},
-{name:'Hoang mạc pha lê',hard:1.15,waves:16,gold:640,mech:'crystal',fx:{storm:1,range:.95},vis:['sparkle'],stormTxt:'Bão pha lê! Tầm bắn -30%',stormCol:'rgba(200,150,240,.3)',mt:'Bão pha lê định kỳ, tầm bắn -5%. Hai cổng quái.',
+{name:'Hoang mạc pha lê',hard:1.3,waves:16,gold:640,mech:'crystal',fx:{storm:1,range:.95},vis:['sparkle'],stormTxt:'Bão pha lê! Tầm bắn -30%',stormCol:'rgba(200,150,240,.3)',mt:'Bão pha lê định kỳ, tầm bắn -5%. Hai cổng quái.',
  pool:['grunt','runner','knight','bat','shaman','splitter','golem'],
  th:{g1:'#c3a3d3',g2:'#ccaedb',tuft:'#a888ba',path:'#9a7ab0',edge:'#7a5a90',decor:['crystal','rock','crystal']},
  paths:[[[-1,3],[4,3],[4,10],[7,10],[7,14]],[[10,1],[7,1],[7,7],[4,7],[4,10],[7,10],[7,14]]]},
@@ -301,40 +301,40 @@ const MAPS=[
  pool:['grunt','runner','knight','bat','shaman','splitter','golem'],
  th:{g1:'#2f2d3a',g2:'#36344a',tuft:'#24222e',path:'#5a5470',edge:'#3c3650',decor:['grave','ruin','deadtree']},
  paths:[[[-1,2],[6,2],[6,5],[2,5],[2,9],[6,9],[6,14]],[[8,-1],[8,11],[6,11],[6,14]]]},
-{name:'Vực thẳm',hard:1.45,waves:18,gold:880,mech:'abyss',fx:{lava:1,regen:.005},vis:['dark','sparkle'],mt:'Vực sâu phun lửa và quái tự hồi máu. Ba cổng dồn về một lối.',
+{name:'Vực thẳm',hard:1.6,waves:18,gold:880,mech:'abyss',fx:{lava:1,regen:.005},vis:['dark','sparkle'],mt:'Vực sâu phun lửa và quái tự hồi máu. Ba cổng dồn về một lối.',
  pool:['grunt','runner','knight','bat','shaman','splitter','golem'],
  th:{g1:'#1e1a2a',g2:'#241f33',tuft:'#15121e',path:'#4a3f5e',edge:'#2e2640',decor:['crystal','grave','deadtree']},
  paths:[[[2,-1],[2,4],[5,4],[5,7],[8,7],[8,10],[2,10],[2,12],[5,12],[5,14]],[[7,-1],[7,4],[5,4],[5,7],[8,7],[8,10],[2,10],[2,12],[5,12],[5,14]],[[-1,7],[5,7],[8,7],[8,10],[2,10],[2,12],[5,12],[5,14]]]},
-{name:'Ngai vàng Quỷ Vương',hard:1.55,waves:20,gold:960,mech:'final',fx:{lava:1,regen:.006,range:.9,armor:.1},vis:['dark','embers'],mt:'Trận cuối: mọi hiểm họa cùng lúc, hai trùm ở đợt cuối. Ba cổng.',
+{name:'Ngai vàng Quỷ Vương',hard:1.45,waves:20,gold:960,mech:'final',fx:{lava:1,regen:.006,range:.9,armor:.1},vis:['dark','embers'],mt:'Trận cuối: mọi hiểm họa cùng lúc, hai trùm ở đợt cuối. Ba cổng.',
  pool:['grunt','runner','knight','bat','shaman','splitter','golem'],
  th:{g1:'#3a1418',g2:'#451a1e',tuft:'#2c0e11',path:'#5a2a2a',edge:'#3a1414',decor:['grave','lava','ruin']},
  paths:[[[-1,1],[2,1],[2,6],[4,6],[4,9],[8,9],[8,12],[2,12],[2,14]],[[10,1],[7,1],[7,6],[4,6],[4,9],[8,9],[8,12],[2,12],[2,14]],[[4,-1],[4,6],[4,9],[8,9],[8,12],[2,12],[2,14]]]}
 ];
 const TW={
 archer:{name:'Tháp Cung',tag:'Nhanh · bắn quái bay',cost:70,air:1,
- lv:[{dmg:9,rate:.6,range:2.6},{dmg:14,rate:.55,range:2.8},{dmg:21,rate:.5,range:3}],up:[90,130],
- br:[{name:'Xạ thủ',cost:220,desc:'Bắn tỉa quái nhiều máu nhất',dmg:85,rate:1.5,range:4.2,snipe:1},
-     {name:'Mưa tên',cost:200,desc:'Bắn 3 mục tiêu cùng lúc',dmg:24,rate:.45,range:3.1,multi:3}]},
+ lv:[{dmg:9,rate:.6,range:2.6},{dmg:14,rate:.55,range:2.8},{dmg:21,rate:.5,range:3}],up:[55,80],
+ br:[{name:'Xạ thủ',cost:140,desc:'Bắn tỉa quái nhiều máu nhất',dmg:85,rate:1.5,range:4.2,snipe:1},
+     {name:'Mưa tên',cost:130,desc:'Bắn 3 mục tiêu cùng lúc',dmg:24,rate:.45,range:3.1,multi:3}]},
 mage:{name:'Tháp Phép',tag:'Phép · xuyên giáp',cost:100,air:1,
- lv:[{dmg:18,rate:1.1,range:2.4},{dmg:28,rate:1.05,range:2.5},{dmg:40,rate:1,range:2.7}],up:[110,160],
- br:[{name:'Hỏa thuật',cost:260,desc:'Cầu lửa nổ lan, thiêu đốt 3 giây',dmg:55,rate:1,range:2.8,splash:.9,burn:18},
-     {name:'Băng thuật',cost:240,desc:'Làm chậm 50%, 12% đóng băng',dmg:40,rate:.9,range:2.8,slow:.5,freeze:.12}]},
+ lv:[{dmg:18,rate:1.1,range:2.4},{dmg:28,rate:1.05,range:2.5},{dmg:40,rate:1,range:2.7}],up:[70,100],
+ br:[{name:'Hỏa thuật',cost:160,desc:'Cầu lửa nổ lan, thiêu đốt 3 giây',dmg:55,rate:1,range:2.8,splash:.9,burn:18},
+     {name:'Băng thuật',cost:150,desc:'Làm chậm 50%, 12% đóng băng',dmg:40,rate:.9,range:2.8,slow:.5,freeze:.12}]},
 cannon:{name:'Pháo Đài',tag:'Nổ lan · không bắn bay',cost:110,air:0,
- lv:[{dmg:22,rate:1.8,range:2.5,splash:1},{dmg:34,rate:1.75,range:2.6,splash:1.05},{dmg:50,rate:1.7,range:2.7,splash:1.1}],up:[120,170],
- br:[{name:'Đại pháo',cost:280,desc:'Nổ rất rộng, 25% gây choáng',dmg:100,rate:2,range:3,splash:1.5,stun:.25},
-     {name:'Gài mìn',cost:250,desc:'Bắn pháo và rải mìn 120 sát thương',dmg:55,rate:1.6,range:2.8,splash:1.1,mine:120}]},
+ lv:[{dmg:22,rate:1.8,range:2.5,splash:1},{dmg:34,rate:1.75,range:2.6,splash:1.05},{dmg:50,rate:1.7,range:2.7,splash:1.1}],up:[75,110],
+ br:[{name:'Đại pháo',cost:170,desc:'Nổ rất rộng, 25% gây choáng',dmg:100,rate:2,range:3,splash:1.5,stun:.25},
+     {name:'Gài mìn',cost:155,desc:'Bắn pháo và rải mìn 120 sát thương',dmg:55,rate:1.6,range:2.8,splash:1.1,mine:120}]},
 barracks:{name:'Doanh Trại',tag:'3 lính chặn đường',cost:90,air:0,
- lv:[{shp:70,sdmg:5,sarm:.1,range:2},{shp:100,sdmg:8,sarm:.15,range:2.1},{shp:140,sdmg:11,sarm:.2,range:2.2}],up:[100,140],
- br:[{name:'Hiệp sĩ',cost:230,desc:'Lính giáp dày 50%, 300 máu',shp:300,sdmg:14,sarm:.5,range:2.3},
-     {name:'Sát thủ',cost:230,desc:'Né 30% đòn, 25% chí mạng',shp:150,sdmg:28,sarm:.2,range:2.3,dodge:.3,crit:.25}]},
+ lv:[{shp:70,sdmg:5,sarm:.1,range:2},{shp:100,sdmg:8,sarm:.15,range:2.1},{shp:140,sdmg:11,sarm:.2,range:2.2}],up:[60,90],
+ br:[{name:'Hiệp sĩ',cost:145,desc:'Lính giáp dày 50%, 300 máu',shp:300,sdmg:14,sarm:.5,range:2.3},
+     {name:'Sát thủ',cost:145,desc:'Né 30% đòn, 25% chí mạng',shp:150,sdmg:28,sarm:.2,range:2.3,dodge:.3,crit:.25}]},
 temple:{name:'Thần Điện',tag:'Tăng sức tháp gần',cost:120,air:1,
- lv:[{buff:.1,range:2},{buff:.15,range:2.2},{buff:.2,range:2.4}],up:[120,160],
- br:[{name:'Thánh quang',cost:250,desc:'Tháp gần +35% sát thương, +15% tốc độ',buff:.35,haste:.15,range:2.6},
-     {name:'Ma ám',cost:250,desc:'Quái trong tầm chịu +25% sát thương, +1 vàng',buff:.15,curse:1,range:2.6}]},
+ lv:[{buff:.1,range:2},{buff:.15,range:2.2},{buff:.2,range:2.4}],up:[75,100],
+ br:[{name:'Thánh quang',cost:155,desc:'Tháp gần +35% sát thương, +15% tốc độ',buff:.35,haste:.15,range:2.6},
+     {name:'Ma ám',cost:155,desc:'Quái trong tầm chịu +25% sát thương, +1 vàng',buff:.15,curse:1,range:2.6}]},
 alch:{name:'Giả Kim',tag:'Độc · phá giáp',cost:100,air:1,
- lv:[{dmg:4,rate:1,range:2.4,poison:6,shred:.1},{dmg:6,rate:.95,range:2.5,poison:9,shred:.12},{dmg:8,rate:.9,range:2.6,poison:13,shred:.15}],up:[100,150],
- br:[{name:'Axit độc',cost:240,desc:'Độc cộng dồn 5 lần, phá 35% giáp',dmg:12,rate:.8,range:2.8,poison:22,shred:.35,stacks:5},
-     {name:'Thương nhân',cost:200,desc:'+45 vàng mỗi đợt, vẫn gây độc',dmg:8,rate:.9,range:2.6,poison:10,shred:.15,income:45}]}
+ lv:[{dmg:4,rate:1,range:2.4,poison:6,shred:.1},{dmg:6,rate:.95,range:2.5,poison:9,shred:.12},{dmg:8,rate:.9,range:2.6,poison:13,shred:.15}],up:[65,95],
+ br:[{name:'Axit độc',cost:150,desc:'Độc cộng dồn 5 lần, phá 35% giáp',dmg:12,rate:.8,range:2.8,poison:22,shred:.35,stacks:5},
+     {name:'Thương nhân',cost:125,desc:'+45 vàng mỗi đợt, vẫn gây độc',dmg:8,rate:.9,range:2.6,poison:10,shred:.15,income:45}]}
 };
 const EN={
 grunt:{name:'Lính Orc',hp:40,spd:1,gold:4,lv:1,atk:4,col:'#7aa64a',r:.26,tr:'Quái thường'},
@@ -539,19 +539,20 @@ const skillMul=()=>(1+.15*(G.hero.lvl-1))*(1+save.up.hero*.1);
 function genWave(mi,w){
  const m=MAPS[mi],last=w===m.waves-1,list=[];
  const pool=m.pool.filter(k=>Math.max(k==='golem'?3:0,(UNLOCK[k]||0)-Math.min(3,Math.floor(mi/2)))<=w);
- let budget=7+w*3.5+mi*2*Math.min(1,(w+1)/6);
- while(budget>0){const k=pool[Math.floor(rnd()*pool.length)];const g=1+Math.floor(rnd()*3);for(let j=0;j<g&&budget>0;j++){list.push({k,gap:k==='golem'?1.6:k==='runner'?.5:.75});budget-=WCOST[k]}list[list.length-1].gap+=.9}
+ let budget=(7+w*3.5+mi*2*Math.min(1,(w+1)/6))*1.7;
+ while(budget>0){const k=pool[Math.floor(rnd()*pool.length)];const g=1+Math.floor(rnd()*3);for(let j=0;j<g&&budget>0;j++){list.push({k,gap:k==='golem'?1.2:k==='runner'?.38:.55});budget-=WCOST[k]}list[list.length-1].gap+=.7}
  if(mi>=9&&w===Math.floor(m.waves/2))list.push({k:'boss',gap:2,bs:mi>=13?.45:.35});
  if(last){list.push({k:'boss',gap:2});if(mi>=12)list.push({k:'boss',gap:3,bs:mi>=15?1:.6});for(let j=0;j<4;j++)list.push({k:'grunt',gap:.6})}
  return list;
 }
 function startWave(){
  if(G.wave>=G.m.waves)return;const w=G.wave;
- G.hpMul=(1+((G.m.hard||1)-1)*Math.min(1,w/6))*(1+(G.mi>=6?.09:.11)*w)*(1+(.15*Math.min(G.mi,5)+.1*Math.max(0,G.mi-5))*(G.mi>=6?.55+.45*Math.min(1,w/7):1));G.atkMul=1+.06*w+.1*G.mi;
+ G.hpMul=(G.mi<2?2.2:G.mi<3?1.85:1.38)*(.78+.22*Math.min(1,w/5))*(1+((G.m.hard||1)-1)*Math.min(1,w/6))*(1+(G.mi>=6?.09:.11)*w)*(1+(.15*Math.min(G.mi,5)+.1*Math.max(0,G.mi-5))*(G.mi>=6?.55+.45*Math.min(1,w/7):1));G.atkMul=1+.06*w+.1*G.mi;
  const hp=G.hpMul;const wasEmpty=!G.queue.length;
  G.queue=G.queue.concat(genWave(G.mi,w).map(q=>Object.assign(q,{hp})));
  if(wasEmpty)G.spawnT=.4;
  G.wave++;G.nextT=-1;G.started=true;
+ if(w>0){const wb=25+5*w;G.gold+=wb;txt(5,1.4,'Thưởng đợt +'+wb,'#f2c14e')}
  for(const t of G.towers){const s=stat(t);if(s.income){G.gold+=s.income;txt(t.x,t.y-.6,'+'+s.income,'#f2c14e')}}
  banner(w===G.m.waves-1?'Đợt cuối! Trùm xuất hiện':'Đợt '+(w+1)+'/'+G.m.waves,1.6);
 }
@@ -570,7 +571,7 @@ function hurt(e,dmg,type,src){
  if(e.hp<=0)kill(e,src);
 }
 function kill(e,src){
- e.dead=true;const d=e.d,g=Math.round(d.gold*(1+.06*G.mi))+(e.curse?1:0);G.gold+=g;txt(e.x,e.y-.3,'+'+g,'#f2c14e');burst(e.x,e.y-(d.fly?.3:0),d.col,10);
+ e.dead=true;const d=e.d,g=Math.round(d.gold*(G.m.bounty||1))+(e.curse?1:0);G.gold+=g;txt(e.x,e.y-.3,'+'+g,'#f2c14e');burst(e.x,e.y-(d.fly?.3:0),d.col,10);
  heroXp(d.gold*2+(d.boss?100:0));
  const h=G.hero;if(h.d.id==='sword'&&!h.dead&&dist(h,e)<1.6)h.hp=Math.min(h.max,h.hp+10);
  if(d.split)for(let i=0;i<2;i++){const s=spawn('slime',e.pi,G.hpMul,{seg:e.seg,prog:e.prog-i*.15,x:e.x+(i?.12:-.12),y:e.y+(i?.08:-.08)});s.anim=i*3}
