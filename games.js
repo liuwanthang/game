@@ -1,6 +1,32 @@
 // Tự động tạo bởi build.mjs, đừng sửa tay. Chạy lại: node build.mjs
 window.GAMES = [
   {
+    "slug": "thu-thanh",
+    "url": "thu-thanh/",
+    "title": "Thủ Thành Huyền Thoại",
+    "description": "Xây 6 loại tháp, chọn nhánh nâng cấp và chỉ huy anh hùng để giữ 6 vùng đất trước đạo quân bóng tối.",
+    "tags": [
+      "Chiến thuật",
+      "Thủ thành"
+    ],
+    "icon": "🏰",
+    "color": "#2b2017",
+    "cover": "thu-thanh/cover.jpg"
+  },
+  {
+    "slug": "cung-thu",
+    "url": "cung-thu/",
+    "title": "Cung Thủ Hầm Ngục",
+    "description": "Vượt qua từng phòng quái vật trong hầm ngục. Kéo để di chuyển, đứng yên để tự bắn, chọn kỹ năng khi lên cấp và hạ trùm mỗi 5 phòng.",
+    "tags": [
+      "Hành động",
+      "Nhập vai"
+    ],
+    "icon": "🏹",
+    "color": "#120f1c",
+    "cover": "cung-thu/cover.jpg"
+  },
+  {
     "slug": "sinh-ton",
     "url": "sinh-ton/",
     "title": "Đấu Trường Sinh Tồn",
