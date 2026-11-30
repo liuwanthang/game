@@ -51,5 +51,18 @@ window.GAMES = [
     "icon": "🚜",
     "color": "#8fd3ff",
     "cover": "game-xe-cong-truong/cover.jpg"
+  },
+  {
+    "slug": "mu-lite",
+    "url": "mu-lite/",
+    "title": "MU Lite",
+    "description": "Nhập vai hành động kiểu MU: 4 class, 8 map từ cấp 1 đến 400. Train quái, nhặt đồ, nâng cấp đồ lên +15, bật auto train, tiến trình tự lưu.",
+    "tags": [
+      "Nhập vai",
+      "Hành động"
+    ],
+    "icon": "🗡️",
+    "color": "#14121c",
+    "cover": "mu-lite/cover.jpg"
   }
 ];

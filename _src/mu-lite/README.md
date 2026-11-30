@@ -1,0 +1,63 @@
+# MU Lite
+
+Game nhập vai hành động 2D kiểu MU, chạy trên trình duyệt (máy tính và điện thoại), không cần server.
+Viết bằng TypeScript, vẽ bằng Canvas 2D, không dùng thư viện ngoài.
+
+## Tính năng bản 0.1
+
+- 4 class: Chiến binh, Pháp sư, Cung thủ, Đấu sĩ (mở khi có nhân vật đạt cấp 150), mỗi class 3–4 skill, nâng skill đến cấp 20
+- Cấp tối đa 400, cộng điểm Sức mạnh / Nhanh nhẹn / Thể lực / Năng lượng
+- Thành Bình Minh (cửa hàng, thợ rèn, cổng dịch chuyển) và 8 map train theo cấp, mỗi map có quái tinh anh và boss
+- Trang bị 9 ô, 4 độ hiếm, dòng chỉ số cộng thêm, đồ bộ; đồ mặc hiện trên nhân vật, đồ +7 phát sáng, +11 có hạt sáng
+- Nâng cấp +1 đến +15 bằng Đá Cường hóa, Đá Linh hồn, Đá Hỗn mang, Đá Bảo hộ
+- Auto train: phạm vi, chọn skill, ngưỡng uống bình, bộ lọc nhặt đồ, tự về thành bán đồ mua bình rồi quay lại
+- Lưu tự động bằng IndexedDB (giữ 2 bản), xuất/nhập file save, 3 ô nhân vật
+- Cài như app (PWA), chơi được khi mất mạng
+
+## Điều khiển
+
+- Điện thoại: kéo ở nửa trái màn hình để đi, chạm quái để đánh, giữ nút Đánh để tự đánh quái gần nhất
+- Máy tính: WASD / mũi tên để đi, bấm chuột để đi tới hoặc đánh, Space đánh, 1–4 skill, Q bình máu, E bình mana,
+  Z bật Auto, F nhặt đồ, I túi, C nhân vật, K skill, O cài đặt auto, M bản đồ
+
+## Build
+
+```bash
+npm install
+npm run build      # biên dịch TypeScript và gộp vào dist/
+npm run single     # (tùy chọn) tạo dist-single/index.html: 1 file chơi được ngay, không cần server
+```
+
+Mở thử trên máy: `npx serve dist` rồi vào http://localhost:3000 (service worker chỉ chạy qua https hoặc localhost).
+Thêm `?debug` vào URL để mở biến `window.__dbg` phục vụ kiểm thử.
+
+## Đưa lên trang tổng hợp game (thư mục Game)
+
+Mã nguồn nằm ở `Game/_src/mu-lite/`, bản build nằm ở `Game/mu-lite/` (thư mục game mà `node build.mjs` của trang tổng hợp đọc).
+Cloudflare chỉ chạy `node build.mjs` của trang tổng hợp, không biên dịch TypeScript, nên sau khi sửa code:
+
+```bash
+cd _src/mu-lite
+npm install        # lần đầu
+npm run hub        # build rồi chép bản build sang ../../mu-lite
+```
+
+Sau đó commit và push cả `mu-lite/` lẫn `_src/mu-lite/` như các game khác.
+
+## Cấu trúc
+
+| File | Nội dung |
+| --- | --- |
+| `src/data.ts` | Bảng dữ liệu: class, skill, map, quái, đồ, công thức. Thêm nội dung chủ yếu sửa ở đây |
+| `src/stats.ts` | Tính chỉ số nhân vật, lên cấp |
+| `src/items.ts` | Sinh đồ, túi đồ, mặc/tháo, nâng cấp |
+| `src/world.ts` | Sinh map, vật trang trí, NPC, quái |
+| `src/combat.ts` | Di chuyển, đánh, skill, AI quái, rơi đồ |
+| `src/auto.ts` | Auto train |
+| `src/save.ts` | Lưu game (IndexedDB, localStorage dự phòng), xuất/nhập |
+| `src/render.ts` | Vẽ map, nhân vật ghép lớp, quái, hiệu ứng |
+| `src/ui.ts` | HUD, các bảng, màn chọn nhân vật |
+| `src/input.ts` | Bàn phím, chuột, joystick cảm ứng |
+| `src/main.ts` | Khởi động, vòng lặp |
+| `public/` | index.html, CSS, manifest, service worker, icon, ảnh bìa, game.json, _headers |
+| `scripts/` | Script build |

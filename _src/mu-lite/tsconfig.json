@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "esnext",
+    "lib": [
+      "ES2020",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "strict": false,
+    "noImplicitAny": false,
+    "removeComments": true,
+    "sourceMap": false,
+    "skipLibCheck": true,
+    "moduleDetection": "legacy",
+    "outDir": "build/js",
+    "rootDir": "src"
+  },
+  "files": [
+    "src/util.ts",
+    "src/data.ts",
+    "src/state.ts",
+    "src/stats.ts",
+    "src/items.ts",
+    "src/world.ts",
+    "src/combat.ts",
+    "src/auto.ts",
+    "src/save.ts",
+    "src/render.ts",
+    "src/ui.ts",
+    "src/input.ts",
+    "src/main.ts"
+  ]
+}
