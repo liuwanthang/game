@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tơ Lụa Truyền Kỳ</title>
+<meta name="description" content="Game nhập vai chơi đơn trên trình duyệt: train quái, rơi đồ, buôn hàng dọc Con đường tơ lụa.">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+  <div id="hud" hidden>
+    <div id="pframe">
+      <div class="prow"><b id="pname"></b><span id="plv"></span></div>
+      <div class="bar hp"><div id="hpbar"></div><span id="hptxt"></span></div>
+      <div class="bar mp"><div id="mpbar"></div><span id="mptxt"></span></div>
+      <div class="prow small"><span>Vàng <b id="gold" class="goldtxt"></b></span><span id="saved">Đã lưu</span></div>
+      <div id="buffs"></div>
+    </div>
+    <div id="target" hidden><div id="tname"></div><div class="bar thp"><div id="thp"></div><span id="thptxt"></span></div></div>
+    <div id="zoneTitle"></div>
+    <div id="event" hidden></div>
+    <div id="jobline" hidden></div>
+    <div id="mmwrap">
+      <div id="zoneName"></div>
+      <canvas id="minimap" width="200" height="124"></canvas>
+      <div id="menu">
+        <button id="btnChar" title="Nhân vật & túi đồ (C)">Nhân vật</button>
+        <button id="btnSkill" title="Kỹ năng (K)">Kỹ năng</button>
+        <button id="btnQuest" title="Nhiệm vụ (L)">Nhiệm vụ</button>
+        <button id="btnMap" title="Bản đồ (M)">Bản đồ</button>
+        <button id="btnJob" title="Nghề buôn (J)">Nghề</button>
+        <button id="btnAuto" title="Cấu hình Auto train">Auto</button>
+        <button id="btnSet" title="Cài đặt, lưu, xuất file (Esc)">⚙</button>
+      </div>
+    </div>
+    <div id="quest"></div>
+    <div id="log"></div>
+    <div id="bottom">
+      <div id="hotrow"><button id="autoQuick" title="Bật/tắt Auto train (Z)">AUTO<br><small>Z</small></button><div id="hotbar"></div></div>
+      <div class="bar exp"><div id="expbar"></div><span id="exptxt"></span></div>
+    </div>
+  </div>
+  <div id="panel" hidden></div>
+  <div id="popmenu" hidden></div>
+  <div id="tooltip" hidden></div>
+  <div id="title" hidden></div>
+  <div id="modal" hidden></div>
+</div>
+<script>/*SCRIPTS*/</script>
+</body>
+</html>
