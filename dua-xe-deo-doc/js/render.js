@@ -735,7 +735,7 @@
     // Đồng hồ tốc độ + thanh nitro (giữa dưới)
     const kmh = Math.round(p.speed * 0.42);
     // điện thoại dọc: đưa đồng hồ lên trên cụm nút cảm ứng
-    const cx = w / 2, by = h - (ui.touch ? (w < 560 ? 190 : 22) : 18);
+    const cx = w / 2, by = h - (ui.touch ? (h > w ? 248 : 22) : 18);
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     ctx.font = '900 30px system-ui, sans-serif';
     textOut(ctx, String(kmh), cx, by - 16);

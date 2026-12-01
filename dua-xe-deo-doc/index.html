@@ -15,18 +15,17 @@
   <!-- Nút tạm dừng khi đang đua -->
   <button id="btn-pause" class="hidden" aria-label="Tạm dừng">⏸</button>
 
-  <!-- Nút cảm ứng cho điện thoại -->
+  <!-- Nút cảm ứng cho điện thoại.
+       Dọc: ◀ ở góc trái, ▶ ở góc phải để cầm 2 tay; mỗi bên có nút DRIFT riêng.
+       Ngang: ◀ ▶ bên trái, phanh/ga/nitro bên phải. -->
   <div id="touch" class="hidden">
-    <div class="tgroup left">
-      <button data-k="left" aria-label="Rẽ trái">◀</button>
-      <button data-k="right" aria-label="Rẽ phải">▶</button>
-    </div>
-    <div class="tgroup right">
-      <button data-k="drift" class="small">DRIFT</button>
-      <button data-k="nitro" class="small nitro">NITRO</button>
-      <button data-k="brake" class="brake">PHANH</button>
-      <button data-k="gas" class="gas">GA</button>
-    </div>
+    <button data-k="left" class="steer" aria-label="Rẽ trái">◀</button>
+    <button data-k="right" class="steer" aria-label="Rẽ phải">▶</button>
+    <button data-k="brake" class="brake">PHANH</button>
+    <button data-k="drift" class="drift">DRIFT</button>
+    <button data-k="drift" class="drift drift2">DRIFT</button>
+    <button data-k="nitro" class="nitro">NITRO</button>
+    <button data-k="gas" class="gas">GA</button>
   </div>
 
   <!-- Menu và các bảng (do js/ui.js tạo) -->

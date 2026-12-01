@@ -23,7 +23,7 @@
       top: def.top * (1 + B.dc * l('dc')),
       acc: def.acc * (1 + B.hs * l('hs')),
       grip: def.grip * (1 + B.lop * l('lop')),
-      steer: def.steer * (1 + B.lopSteer * l('lop')),
+      steer: def.steer * CB.STEER_MULT * (1 + B.lopSteer * l('lop')),
       nitroCap: def.nitro * (1 + B.nitro * l('nitro')),
       nitroFill: 1 + B.nitroFill * l('nitro'),
       off: Math.min(0.92, def.off * (1 + B.than * l('than'))),
@@ -39,7 +39,7 @@
       top: R.top * p,
       acc: R.acc * Math.pow(p, 1.35),
       grip: R.grip * (0.85 + 0.15 * p),
-      steer: R.steer * (0.9 + 0.1 * p),
+      steer: R.steer * CB.STEER_MULT * (0.9 + 0.1 * p),
       nitroCap: R.nitro + 0.8 * Math.max(0, p - 1),
       nitroFill: 1,
       off: R.off,
@@ -51,7 +51,7 @@
   // "Chỉ số sức mạnh" hiển thị cho người chơi (100 = xe khởi đầu)
   DX.powerIndex = function (s) {
     const R = DX.CARS[0];
-    return Math.round(100 * (0.55 * s.top / R.top + 0.25 * s.acc / R.acc + 0.12 * s.grip / R.grip + 0.08 * s.steer / R.steer));
+    return Math.round(100 * (0.55 * s.top / R.top + 0.25 * s.acc / R.acc + 0.12 * s.grip / R.grip + 0.08 * s.steer / (R.steer * CB.STEER_MULT)));
   };
 
   // Thông số đối thủ AI của chặng i

@@ -196,33 +196,60 @@ html, body {
   width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.4); color: #fff; font-size: 18px; cursor: pointer;
 }
 
-/* ---------- Nút cảm ứng ---------- */
-#touch { position: fixed; inset: auto 0 0 0; z-index: 5; pointer-events: none; display: flex; justify-content: space-between; align-items: flex-end;
-  padding: 0 calc(14px + var(--safe-r)) calc(14px + var(--safe-b)) calc(14px + var(--safe-l)); }
-.tgroup { display: flex; gap: 12px; pointer-events: auto; align-items: flex-end; }
-.tgroup.right { display: grid; grid-template-columns: auto auto; grid-template-areas: 'drift nitro' 'brake gas'; gap: 10px; }
-#touch button {
-  appearance: none; border: 2px solid rgba(255, 255, 255, 0.35); background: rgba(20, 24, 32, 0.45); color: #fff; font: 900 26px system-ui, sans-serif;
-  width: 82px; height: 82px; border-radius: 50%; touch-action: none; display: flex; align-items: center; justify-content: center;
+/* ---------- Nút cảm ứng ----------
+ * Dùng lưới (grid) để đổi bố cục theo chiều màn hình:
+ * - Dọc: hai nút lái to ở hai góc dưới, cầm máy bằng 2 tay, ngón cái trái rẽ trái, ngón cái phải rẽ phải.
+ *        Hàng trên: PHANH + DRIFT (trái), DRIFT + NITRO (+ GA) (phải). Có DRIFT ở cả hai bên
+ *        để luôn có một ngón rảnh giữ drift khi ngón kia đang lái.
+ * - Ngang: ◀ ▶ to bên trái, phanh/ga/nitro/drift bên phải. */
+#touch {
+  position: fixed; inset: auto 0 0 0; z-index: 5; pointer-events: none; display: grid; gap: 10px; align-items: end;
+  padding: 0 calc(12px + var(--safe-r)) calc(12px + var(--safe-b)) calc(12px + var(--safe-l));
 }
-#touch button.on { background: rgba(255, 255, 255, 0.4); border-color: #fff; transform: scale(0.95); }
-#touch .small { width: 64px; height: 50px; border-radius: 14px; font-size: 13px; }
-#touch [data-k='drift'] { grid-area: drift; }
-#touch [data-k='nitro'] { grid-area: nitro; background: rgba(40, 110, 255, 0.45); }
-#touch .brake { grid-area: brake; width: 64px; height: 64px; font-size: 12px; background: rgba(200, 40, 40, 0.4); align-self: end; }
-#touch .gas { grid-area: gas; width: 86px; height: 86px; font-size: 18px; background: rgba(40, 180, 80, 0.45); }
+#touch button {
+  pointer-events: auto; appearance: none; border: 2px solid rgba(255, 255, 255, 0.35); background: rgba(20, 24, 32, 0.45); color: #fff;
+  font: 900 14px system-ui, sans-serif; border-radius: 18px; touch-action: none; display: flex; align-items: center; justify-content: center;
+  height: 54px; min-width: 0; padding: 0;
+}
+#touch button.on { background: rgba(255, 255, 255, 0.4); border-color: #fff; transform: scale(0.96); }
+#touch .steer { font-size: 38px; height: 108px; background: rgba(20, 24, 32, 0.5); }
+#touch [data-k='left'] { grid-area: left; }
+#touch [data-k='right'] { grid-area: right; }
+#touch .brake { grid-area: brake; background: rgba(200, 40, 40, 0.42); }
+#touch .drift { grid-area: drift; }
+#touch .drift2 { grid-area: drift2; }
+#touch .nitro { grid-area: nitro; background: rgba(40, 110, 255, 0.45); }
+#touch .gas { grid-area: gas; background: rgba(40, 180, 80, 0.45); }
+
+/* Màn hình dọc: chia hai nửa trái/phải */
+@media (orientation: portrait) {
+  #touch { grid-template-columns: 1fr 1fr minmax(6px, 0.3fr) 1fr 1fr 1fr;
+    grid-template-areas: 'brake drift . drift2 nitro gas' 'left left . right right right'; }
+  #touch.autogas { grid-template-columns: 1fr 1fr minmax(6px, 0.3fr) 1fr 1fr;
+    grid-template-areas: 'brake drift . drift2 nitro' 'left left . right right'; }
+}
+/* Màn hình ngang: lái bên trái, ga/phanh bên phải */
+@media (orientation: landscape) {
+  #touch { grid-template-columns: 118px 118px 1fr 76px 76px 92px;
+    grid-template-areas: '. . . drift nitro gas' 'left right . brake brake gas'; }
+  #touch .brake { height: 72px; }
+  #touch .steer { height: 118px; }
+  #touch .drift2 { display: none !important; }
+  #touch .gas { height: 118px; align-self: end; }
+  #touch.autogas { grid-template-columns: 118px 118px 1fr 84px 84px;
+    grid-template-areas: '. . . drift nitro' 'left right . brake brake'; }
+  #touch.autogas .brake { height: 118px; }
+}
 #touch.autogas .gas { display: none; }
-#touch.autogas .tgroup.right { grid-template-areas: 'drift nitro' 'brake brake'; }
-#touch.autogas .brake { width: 100%; border-radius: 16px; height: 60px; font-size: 15px; }
-@media (max-height: 420px) {
-  #touch button { width: 70px; height: 70px; }
-  #touch .gas { width: 74px; height: 74px; }
-  #touch .small { width: 58px; height: 42px; }
-  #touch .brake { width: 56px; height: 56px; }
+@media (orientation: landscape) and (max-height: 420px) {
+  #touch { grid-template-columns: 104px 104px 1fr 68px 68px 84px; }
+  #touch.autogas { grid-template-columns: 104px 104px 1fr 76px 76px; }
+  #touch .steer, #touch .gas { height: 104px; }
+  #touch button { height: 48px; }
+  #touch.autogas .brake { height: 104px; }
+  #touch .brake { height: 64px; }
 }
 @media (max-width: 380px) {
-  #touch button { width: 66px; height: 66px; }
-  #touch .gas { width: 70px; height: 70px; }
   .grid { grid-template-columns: 1fr 1fr; }
   .logo .l2 { font-size: 38px; }
 }

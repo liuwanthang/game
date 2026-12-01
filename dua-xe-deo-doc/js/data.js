@@ -36,6 +36,7 @@
     },
 
     // --- Vật lý xe ---
+    STEER_MULT: 0.85,           // hệ số tốc độ bẻ lái chung (nhỏ hơn = rẽ chậm, dễ điều khiển hơn)
     DRAG: 0.18,                 // lực cản lăn (tỉ lệ/giây)
     BRAKE: 620,                 // gia tốc phanh
     REVERSE_MAX: 0.25,          // tốc độ lùi tối đa (tỉ lệ tốc độ tối đa)

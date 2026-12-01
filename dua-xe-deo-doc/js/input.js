@@ -85,7 +85,7 @@
     const l = I.held('left'), r = I.held('right');
     const target = (r ? 1 : 0) - (l ? 1 : 0);
     // làm mượt tay lái: nhanh khi đổi hướng, về giữa nhanh khi thả
-    const rate = target === 0 ? 10 : Math.sign(target) !== Math.sign(I.steer) ? 12 : 7;
+    const rate = target === 0 ? 9 : Math.sign(target) !== Math.sign(I.steer) ? 10 : 5;
     I.steer += Math.max(-rate * dt, Math.min(rate * dt, target - I.steer));
     const brake = I.held('brake');
     let gas = I.held('gas');
