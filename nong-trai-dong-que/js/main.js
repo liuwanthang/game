@@ -1,11 +1,11 @@
 /* =====================================================================
-   LUỒNG CHÍNH: tải/lưu tiến trình, vòng lặp khung hình, âm thanh nhỏ.
+   LUỒNG CHÍNH: tải/lưu tiến trình, vòng lặp khung hình.
    ===================================================================== */
 (function () {
   var L = NT.logic, B = NT.BALANCE, R = NT.render;
   var cv = document.getElementById('cv');
   var ctx = cv.getContext('2d');
-  var G = NT.game = { s: null, W: 0, H: 0, settings: { sound: true }, confirmKey: null };
+  var G = NT.game = { s: null, W: 0, H: 0, settings: { sound: true, music: true }, confirmKey: null };
 
   /* ---------- LƯU / TẢI (localStorage, tiền tố ntdq_) ---------- */
   function readJSON(key) { try { var t = localStorage.getItem(key); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
@@ -23,24 +23,13 @@
     NT.ui.toast('Bắt đầu nông trại mới!', 'good');
   };
 
-  /* ---------- ÂM THANH (WebAudio, không cần file) ---------- */
-  var actx = null;
-  var SFX = { tap: [520, 0.05], ok: [660, 0.08], bad: [180, 0.15], plant: [440, 0.06], water: [880, 0.05], harvest: [740, 0.09], coin: [988, 0.12] };
-  G.sfx = function (name) {
-    if (!G.settings.sound || !G.gestured) return;   // trình duyệt chỉ cho phát âm thanh sau lần chạm đầu
-    try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      var d = SFX[name] || SFX.tap, o = actx.createOscillator(), g = actx.createGain();
-      o.type = name === 'bad' ? 'square' : 'triangle';
-      o.frequency.setValueAtTime(d[0], actx.currentTime);
-      if (name === 'coin' || name === 'harvest') o.frequency.exponentialRampToValueAtTime(d[0] * 1.5, actx.currentTime + d[1]);
-      g.gain.setValueAtTime(0.06, actx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + d[1] + 0.05);
-      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d[1] + 0.06);
-    } catch (e) { }
-  };
-
-  ['pointerdown', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { G.gestured = true; }, true); });
+  /* ---------- ÂM THANH (xem js/audio.js) ---------- */
+  G.sfx = function (name) { if (G.settings.sound) NT.audio.sfx(name); };
+  G.applySound = function () { NT.audio.setMusic(!!G.settings.music); NT.audio.setSfx(!!G.settings.sound); };
+  // Trình duyệt chỉ cho phát tiếng sau lần chạm/bấm phím đầu tiên
+  ['pointerdown', 'keydown', 'touchend'].forEach(function (ev) {
+    window.addEventListener(ev, function () { G.gestured = true; NT.audio.unlock(); G.applySound(); }, true);
+  });
 
   /* ---------- KÍCH THƯỚC MÀN HÌNH ---------- */
   function uiPads() {
@@ -56,7 +45,12 @@
     G.dpr = dpr;
     R.clampCam(G.W, G.H);
   }
-  G.recenter = function () { var p = uiPads(); R.fitStart(G.W, G.H, p.top, p.bot); };
+  G.recenter = function () {
+    // điện thoại: nhìn vào giữa các ô đất đã mở
+    var sx = 0, sy = 0, n = 0;
+    G.s.plots.forEach(function (p, i) { if (p.open) { var c = R.plotCenter(i); sx += c.x; sy += c.y; n++; } });
+    var pd = uiPads(); R.fitStart(G.W, G.H, pd.top, pd.bot, n ? { x: sx / n + 40, y: sy / n + 20 } : null);
+  };
 
   /* ---------- VÒNG LẶP ---------- */
   var last = performance.now(), saveT = 0;
@@ -65,8 +59,14 @@
     if (!document.hidden) {
       L.update(G.s, dt);
       // thông báo từ logic
-      G.s.events.forEach(function (e) { NT.ui.toast(e.msg, e.t); if (e.t === 'level') G.sfx('coin'); });
+      G.s.events.forEach(function (e) {
+        NT.ui.toast(e.msg, e.t);
+        if (e.snd) G.sfx(e.snd);
+        if (e.snd === 'thunder') R.flash = 0.8;
+        if (e.t === 'level') { var c = R.toWorld(G.W / 2, G.H / 2); R.burst(c.x, c.y, 'coin'); }
+      });
       G.s.events.length = 0;
+      NT.audio.update(G.s, dt);
       NT.input.update(dt);
       NT.ui.tick(dt);
       drawScaled(dt);
@@ -95,7 +95,7 @@
     NT.ui.refresh(true);
     G.recenter();
     window.addEventListener('resize', function () { resize(); });
-    document.addEventListener('visibilitychange', function () { if (document.hidden) G.save(); last = performance.now(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { G.save(); NT.audio.pause(); } else NT.audio.resume(); last = performance.now(); });
     window.addEventListener('pagehide', G.save);
     if (!saved) setTimeout(function () { NT.ui.open('help'); }, 300);
     requestAnimationFrame(function (t) { last = t; frame(t); });

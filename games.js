@@ -108,13 +108,13 @@ window.GAMES = [
     "slug": "nong-trai-dong-que",
     "url": "nong-trai-dong-que/",
     "title": "Nông Trại Đồng Quê",
-    "description": "Nông trại kiểu Hay Day: trồng 18 loại cây, nuôi 6 loài vật, 8 máy chế biến 22 món, giao đơn hàng cho dân làng, 41 nhiệm vụ, 30 cấp. 4 mùa, sâu bệnh, quạ, cáo, hạn hán; mở dần vòi tưới, người làm thuê, đầu bếp tự động. Tiến trình tự lưu.",
+    "description": "Nông trại kiểu Hay Day: trồng 18 loại cây, nuôi 6 loài vật, 8 máy chế biến 22 món, giao đơn hàng cho dân làng, 41 nhiệm vụ, 30 cấp. 4 mùa, sâu bệnh, quạ, cáo, hạn hán; mở dần vòi tưới, người làm thuê, đầu bếp tự động. Đồ hoạ 3D, nhạc nền vui nhộn. Tiến trình tự lưu.",
     "tags": [
       "Nông trại",
       "Quản lý"
     ],
     "icon": "🌾",
     "color": "#4f8f2f",
-    "cover": ""
+    "cover": "nong-trai-dong-que/cover.jpg"
   }
 ];

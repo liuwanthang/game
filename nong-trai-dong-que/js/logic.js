@@ -70,7 +70,7 @@
   /* ------------------------------------------------------------------
      TIỆN ÍCH
      ------------------------------------------------------------------ */
-  L.ev = function (s, type, msg) { s.events.push({ t: type, msg: msg }); };
+  L.ev = function (s, type, msg, snd) { s.events.push({ t: type, msg: msg, snd: snd }); };   // snd: tên tiếng (audio.js)
   L.hazard = function (s) { return clamp((s.playTime - B.EASY_TIME) / B.RAMP_TIME, 0, 1); };
   L.season = function (s) { return Math.floor((s.day - 1) / B.DAYS_PER_SEASON) % 4; };
   L.dayInSeason = function (s) { return (s.day - 1) % B.DAYS_PER_SEASON + 1; };
@@ -106,7 +106,7 @@
       s.level++;
       var bonus = B.LEVEL_COIN_BONUS * s.level;
       s.coins += bonus;
-      L.ev(s, 'level', 'Lên cấp ' + s.level + '! Thưởng ' + bonus + ' xu' + L.unlockText(s.level));
+      L.ev(s, 'level', 'Lên cấp ' + s.level + '! Thưởng ' + bonus + ' xu' + L.unlockText(s.level), 'level');
       L.fillOrders(s);
     }
   };
@@ -512,19 +512,19 @@
     var oldSeason = L.season(s);
     s.day++;
     s.weather = L.pickWeather(s);
-    if (L.season(s) !== oldSeason) L.ev(s, 'info', 'Sang mùa ' + NT.SEASONS[L.season(s)].name + '! Kiểm tra cây hợp mùa trong túi hạt.');
+    if (L.season(s) !== oldSeason) L.ev(s, 'info', 'Sang mùa ' + NT.SEASONS[L.season(s)].name + '! Kiểm tra cây hợp mùa trong túi hạt.', 'season');
     // trả lương
     NT.AUTOS.forEach(function (a) {
       if (!a.wage || !L.autoOn(s, a.id)) return;
       if (s.coins >= a.wage) { s.coins -= a.wage; }
-      else { s.autos[a.id].on = false; L.ev(s, 'bad', 'Không đủ tiền trả công, ' + a.name + ' nghỉ việc. Bật lại trong 🏗️ Tự động.'); }
+      else { s.autos[a.id].on = false; L.ev(s, 'bad', 'Không đủ tiền trả công, ' + a.name + ' nghỉ việc. Bật lại trong 🏗️ Tự động.', 'bad'); }
     });
     if (s.weather === 'bao') {
       var n = 0;
       s.plots.forEach(function (p) {
         if (p.crop && !p.dead && !NT.CROP[p.crop].tree && !L.isRipe(p) && Math.random() < B.STORM_DAMAGE) { p.dead = true; n++; }
       });
-      L.ev(s, 'bad', 'Bão đổ bộ!' + (n ? ' ' + n + ' ô cây bị dập nát.' : ' May quá, cây không sao.'));
+      L.ev(s, 'bad', 'Bão đổ bộ!' + (n ? ' ' + n + ' ô cây bị dập nát.' : ' May quá, cây không sao.'), 'thunder');
     } else if (s.weather === 'han') L.ev(s, 'bad', 'Hạn hán: đất khô rất nhanh, nhớ tưới!');
     else if (s.weather === 'mua') L.ev(s, 'info', 'Trời mưa, ruộng được tưới tự động.');
   }
@@ -537,7 +537,7 @@
     var id = targets[Math.floor(Math.random() * targets.length)];
     s.pens[id].list.pop();
     s.stats.foxed++;
-    L.ev(s, 'bad', 'Cáo đêm qua bắt mất 1 con ' + NT.ANIMAL[id].name.toLowerCase() + '! Nuôi chó giữ nhà để bảo vệ.');
+    L.ev(s, 'bad', 'Cáo đêm qua bắt mất 1 con ' + NT.ANIMAL[id].name.toLowerCase() + '! Nuôi chó giữ nhà để bảo vệ.', 'fox');
   }
 
   /* ------------------------------------------------------------------
@@ -590,8 +590,8 @@
         p.g = Math.min(L.growTarget(p), p.g + dt * rate);
       }
     }
-    if (withered) L.ev(s, 'bad', withered + ' ô cây bị sâu ăn héo chết. Chạm vào cây có sâu để phun thuốc!');
-    if (crowed) L.ev(s, 'bad', 'Quạ ăn mất ' + crowed + ' ô cây chín! Thu hoạch sớm hoặc dựng bù nhìn.');
+    if (withered) L.ev(s, 'bad', withered + ' ô cây bị sâu ăn héo chết. Chạm vào cây có sâu để phun thuốc!', 'bad');
+    if (crowed) L.ev(s, 'bad', 'Quạ ăn mất ' + crowed + ' ô cây chín! Thu hoạch sớm hoặc dựng bù nhìn.', 'crow');
 
     // Vật nuôi
     NT.ANIMALS.forEach(function (a) {
@@ -618,7 +618,7 @@
         if (o.time <= 0) {
           s.rep = Math.max(0, s.rep - B.REP_ORDER_FAIL);
           s.stats.fails++;
-          L.ev(s, 'bad', 'Đơn hàng của ' + NT.VILLAGERS[o.who].name + ' quá hạn! Uy tín giảm.');
+          L.ev(s, 'bad', 'Đơn hàng của ' + NT.VILLAGERS[o.who].name + ' quá hạn! Uy tín giảm.', 'bad');
           s.orders[j] = { cool: B.ORDER_COOLDOWN };
         }
       }
@@ -674,7 +674,7 @@
     if (pr.q.t === 'deliver') L.removeItem(s, pr.q.item, pr.q.n);
     earn(s, pr.q.c);
     if (pr.q.xp) L.gainXP(s, pr.q.xp);
-    L.ev(s, 'good', 'Hoàn thành nhiệm vụ của ' + NT.VILLAGERS[pr.q.who].name + ': +' + pr.q.c + ' xu');
+    L.ev(s, 'good', 'Hoàn thành nhiệm vụ của ' + NT.VILLAGERS[pr.q.who].name + ': +' + pr.q.c + ' xu', 'quest');
     s.questIdx++;
     L.startQuest(s);
     return true;

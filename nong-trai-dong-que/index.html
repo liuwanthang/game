@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>Nông Trại Đồng Quê</title>
-  <meta name="description" content="Nông trại kiểu Hay Day: trồng 18 loại cây, nuôi 6 loài vật, 8 máy chế biến hơn 20 món, giao đơn hàng cho dân làng, 41 nhiệm vụ, 30 cấp. Thời tiết 4 mùa, sâu bệnh, quạ, cáo; mở dần vòi tưới, người làm thuê, đầu bếp tự động. Tiến trình tự lưu.">
+  <meta name="description" content="Nông trại kiểu Hay Day: trồng 18 loại cây, nuôi 6 loài vật, 8 máy chế biến hơn 20 món, giao đơn hàng cho dân làng, 41 nhiệm vụ, 30 cấp. Thời tiết 4 mùa, sâu bệnh, quạ, cáo; mở dần vòi tưới, người làm thuê, đầu bếp tự động. Đồ hoạ 3D isometric, nhạc nền và tiếng con vật. Tiến trình tự lưu.">
   <meta name="theme-color" content="#5a3a1e">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -20,6 +20,7 @@
     <div class="pill" id="h-day"></div>
     <div class="pill" id="h-store" data-open="market"></div>
     <div class="pill" id="h-rep" title="Uy tín: càng cao đơn hàng trả càng nhiều"></div>
+    <button class="pill" id="h-snd" data-act="mute" title="Bật/tắt âm thanh"></button>
   </div>
   <button id="quest-card" data-open="quest"></button>
   </div>
@@ -27,11 +28,11 @@
   <!-- Thanh dưới: nút chức năng + túi hạt -->
   <div id="bottom">
     <div id="side">
-      <button class="sb" id="b-orders" data-open="orders" title="Đơn hàng (O)"><span>📋</span><small>Đơn hàng</small></button>
-      <button class="sb" id="b-quest" data-open="quest" title="Nhiệm vụ (Q)"><span>📜</span><small>Nhiệm vụ</small></button>
-      <button class="sb" data-open="build" title="Xây dựng (B)"><span>🔨</span><small>Xây dựng</small></button>
-      <button class="sb" data-open="market" title="Chợ & Kho (M)"><span>🏪</span><small>Chợ</small></button>
-      <button class="sb" data-open="menu" title="Menu"><span>🏡</span><small>Menu</small></button>
+      <button class="sb" id="b-orders" data-open="orders" title="Đơn hàng (O)"><span data-ic="clipboard"></span><small>Đơn hàng</small></button>
+      <button class="sb" id="b-quest" data-open="quest" title="Nhiệm vụ (Q)"><span data-ic="scroll"></span><small>Nhiệm vụ</small></button>
+      <button class="sb" data-open="build" title="Xây dựng (B)"><span data-ic="hammer"></span><small>Xây dựng</small></button>
+      <button class="sb" data-open="market" title="Chợ & Kho (M)"><span data-ic="market"></span><small>Chợ</small></button>
+      <button class="sb" data-open="menu" title="Menu"><span data-ic="house"></span><small>Menu</small></button>
     </div>
     <div id="seedbar"></div>
   </div>
@@ -45,11 +46,13 @@
   </div>
   <div id="toasts"></div>
 
-  <!-- Thứ tự nạp: cân bằng → dữ liệu → logic → vẽ → giao diện → điều khiển → luồng chính -->
+  <!-- Thứ tự nạp: cân bằng → dữ liệu → logic → icon 3D → vẽ → âm thanh → giao diện → điều khiển → luồng chính -->
   <script src="js/balance.js"></script>
   <script src="js/data.js"></script>
   <script src="js/logic.js"></script>
+  <script src="js/icons.js"></script>
   <script src="js/render.js"></script>
+  <script src="js/audio.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/input.js"></script>
   <script src="js/main.js"></script>

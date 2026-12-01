@@ -13,7 +13,7 @@
   I.hover = null;
   I.keys = {};
 
-  /* Áp dụng thao tác lên 1 ô đất + hiệu ứng */
+  /* Áp dụng thao tác lên 1 ô đất + hiệu ứng hình & tiếng */
   function workPlot(i) {
     if (visited[i]) return;
     visited[i] = true;
@@ -25,13 +25,15 @@
     if (r === true) {
       if (before === 'ripe') {
         var cr = NT.CROP[crop];
-        R.float(c.x, c.y - 10, '+' + (cr.yield || NT.BALANCE.CROP_YIELD) + ' ' + cr.icon, '#fff6a0');
+        R.float(c.x, c.y, '+' + (cr.yield || NT.BALANCE.CROP_YIELD), '#fff6a0', cr.id);
+        R.burst(c.x, c.y, 'harvest');
         G.sfx('harvest');
-      } else if (before === 'dead') { R.float(c.x, c.y, '🧹', '#fff'); G.sfx('tap'); }
-      else if (hadPest) { R.float(c.x, c.y, '🧪 -' + NT.BALANCE.PESTICIDE_COST + ' xu', '#d8ffb0'); G.sfx('tap'); }
-      else { R.float(c.x, c.y, '💧', '#bfe8ff'); G.sfx('water'); }
+      } else if (before === 'dead') { R.float(c.x, c.y, '🧹', '#fff'); R.burst(c.x, c.y, 'build'); G.sfx('clear'); }
+      else if (hadPest) { R.float(c.x, c.y, '-' + NT.BALANCE.PESTICIDE_COST, '#d8ffb0', 'coin'); R.burst(c.x, c.y, 'pest'); G.sfx('spray'); }
+      else { R.float(c.x, c.y, '💧', '#bfe8ff'); R.burst(c.x, c.y, 'water'); G.sfx('water'); }
     } else if (r === 'planted') {
-      R.float(c.x, c.y, '-' + NT.CROP[p.crop].seed + ' xu', '#ffe1a8');
+      R.float(c.x, c.y, '-' + NT.CROP[p.crop].seed, '#ffe1a8', 'coin');
+      R.burst(c.x, c.y, 'water');
       G.sfx('plant');
     } else if (r === 'busy' || r === 'locked') {
       /* không làm gì */
@@ -46,22 +48,28 @@
     var s = G.s;
     if (hit.type === 'plot') {
       var p = s.plots[hit.i];
-      if (!p.open && L.PLOT_ORDER[L.openCount(s)] === hit.i) NT.ui.run(L.buyPlot(s), 'Đã mở thêm 1 ô đất');
+      if (!p.open && L.PLOT_ORDER[L.openCount(s)] === hit.i) { if (NT.ui.run(L.buyPlot(s), 'Đã mở thêm 1 ô đất')) { var pc = R.plotCenter(hit.i); R.burst(pc.x, pc.y, 'build'); G.sfx('build'); } }
       return;
     }
     if (hit.type === 'pen') {
-      var pen = s.pens[hit.id];
+      var pen = s.pens[hit.id], a = NT.ANIMAL[hit.id];
+      var rc = R.penRect(NT.ANIMALS.indexOf(a)), cx = rc.x + rc.w / 2, cy = rc.y + rc.h / 2;
+      if (pen.built && pen.list.length) G.sfx(hit.id);          // tiếng con vật
       // chạm nhanh: có hàng thì nhặt, đói thì cho ăn; còn lại mở bảng
-      if (pen.built && L.penReady(s, hit.id)) { if (NT.ui.run(L.collectPen(s, hit.id))) { var rc = R.penRect(NT.ANIMALS.indexOf(NT.ANIMAL[hit.id])); R.float(rc.x + rc.w / 2, rc.y + 30, '+' + NT.ITEMS[NT.ANIMAL[hit.id].product].icon, '#fff6a0'); G.sfx('harvest'); } if (L.penHungry(s, hit.id) && s.inv[NT.ANIMAL[hit.id].feed]) L.feedPen(s, hit.id); return; }
-      if (pen.built && L.penHungry(s, hit.id) && (s.inv[NT.ANIMAL[hit.id].feed] || 0) > 0) { NT.ui.run(L.feedPen(s, hit.id)); return; }
+      if (pen.built && L.penReady(s, hit.id)) {
+        if (NT.ui.run(L.collectPen(s, hit.id))) { R.float(cx, cy, '+', '#fff6a0', a.product); R.burst(cx, cy, 'harvest'); G.sfx('harvest'); }
+        if (L.penHungry(s, hit.id) && s.inv[a.feed]) L.feedPen(s, hit.id);
+        return;
+      }
+      if (pen.built && L.penHungry(s, hit.id) && (s.inv[a.feed] || 0) > 0) { if (NT.ui.run(L.feedPen(s, hit.id))) { R.float(cx, cy, 'Măm măm', '#ffe1a8', a.feed); G.sfx('feed'); } return; }
       NT.ui.open('pen', hit.id); return;
     }
     if (hit.type === 'machine') {
       var st = s.machines[hit.id];
       if (st.built && st.done.length) {
         var mr = R.machineRect(NT.MACHINES.indexOf(NT.MACHINE[hit.id]));
-        var icon = NT.ITEMS[st.done[0]].icon;
-        if (NT.ui.run(L.collectMachine(s, hit.id))) { R.float(mr.x + mr.w / 2, mr.y + 20, '+' + icon, '#fff6a0'); G.sfx('harvest'); }
+        var icon = st.done[0];
+        if (NT.ui.run(L.collectMachine(s, hit.id))) { R.float(mr.x + mr.w / 2, mr.y + mr.h / 2, '+', '#fff6a0', icon); R.burst(mr.x + mr.w / 2, mr.y + mr.h / 2, 'harvest'); G.sfx('harvest'); }
         return;
       }
       NT.ui.open('machine', hit.id); return;
@@ -85,8 +93,7 @@
     if (ids.length > 2) return;
     var pt = pointers[e.pointerId];
     startX = pt.x; startY = pt.y; moved = false; visited = {};
-    var w = R.toWorld(pt.x, pt.y);
-    downHit = R.hit(G.s, w.x, w.y);
+    downHit = R.pick(G.s, pt.x, pt.y);
     if (e.button === 1 || e.button === 2) { mode = 'pan'; return; }
     if (downHit && downHit.type === 'plot' && G.s.plots[downHit.i].open) { mode = 'paint'; workPlot(downHit.i); }
     else mode = 'pan';
@@ -95,7 +102,7 @@
     var rc = rect();
     var x = e.clientX - rc.left, y = e.clientY - rc.top;
     if (!pointers[e.pointerId]) { // chỉ di chuột (máy tính): viền sáng ô đất
-      if (e.pointerType === 'mouse') { var w0 = R.toWorld(x, y), h0 = R.hit(G.s, w0.x, w0.y); I.hover = h0 && h0.type === 'plot' ? h0.i : null; cv.style.cursor = h0 ? 'pointer' : 'grab'; }
+      if (e.pointerType === 'mouse') { var h0 = R.pick(G.s, x, y); I.hover = h0 && h0.type === 'plot' ? h0.i : null; cv.style.cursor = h0 ? 'pointer' : 'grab'; }
       return;
     }
     var prev = pointers[e.pointerId];
