@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Binh Pháp Tam Quốc</title>
+  <meta name="description" content="Chiến thuật theo lượt Tam Quốc: chỉ huy 12 tướng Thục qua 30 trận từ Khăn Vàng tới Hán Trung, dùng địa hình, khắc chế binh chủng và 20 mưu kế. Có nút auto lượt, tiến trình tự lưu.">
+  <meta name="theme-color" content="#2b1a12">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Màn hình tiêu đề -->
+    <section id="scr-title" class="scr"></section>
+    <!-- Bản đồ chiến dịch -->
+    <section id="scr-camp" class="scr"></section>
+    <!-- Doanh trại: tướng & trang bị -->
+    <section id="scr-army" class="scr"></section>
+    <!-- Cửa hàng -->
+    <section id="scr-shop" class="scr"></section>
+    <!-- Chuẩn bị trận -->
+    <section id="scr-prep" class="scr"></section>
+    <!-- Trận đánh -->
+    <section id="scr-battle" class="scr">
+      <div id="b-top"></div>
+      <div id="b-main">
+        <div id="b-map"><canvas id="cv"></canvas></div>
+        <div id="b-panel"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Hộp thoại cốt truyện -->
+  <div id="dialog" class="hidden"></div>
+  <!-- Hộp thông báo chung -->
+  <div id="modal" class="hidden"><div class="box"></div></div>
+  <!-- Thông báo nhỏ -->
+  <div id="toasts"></div>
+
+  <!-- Thứ tự nạp: dữ liệu → trận → logic → vẽ → giao diện -->
+  <script src="js/data.js"></script>
+  <script src="js/battles.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/render.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

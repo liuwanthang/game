@@ -77,5 +77,31 @@ window.GAMES = [
     "icon": "🐫",
     "color": "#2a1a10",
     "cover": "to-lua-truyen-ky/cover.jpg"
+  },
+  {
+    "slug": "binh-phap-tam-quoc",
+    "url": "binh-phap-tam-quoc/",
+    "title": "Binh Pháp Tam Quốc",
+    "description": "Chiến thuật theo lượt Tam Quốc: chỉ huy 12 tướng Thục qua 30 trận từ Khăn Vàng tới Hán Trung. Dùng địa hình, khắc chế binh chủng, 20 mưu kế như Hoả kế, Bát trận đồ. Có auto lượt, tiến trình tự lưu.",
+    "tags": [
+      "Chiến thuật",
+      "Theo lượt"
+    ],
+    "icon": "🐉",
+    "color": "#2b1a12",
+    "cover": "binh-phap-tam-quoc/cover.jpg"
+  },
+  {
+    "slug": "dua-xe-deo-doc",
+    "url": "dua-xe-deo-doc/",
+    "title": "Đua Xe Đèo Dốc",
+    "description": "Đua xe góc nhìn từ trên xuống qua 30 chặng: đèo núi, ven biển, phố đêm, đồi cát, núi tuyết. Drift nạp nitro, mua 8 xe, nâng cấp động cơ, lốp, nitro. Có độ khó Dễ/Thường/Khó cho cả gia đình, tiến trình tự lưu.",
+    "tags": [
+      "Đua xe",
+      "Hành động"
+    ],
+    "icon": "🏎️",
+    "color": "#1f6fb2",
+    "cover": "dua-xe-deo-doc/cover.jpg"
   }
 ];
