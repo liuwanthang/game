@@ -116,5 +116,18 @@ window.GAMES = [
     "icon": "🌾",
     "color": "#4f8f2f",
     "cover": "nong-trai-dong-que/cover.jpg"
+  },
+  {
+    "slug": "ninja-may-trang",
+    "url": "ninja-may-trang/",
+    "title": "Ninja Mây Trắng",
+    "description": "Platformer cho bé 6–10 tuổi: ninja nhỏ chạy, nhảy 2 lần, ném phi tiêu qua 40 màn ở 5 vùng đất. Hạ 5 trùm để mở Lướt, Bám Tường, Phi Tiêu Nảy, Hoá Bóng; tìm 135 cuộn bí kíp, mở 5 màn bí mật, mua nâng cấp và trang phục. Tiến trình tự lưu.",
+    "tags": [
+      "Đi cảnh",
+      "Trẻ em"
+    ],
+    "icon": "🥷",
+    "color": "#2a6fb0",
+    "cover": "ninja-may-trang/cover.jpg"
   }
 ];

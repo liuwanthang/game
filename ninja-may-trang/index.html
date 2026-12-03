@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Ninja Mây Trắng</title>
+  <meta name="description" content="Platformer đi cảnh cho bé 6–10 tuổi: ninja nhỏ chạy, nhảy 2 lần, ném phi tiêu qua 40 màn ở 5 vùng đất Rừng Tre, Thành Cổ, Núi Lửa, Núi Tuyết, Lâu Đài Bóng Tối. Hạ 5 trùm để mở kỹ năng Lướt, Bám Tường, Phi Tiêu Nảy, Hoá Bóng; tìm 135 cuộn bí kíp, mở 5 màn bí mật. Tiến trình tự lưu.">
+  <meta name="theme-color" content="#2a6fb0">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Màn chơi (vẽ bằng Canvas 2D) -->
+  <canvas id="cv"></canvas>
+
+  <!-- Nút tạm dừng khi đang chơi -->
+  <button id="btn-pause" class="hidden" aria-label="Tạm dừng">⏸</button>
+
+  <!-- Nút cảm ứng cho điện thoại.
+       Ngang: ◀ ▶ góc trái, các nút hành động góc phải.
+       Dọc: tất cả nằm ở dải dưới màn hình, phía trên là vùng chơi. -->
+  <div id="touch" class="hidden">
+    <div id="dpad">
+      <button data-k="left" aria-label="Sang trái">◀</button>
+      <button data-k="right" aria-label="Sang phải">▶</button>
+    </div>
+    <div id="acts">
+      <button data-k="skill" class="b-skill hidden" aria-label="Hoá Bóng">👤</button>
+      <button data-k="dash" class="b-dash hidden" aria-label="Lướt">💨</button>
+      <button data-k="attack" class="b-attack" aria-label="Ném phi tiêu">✦</button>
+      <button data-k="jump" class="b-jump" aria-label="Nhảy">⤒</button>
+    </div>
+  </div>
+
+  <!-- Menu và các bảng (do js/ui.js tạo) -->
+  <div id="ui" class="hidden"></div>
+  <div id="modal" class="hidden"></div>
+  <div id="toasts"></div>
+
+  <!-- Thứ tự nạp: dữ liệu → tạo màn → logic → trùm → vẽ → điều khiển → âm thanh → lưu → giao diện → luồng chính -->
+  <script src="js/data.js"></script>
+  <script src="js/level.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/boss.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
