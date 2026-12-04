@@ -129,5 +129,18 @@ window.GAMES = [
     "icon": "🥷",
     "color": "#2a6fb0",
     "cover": "ninja-may-trang/cover.jpg"
+  },
+  {
+    "slug": "phi-doi-bau-troi",
+    "url": "phi-doi-bau-troi/",
+    "title": "Phi Đội Bầu Trời",
+    "description": "Bắn máy bay dọc màn hình cho bé 7–12 tuổi: lái 6 chiến cơ qua 30 màn từ Biển Mây tới Vũ Trụ. Máy bay tự bắn, né đạn, nhặt P tăng sức mạnh, hạ 10 trùm, mở 4 drone và 3 tuyệt chiêu. Có chế độ Anh Hùng, Vô Tận, nhiệm vụ hằng ngày. Tiến trình tự lưu.",
+    "tags": [
+      "Bắn máy bay",
+      "Trẻ em"
+    ],
+    "icon": "✈️",
+    "color": "#1f6fb2",
+    "cover": "phi-doi-bau-troi/cover.jpg"
   }
 ];

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Phi Đội Bầu Trời</title>
+  <meta name="description" content="Game bắn máy bay dọc màn hình cho bé 7–12 tuổi: lái 6 chiến cơ qua 30 màn ở Biển Mây, Đại Dương, Sa Mạc, Núi Lửa, Vũ Trụ. Máy bay tự bắn, chỉ cần né đạn, nhặt P tăng sức mạnh, hạ 10 trùm, mở 4 drone và 3 tuyệt chiêu. Có chế độ Anh Hùng, Vô Tận, nhiệm vụ hằng ngày. Tiến trình tự lưu.">
+  <meta name="theme-color" content="#1f6fb2">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Đo vùng tai thỏ (safe-area) phía trên -->
+  <div id="safe-probe"></div>
+
+  <!-- Màn chơi (vẽ bằng Canvas 2D) -->
+  <canvas id="cv"></canvas>
+
+  <!-- Nút trong trận: tạm dừng, bom, kỹ năng (đặt theo khung chơi trong main.js) -->
+  <button id="btn-pause" class="hidden" aria-label="Tạm dừng">⏸</button>
+  <div id="touch" class="hidden">
+    <button id="btn-bomb" aria-label="Thả bom (phím X)"><span>💣</span><b>2</b><kbd>X</kbd></button>
+    <button id="btn-skill" aria-label="Kỹ năng đặc biệt (phím Z)"><span>✨</span><kbd>Z</kbd></button>
+  </div>
+
+  <!-- Menu và các bảng (do js/ui.js tạo) -->
+  <div id="ui" class="hidden"></div>
+  <div id="modal" class="hidden"></div>
+  <div id="toasts"></div>
+
+  <!-- Thứ tự nạp: dữ liệu → màn chơi → logic → vẽ → điều khiển → âm thanh → lưu → giao diện → luồng chính -->
+  <script src="js/data.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
