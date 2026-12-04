@@ -12,6 +12,7 @@ const THEMES: Record<string, Theme> = {
   ice: { base: '#c6dbea', alt: '#dcebf5', detail: '#9dbcd2', tall: ['crystal', 'snowpine'], flat: ['snow', 'crack'], tallN: 70, flatN: 500 },
   swamp: { base: '#3d4a2c', alt: '#4a5634', detail: '#2a3420', tall: ['deadtree', 'bigshroom'], flat: ['pool', 'tuft'], tallN: 70, flatN: 380 },
   volcano: { base: '#3a2523', alt: '#47302c', detail: '#241616', tall: ['rock', 'vent'], flat: ['lava', 'crack', 'crack'], tallN: 60, flatN: 300 },
+  rift: { base: '#241a34', alt: '#33264a', detail: '#160f22', grid: 'rgba(180,120,255,.12)', tall: ['crystal', 'pillar'], flat: ['star', 'crack'], tallN: 26, flatN: 260 },
   heaven: { base: '#e6dec4', alt: '#f2ecd8', detail: '#cfc4a0', grid: 'rgba(160,140,90,.18)', tall: ['pillar', 'cloud'], flat: ['star', 'pebble'], tallN: 50, flatN: 300 },
 };
 
@@ -66,6 +67,7 @@ function buildGround(def: MapDef): { ground: HTMLCanvasElement; decos: Deco[] } 
   for (let i = 0; i < th.tallN; i++) {
     const x = 50 + rng() * (w - 100), y = 50 + rng() * (w - 100);
     if (dist(x, y, entry.x, entry.y) < 140) continue;
+    if (def.id === 'rift' && dist(x, y, w / 2, w / 2) < 420) continue;
     decos.push({ x, y, kind: th.tall[Math.floor(rng() * th.tall.length)], s: 0.8 + rng() * 0.5 });
   }
   if (def.id === 'town') decos.push(...townDecos());
@@ -153,6 +155,7 @@ function townNpcs(): Npc[] {
 function mapEntry(def: MapDef): { x: number; y: number } {
   const w = def.size * TILE;
   if (def.id === 'town') return { x: 480, y: 660 };
+  if (def.id === 'rift') return { x: w / 2, y: w / 2 + 120 };
   return { x: 170, y: w - 170 };
 }
 
@@ -212,6 +215,7 @@ function respawnMon(m: Mon) {
 
 function enterMap(id: string, x?: number, y?: number) {
   const def = mapById(id);
+  if (id !== 'rift') onLeaveRift();
   const { ground, decos } = buildGround(def);
   const w = def.size * TILE;
   const entry = mapEntry(def);

@@ -22,9 +22,10 @@ function rollOpts(slot: Slot, rarity: number): string[] {
     if (slot === 'amulet' || slot === 'ring' || slot === 'wings') return true;
     return kind !== 'atk';
   };
-  const pool = Object.keys(OPTIONS).filter(kindOk);
+  const pool = Object.keys(OPTIONS).filter((k) => !OPTIONS[k].legend && kindOk(k));
   const out: string[] = [];
-  while (out.length < n && pool.length) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  if (rarity === 4) out.push(pick(Object.keys(OPTIONS).filter((k) => OPTIONS[k].legend)));
+  while (out.length < n + (rarity === 4 ? 1 : 0) && pool.length) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   return out;
 }
 
@@ -93,7 +94,7 @@ function itemStatLines(it: Item): string[] {
   if (h) lines.push(`Máu: +${fmt(h)}`);
   if (m) lines.push(`Mana: +${fmt(m)}`);
   if (w) lines.push(`Sát thương: +${Math.round(w * 100)}%`);
-  for (const o of it.opts || []) lines.push(`<span class="good">${OPTIONS[o].name}</span>`);
+  for (const o of it.opts || []) lines.push(`<span class="${OPTIONS[o].legend ? 'legend' : 'good'}">${OPTIONS[o].name}</span>`);
   if (it.rarity === 3) lines.push('<span class="goldc">Bộ: 3 món +10% sát thương, 5 món +15% máu</span>');
   return lines;
 }
@@ -157,11 +158,63 @@ function afterEquipChange() {
   saveSoon();
 }
 
+/** Nhóm sắp xếp: 0 mạnh hơn và mặc được ngay, 1 mạnh hơn nhưng chưa đủ cấp, 2 đồ khác, 3 vật phẩm xếp chồng. */
+function bagGroup(it: Item): number {
+  if (it.kind === 'stack') return 3;
+  const g = itemGain(it);
+  if (g !== null && g > 0.002) return reqLevel(it) <= G.player.level ? 0 : 1;
+  return 2;
+}
+/** Sắp xếp túi: đồ giúp nhân vật mạnh lên nhiều nhất đứng đầu. */
 function sortBag() {
   const p = G.player;
-  const key = (it: Item) => it.kind === 'stack' ? `0${STACKS[it.sid].cls}${it.sid}` : `1${9 - it.rarity}${SLOTS.indexOf(it.slot)}${String(999 - it.ilvl).padStart(3, '0')}`;
-  p.bag.sort((a, b) => key(a) < key(b) ? -1 : 1);
+  const stackOrder = ['hp', 'mp', 'rift_key', 'st_cuong', 'st_linh', 'st_hon', 'st_bao'];
+  p.bag.sort((a, b) => {
+    const ga = bagGroup(a), gb = bagGroup(b);
+    if (ga !== gb) return ga - gb;
+    if (ga === 3) return stackOrder.indexOf(a.sid) - stackOrder.indexOf(b.sid);
+    const xa = itemGain(a), xb = itemGain(b);
+    if (xa === null || xb === null) return (xa === null ? 1 : 0) - (xb === null ? 1 : 0) || b.rarity - a.rarity;
+    return xb - xa || b.rarity - a.rarity;
+  });
 }
+/** Món mạnh nhất cho mỗi ô trong túi (chỉ tính đồ mặc được ngay). */
+function bestPerSlot(): Map<string, string> {
+  const p = G.player, best = new Map<string, { uid: string; g: number }>();
+  for (const it of p.bag) {
+    if (it.kind !== 'equip' || reqLevel(it) > p.level) continue;
+    const g = itemGain(it);
+    if (g === null || g <= 0.002) continue;
+    const cur = best.get(it.slot);
+    if (!cur || g > cur.g) best.set(it.slot, { uid: it.uid, g });
+  }
+  return new Map([...best].map(([k, v]) => [k, v.uid]));
+}
+/** Mặc món mạnh nhất cho từng ô. Trả về số món đã thay. */
+function equipBest(): number {
+  let n = 0;
+  for (let round = 0; round < SLOTS.length; round++) {
+    const best = bestPerSlot();
+    if (!best.size) break;
+    const [, uid] = [...best][0];
+    const it = G.player.bag.find((x) => x.uid === uid);
+    if (!it || equipItem(it)) break;
+    n++;
+  }
+  return n;
+}
+/** Món nên giữ cho mỗi ô: món trong túi tăng sức mạnh nhiều nhất (mặc được ngay hoặc trong 10 cấp tới). */
+function keepUids(): Set<string> {
+  const best = new Map<string, { uid: string; g: number }>();
+  for (const it of G.player.bag) {
+    if (it.kind !== 'equip' || !isUpgrade(it)) continue;
+    const g = itemGain(it), cur = best.get(it.slot);
+    if (!cur || g > cur.g) best.set(it.slot, { uid: it.uid, g });
+  }
+  return new Set([...best.values()].map((v) => v.uid));
+}
+/** Đồ Thường được bán khi bán nhanh hoặc auto bán: chỉ giữ lại món mạnh nhất cho mỗi ô nếu nó mạnh hơn đồ đang mặc. */
+function sellableNormal(it: Item, keep: Set<string> = keepUids()): boolean { return it.kind === 'equip' && it.rarity === 0 && !keep.has(it.uid); }
 
 // ---------- Nâng cấp ----------
 interface UpgradeResult { ok: boolean; msg: string; }

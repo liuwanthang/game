@@ -11,6 +11,10 @@ Viết bằng TypeScript, vẽ bằng Canvas 2D, không dùng thư viện ngoài
 - Trang bị 9 ô, 4 độ hiếm, dòng chỉ số cộng thêm, đồ bộ; đồ mặc hiện trên nhân vật, đồ +7 phát sáng, +11 có hạt sáng
 - Nâng cấp +1 đến +15 bằng Đá Cường hóa, Đá Linh hồn, Đá Hỗn mang, Đá Bảo hộ
 - Auto train: phạm vi, chọn skill, ngưỡng uống bình, bộ lọc nhặt đồ, tự về thành bán đồ mua bình rồi quay lại
+- Túi đồ sắp xếp theo mức tăng sức mạnh thực tế, đánh dấu món mạnh nhất cho từng ô, nút "Mặc đồ tốt nhất";
+  auto bán đồ Thường nhưng giữ lại món mạnh hơn đồ đang mặc
+- Bí Cảnh Thử Thách (`src/rift.ts`): map ẩn, quái và boss theo cấp người chơi, 3 độ khó, 3 đợt quái + boss trong 5 phút,
+  hồi 15 phút hoặc dùng Chìa khóa Bí Cảnh; chỉ Bí Cảnh rơi đồ Huyền thoại (dòng chỉ số riêng)
 - Lưu tự động bằng IndexedDB (giữ 2 bản), xuất/nhập file save, 3 ô nhân vật
 - Cài như app (PWA), chơi được khi mất mạng
 
@@ -54,6 +58,7 @@ Sau đó commit và push cả `mu-lite/` lẫn `_src/mu-lite/` như các game kh
 | `src/world.ts` | Sinh map, vật trang trí, NPC, quái |
 | `src/combat.ts` | Di chuyển, đánh, skill, AI quái, rơi đồ |
 | `src/auto.ts` | Auto train |
+| `src/rift.ts` | Bí Cảnh Thử Thách |
 | `src/save.ts` | Lưu game (IndexedDB, localStorage dự phòng), xuất/nhập |
 | `src/render.ts` | Vẽ map, nhân vật ghép lớp, quái, hiệu ứng |
 | `src/ui.ts` | HUD, các bảng, màn chọn nhân vật |

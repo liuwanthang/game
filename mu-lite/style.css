@@ -21,6 +21,8 @@ input, select { font: inherit; }
 .bar.hp > div { background: linear-gradient(#e2504a, #a3221e); }
 .bar.mp > div { background: linear-gradient(#5b8cff, #2a4fb8); }
 .bar span { position: relative; display: block; text-align: center; font-size: 11px; line-height: 15px; text-shadow: 0 1px 2px #000; }
+#riftinfo { margin-top: 5px; padding-top: 5px; border-top: 1px solid #4a3d5e; font-size: 12px; color: #e0c8ff; }
+#riftinfo .btn { padding: 2px 9px; font-size: 11.5px; pointer-events: auto; }
 #buffs { display: flex; gap: 4px; margin-top: 4px; min-height: 0; flex-wrap: wrap; }
 .buff { font-size: 10.5px; padding: 1px 5px; border-radius: 8px; background: #33284a; border: 1px solid #6a5590; }
 #mapbox { background: rgba(14, 11, 22, .72); border: 1px solid #4a3d5e; border-radius: 10px; padding: 5px; text-align: center; width: 132px; }
@@ -103,7 +105,14 @@ body.touch kbd { display: none; }
 .it { border: 1px solid #3a2f4a; border-radius: 8px; padding: 5px; background: #1e1829; font-size: 11.5px; text-align: left; min-height: 46px; }
 .it.sel { border-color: #ffcc33; }
 .it .q { color: #c9b98f; }
-.r0 { color: #e8e8e8; } .r1 { color: #5fa8ff; } .r2 { color: #5ee07a; } .r3 { color: #ffcc33; }
+.r0 { color: #e8e8e8; } .r1 { color: #5fa8ff; } .r2 { color: #5ee07a; } .r3 { color: #ffcc33; } .r4 { color: #ff8a2a; font-weight: 600; }
+.legend { color: #ff9a4a; }
+.riftbox { border: 1px solid #7a4ab8; background: linear-gradient(#2a1a40, #1c1428); border-radius: 10px; padding: 8px 10px; } .key { color: #c8a0ff; }
+.it { position: relative; }
+.it.up { border-color: #3f8a4f; background: #1a2a1f; }
+.it.best { border: 2px solid #ffcc33; background: #2a2414; }
+.it .badge { position: absolute; top: -7px; right: 4px; background: #ffcc33; color: #2a1e00; font-size: 9.5px; font-weight: 700; padding: 0 5px; border-radius: 6px; }
+.gain { font-size: 11px; font-weight: 600; } .gain.up { color: #5ee07a; } .gain.down { color: #c86a6a; } .gain.muted { color: #7e6f98; font-weight: 400; }
 .stone { color: #d7a6ff; } .potion { color: #ff9a8a; }
 .plus { color: #ffcc33; font-weight: 700; }
 

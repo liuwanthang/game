@@ -84,6 +84,10 @@ function migrateSave(d: SaveData): SaveData {
   const p = d.player;
   p.auto = Object.assign(defaultAuto(p.cls), p.auto || {});
   p.auto.skills = Object.assign(defaultAuto(p.cls).skills, (p.auto && p.auto.skills) || {});
+  while (p.auto.pickRarity.length < RARITY.length) p.auto.pickRarity.push(true);
+  if (p.auto.pickUpgrades === undefined) p.auto.pickUpgrades = true;
+  p.riftClears = p.riftClears || [0, 0, 0];
+  p.riftReadyAt = p.riftReadyAt || 0;
   p.skills = p.skills || {};
   p.equip = p.equip || {};
   p.bossTimers = p.bossTimers || {};
@@ -118,7 +122,7 @@ async function deleteSlot(slot: number) { await writeRecord(slot, null); }
 
 function serializePlayer(p: Player): Player {
   const keys: (keyof Player)[] = ['name', 'cls', 'level', 'exp', 'stats', 'free', 'skillPts', 'skills', 'mapId', 'x', 'y', 'hp', 'mp',
-    'gold', 'equip', 'bag', 'auto', 'createdAt', 'playTime', 'kills', 'bossTimers'];
+    'gold', 'equip', 'bag', 'auto', 'createdAt', 'playTime', 'kills', 'bossTimers', 'riftReadyAt', 'riftClears'];
   const o: any = {};
   for (const k of keys) o[k] = p[k];
   return JSON.parse(JSON.stringify(o));
@@ -134,6 +138,7 @@ async function saveNow(showToast = false) {
   try {
     const snap = serializePlayer(p);
     if (p.dead) { snap.mapId = 'town'; snap.hp = 1; }
+    if (snap.mapId === 'rift') { snap.mapId = 'town'; snap.x = 0; snap.y = 0; }
     await writeSlot(G.slot, { version: SAVE_VERSION, savedAt: Date.now(), player: snap });
     G.lastSave = G.time;
     if (showToast) toast(`Đã lưu (${storageKind})`, 'good');

@@ -72,7 +72,7 @@ interface MonDef {
   ranged?: boolean; speed?: number; respawn?: number;
 }
 interface MapDef {
-  id: string; name: string; min: number; max: number; theme: string; size: number; safe?: boolean;
+  id: string; name: string; min: number; max: number; theme: string; size: number; safe?: boolean; hidden?: boolean;
   mons: MonDef[]; boss: MonDef | null;
 }
 
@@ -150,6 +150,9 @@ const MAPS: MapDef[] = [
     boss: { id: 'fallenking', name: 'Thiên Vương Sa Ngã', lvl: 400, shape: 'humanoid', c1: '#1a1a2a', c2: '#ffe08a', size: 38, speed: 75, respawn: 3600 },
   },
 ];
+// Bí Cảnh: map ẩn, quái và boss sinh theo cấp người chơi lúc vào (xem rift.ts).
+MAPS.push({ id: 'rift', name: 'Bí Cảnh Thử Thách', min: 20, max: 400, theme: 'rift', size: 36, hidden: true, mons: [], boss: null });
+
 function mapById(id: string): MapDef { return MAPS.find((m) => m.id === id) || MAPS[0]; }
 
 // ---------- Đồ ----------
@@ -185,9 +188,10 @@ const RARITY = [
   { name: 'Tốt', color: '#5fa8ff', mul: 1.1, opts: [1, 1], price: 2 },
   { name: 'Hoàn hảo', color: '#5ee07a', mul: 1.2, opts: [2, 3], price: 5 },
   { name: 'Bộ trang bị', color: '#ffcc33', mul: 1.25, opts: [2, 3], price: 10 },
+  { name: 'Huyền thoại', color: '#ff8a2a', mul: 1.35, opts: [2, 3], price: 20 },
 ];
 
-interface OptDef { name: string; kind: 'atk' | 'def' | 'any'; }
+interface OptDef { name: string; kind: 'atk' | 'def' | 'any'; legend?: boolean; }
 const OPTIONS: Record<string, OptDef> = {
   dmg_pct: { name: '+10% sát thương', kind: 'atk' },
   lifesteal: { name: 'Hút 3% máu khi đánh', kind: 'atk' },
@@ -198,16 +202,22 @@ const OPTIONS: Record<string, OptDef> = {
   dmg_red: { name: 'Giảm 4% sát thương nhận', kind: 'def' },
   gold_pct: { name: '+20% vàng nhặt được', kind: 'any' },
   mp_pct: { name: '+10% mana tối đa', kind: 'any' },
+  // chỉ có trên đồ Huyền thoại (rơi từ Bí Cảnh)
+  leg_dmg: { name: '+15% sát thương', kind: 'any', legend: true },
+  leg_cd: { name: 'Giảm 15% thời gian hồi chiêu', kind: 'any', legend: true },
+  leg_regen: { name: 'Hồi 1% máu mỗi giây', kind: 'any', legend: true },
+  leg_exp: { name: '+15% EXP nhận được', kind: 'any', legend: true },
 };
 
 // Đá nâng cấp và bình thuốc (vật phẩm xếp chồng).
-interface StackDef { id: string; name: string; desc: string; price: number; sell: number; cls: 'stone' | 'potion'; }
+interface StackDef { id: string; name: string; desc: string; price: number; sell: number; cls: 'stone' | 'potion' | 'key'; }
 const STACKS: Record<string, StackDef> = {
   hp: { id: 'hp', name: 'Bình máu', desc: 'Hồi 40% máu tối đa', price: 30, sell: 5, cls: 'potion' },
   mp: { id: 'mp', name: 'Bình mana', desc: 'Hồi 50% mana tối đa', price: 30, sell: 5, cls: 'potion' },
   st_cuong: { id: 'st_cuong', name: 'Đá Cường hóa', desc: 'Nâng đồ từ +0 lên +6, chắc chắn thành công', price: 600, sell: 150, cls: 'stone' },
   st_linh: { id: 'st_linh', name: 'Đá Linh hồn', desc: 'Nâng đồ từ +6 lên +9, 60% thành công', price: 0, sell: 1500, cls: 'stone' },
   st_hon: { id: 'st_hon', name: 'Đá Hỗn mang', desc: 'Nâng đồ từ +9 lên +15', price: 0, sell: 4000, cls: 'stone' },
+  rift_key: { id: 'rift_key', name: 'Chìa khóa Bí Cảnh', desc: 'Vào Bí Cảnh ngay, không phải chờ thời gian hồi', price: 0, sell: 500, cls: 'key' },
   st_bao: { id: 'st_bao', name: 'Đá Bảo hộ', desc: 'Dùng kèm Đá Hỗn mang khi nâng +13 đến +15, giữ nguyên cấp khi thất bại', price: 0, sell: 6000, cls: 'stone' },
 };
 

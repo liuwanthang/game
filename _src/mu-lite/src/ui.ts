@@ -72,6 +72,12 @@ function updateHud(dt: number) {
     if (pr.dataset.npc !== near.id) { pr.dataset.npc = near.id; pr.innerHTML = `<button data-open="${near.open}">Mở ${escapeHtml(near.name)}</button>`; }
     pr.classList.remove('hidden');
   } else { pr.classList.add('hidden'); pr.dataset.npc = ''; }
+  const rl = riftHudLines(), ri = $('riftinfo');
+  if (rl) {
+    const html = `<div class="${rl[2] ? 'bad' : ''}"><b>${rl[0]}</b></div><div class="row" style="margin:2px 0 0"><span class="grow muted">${rl[1]}</span><button class="btn" data-rift="leave">Rời</button></div>`;
+    if (ri.innerHTML !== html) ri.innerHTML = html;
+    ri.classList.remove('hidden');
+  } else ri.classList.add('hidden');
   if (panelName && panelLive.includes(panelName)) { panelLiveT -= 0.1; if (panelLiveT <= 0) { panelLiveT = 1; renderPanel(); } }
 }
 const panelLive = ['char'];
@@ -125,6 +131,17 @@ function statHelp(cls: ClassId, k: StatKey): string {
   return main === 'ene' ? '+1 công phép mỗi 4 điểm, +2 mana' : main === 'hybrid' ? '+1 công mỗi 5 điểm, +2 mana' : '+2 mana mỗi điểm';
 }
 
+function gainBadge(it: Item): string {
+  if (it.kind !== 'equip') return '';
+  const g = itemGain(it), p = G.player;
+  const need = reqLevel(it) > p.level ? ` <span class="bad">cần cấp ${reqLevel(it)}</span>` : '';
+  if (g === null) return '<span class="gain muted">class khác</span>';
+  const pct = Math.abs(g * 100) < 10 ? Math.abs(g * 100).toFixed(1).replace('.', ',') : String(Math.round(Math.abs(g * 100)));
+  if (g > 0.002) return `<span class="gain up">▲ ${pct}%</span>${need}`;
+  if (g < -0.002) return `<span class="gain down">▼ ${pct}%</span>${need}`;
+  return `<span class="gain muted">ngang đồ đang mặc</span>${need}`;
+}
+
 const PANELS: Record<string, () => [string, string]> = {
   bag() {
     const p = G.player;
@@ -132,9 +149,15 @@ const PANELS: Record<string, () => [string, string]> = {
       const it = p.equip[s];
       return `<button class="slot" data-act="eq" data-slot="${s}"><div class="sl">${SLOT_NAMES[s]}</div>${it ? itemLabelHtml(it) : '<span class="muted">—</span>'}</button>`;
     }).join('');
-    const bag = p.bag.map((it) => `<button class="it" data-act="bagitem" data-uid="${it.uid}">${itemLabelHtml(it)}${it.kind === 'equip' ? `<div class="muted">${SLOT_NAMES[it.slot]} · cấp ${it.ilvl}</div>` : ''}</button>`).join('');
+    const best = new Set(bestPerSlot().values());
+    const bag = p.bag.map((it) => {
+      const cls = best.has(it.uid) ? 'best' : (it.kind === 'equip' && isUpgrade(it) ? 'up' : '');
+      return `<button class="it ${cls}" data-act="bagitem" data-uid="${it.uid}">${best.has(it.uid) ? '<span class="badge">Tốt nhất</span>' : ''}${itemLabelHtml(it)}${it.kind === 'equip' ? `<div class="muted">${SLOT_NAMES[it.slot]} · cấp ${it.ilvl}</div><div>${gainBadge(it)}</div>` : ''}</button>`;
+    }).join('');
     return ['Túi đồ', `<h4>Đang mặc</h4><div class="equip">${eq}</div>
-      <div class="row" style="margin-top:12px"><h4 class="grow" style="margin:0">Túi (${p.bag.length}/${BAG_SIZE})</h4><span class="goldc">${fmt(p.gold)} vàng</span><button class="btn" data-act="sort">Sắp xếp</button></div>
+      <div class="row" style="margin-top:12px"><h4 class="grow" style="margin:0">Túi (${p.bag.length}/${BAG_SIZE})</h4><span class="goldc">${fmt(p.gold)} vàng</span></div>
+      <div class="row"><button class="btn" data-act="sort">Sắp xếp theo sức mạnh</button><button class="btn primary" data-act="equipbest" ${best.size ? '' : 'disabled'}>Mặc đồ tốt nhất (${best.size})</button></div>
+      <p class="muted" style="margin:2px 0 6px">▲/▼ là sức mạnh tăng/giảm nếu thay món đó vào chỗ đồ đang mặc (tính cả công và độ trâu). Viền vàng: món mạnh nhất cho ô đó.</p>
       <div class="bag">${bag || '<span class="muted">Túi trống</span>'}</div>`];
   },
   char() {
@@ -176,31 +199,33 @@ const PANELS: Record<string, () => [string, string]> = {
       <h4>Skill được dùng</h4>${skills}<p class="muted">Có từ 3 quái trở lên quanh mình thì ưu tiên skill diện rộng. Skill buff tự dùng lại khi hết hạn.</p>
       <h4>Thuốc</h4>${range('hpPct', a.hpPct, 10, 80, 5, 'Uống bình máu khi máu dưới', '%')}${range('mpPct', a.mpPct, 5, 80, 5, 'Uống bình mana khi mana dưới', '%')}
       <h4>Nhặt đồ</h4>${chk('pickStone', a.pickStone, 'Đá nâng cấp')}${chk('pickPotion', a.pickPotion, 'Bình thuốc')}
-      ${[0, 1, 2, 3].map((r) => chk('rar:' + r, a.pickRarity[r], `<span class="r${r}">${RARITY[r].name}</span>`)).join('')}
-      ${chk('pickClassOnly', a.pickClassOnly, 'Chỉ nhặt vũ khí hợp class')}<p class="muted">Vàng luôn được nhặt.</p>
-      <h4>Về thành tiếp tế</h4>${chk('returnTown', a.returnTown, 'Tự về thành khi hết bình máu hoặc túi đầy')}${chk('sellNormal', a.sellNormal, 'Tự bán đồ Thường')}
+      ${RARITY.map((r, i) => chk('rar:' + i, a.pickRarity[i] !== false, `<span class="r${i}">${r.name}</span>`)).join('')}
+      ${chk('pickClassOnly', a.pickClassOnly, 'Chỉ nhặt vũ khí hợp class')}${chk('pickUpgrades', a.pickUpgrades !== false, 'Luôn nhặt đồ mạnh hơn đồ đang mặc')}
+      <p class="muted">Vàng và Chìa khóa Bí Cảnh luôn được nhặt.</p>
+      <h4>Về thành tiếp tế</h4>${chk('returnTown', a.returnTown, 'Tự về thành khi hết bình máu hoặc túi đầy')}${chk('sellNormal', a.sellNormal, 'Tự bán đồ Thường (giữ lại món mạnh nhất cho mỗi ô nếu mạnh hơn đồ đang mặc)')}
       ${range('buyHp', a.buyHp, 0, 300, 10, 'Mua đủ bình máu', ' bình')}${range('buyMp', a.buyMp, 0, 300, 10, 'Mua đủ bình mana', ' bình')}`];
   },
   maps() {
     const p = G.player;
-    const rows = MAPS.map((m) => {
+    const rows = MAPS.filter((m) => !m.hidden).map((m) => {
       const cost = teleCost(m), here = G.map.def.id === m.id, ok = p.level >= m.min || m.safe;
       return `<div class="maprow"><div><b>${m.name}</b> <span class="muted">${m.safe ? 'An toàn, có cửa hàng và thợ rèn' : `Cấp ${m.min}–${m.max}`}</span>
         <div class="muted">${m.boss ? `Boss: ${m.boss.name} · ` : ''}${cost ? `${fmt(cost)} vàng` : 'Miễn phí'}</div></div>
         <button class="btn ${ok && !here ? 'primary' : ''}" data-act="goto" data-id="${m.id}" ${!ok || here ? 'disabled' : ''}>${here ? 'Đang ở đây' : ok ? 'Đi' : `Cần cấp ${m.min}`}</button></div>`;
     }).join('');
-    return ['Dịch chuyển', rows];
+    return ['Dịch chuyển', riftPanelHtml() + '<h4>Bản đồ</h4>' + rows];
   },
   shop() {
     const p = G.player;
     const buy = (sid: string, ns: number[]) => `<div class="row"><span class="grow">${STACKS[sid].name} <span class="muted">${STACKS[sid].desc} · ${fmt(STACKS[sid].price)} vàng</span></span>
       ${ns.map((n) => `<button class="btn" data-act="buy" data-sid="${sid}" data-n="${n}" ${p.gold < STACKS[sid].price * n ? 'disabled' : ''}>×${n}</button>`).join('')}</div>`;
-    const sell = p.bag.map((it) => `<div class="row"><span class="grow">${itemLabelHtml(it)}</span><span class="goldc">${fmt(sellPrice(it))}</span>
+    const sell = p.bag.map((it) => `<div class="row"><span class="grow">${itemLabelHtml(it)} ${gainBadge(it)}</span><span class="goldc">${fmt(sellPrice(it))}</span>
       <button class="btn" data-act="sell" data-uid="${it.uid}">Bán</button></div>`).join('');
-    const normals = p.bag.filter((it) => it.kind === 'equip' && it.rarity === 0);
+    const keep = keepUids();
+    const normals = p.bag.filter((it) => sellableNormal(it, keep));
     return ['Cửa hàng', `<div class="row"><span class="grow muted">Bạn có</span><b class="goldc">${fmt(p.gold)} vàng</b></div>
       <h4>Mua</h4>${buy('hp', [10, 50, 100])}${buy('mp', [10, 50, 100])}${buy('st_cuong', [1, 5])}
-      <h4>Bán</h4><div class="row"><button class="btn" data-act="sellnormal" ${normals.length ? '' : 'disabled'}>Bán hết đồ Thường (${normals.length} món, ${fmt(normals.reduce((s, it) => s + sellPrice(it), 0))} vàng)</button></div>
+      <h4>Bán</h4><div class="row"><button class="btn" data-act="sellnormal" ${normals.length ? '' : 'disabled'}>Bán đồ Thường, trừ món mạnh nhất cho mỗi ô (${normals.length} món, ${fmt(normals.reduce((s, it) => s + sellPrice(it), 0))} vàng)</button></div>
       ${sell || '<span class="muted">Túi trống</span>'}`];
   },
   smith() {
@@ -257,6 +282,10 @@ function showItemModal(it: Item, equippedSlot?: Slot) {
     if (why) sub += ` · <span class="bad">${why}</span>`; else sub += ` · Cần cấp ${reqLevel(it)}`;
   }
   let cmp = '';
+  if (it.kind === 'equip' && !equippedSlot) {
+    const g = itemGain(it);
+    if (g !== null) cmp += `<div class="cmp">Nếu mặc: ${g > 0.002 ? `<b class="good">mạnh hơn ${Math.round(g * 1000) / 10}%</b>` : g < -0.002 ? `<span class="bad">yếu hơn ${Math.round(-g * 1000) / 10}%</span>` : 'ngang đồ đang mặc'}</div>`;
+  }
   if (it.kind === 'equip' && !equippedSlot && p.equip[it.slot]) {
     const cur = p.equip[it.slot];
     const diff = (a: number, b: number, n: string) => a !== b ? `<div>${n}: <span class="${a > b ? 'good' : 'bad'}">${a > b ? '+' : ''}${fmt(a - b)}</span></div>` : '';
@@ -285,6 +314,7 @@ function handlePanelAct(act: string, el: HTMLElement) {
     case 'eq': { const it = p.equip[ds.slot as Slot]; if (it) showItemModal(it, ds.slot as Slot); break; }
     case 'bagitem': { const f = findItem(ds.uid); if (f) showItemModal(f.it); break; }
     case 'sort': sortBag(); renderPanel(); break;
+    case 'equipbest': { const n = equipBest(); toast(n ? `Đã mặc ${n} món mạnh hơn` : 'Không có món nào mạnh hơn', n ? 'good' : ''); sortBag(); renderPanel(); break; }
     case 'addstat': {
       const n = Math.min(Number(ds.n), p.free);
       if (n > 0) { p.stats[ds.k as StatKey] += n; p.free -= n; invalidateStats(); saveSoon(); renderPanel(); }
@@ -323,11 +353,13 @@ function handlePanelAct(act: string, el: HTMLElement) {
     }
     case 'sellnormal': {
       let g = 0;
-      for (const it of [...p.bag]) if (it.kind === 'equip' && it.rarity === 0) { g += sellPrice(it); removeFromBag(it); }
+      const keep = keepUids();
+      for (const it of [...p.bag]) if (sellableNormal(it, keep)) { g += sellPrice(it); removeFromBag(it); }
       p.gold += g; toast(`Bán được ${fmt(g)} vàng`, 'gold'); saveSoon(); renderPanel();
       break;
     }
     case 'smithsel': smithSel = ds.uid; renderPanel(); break;
+    case 'rift': enterRift(Number(ds.d)); break;
     case 'upgrade': {
       const f = findItem(smithSel);
       if (!f) break;
@@ -483,6 +515,7 @@ function initUi() {
     if (act) { handlePanelAct(act.dataset.act, act); return; }
     const m = t.closest('#modalbox [data-m]') as HTMLElement;
     if (m) { if (m.dataset.m === 'close') hideModal(); else if (modalHandler) modalHandler(m.dataset.m, m); return; }
+    if (t.closest('[data-rift]')) { leaveRiftAsk(); return; }
     const sel = t.closest('[data-sel]') as HTMLElement;
     if (sel) { handleSelectAct(sel.dataset.sel, Number(sel.dataset.i)); return; }
     if (t.id === 'modal') hideModal();

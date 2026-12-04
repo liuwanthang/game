@@ -14,8 +14,8 @@ interface AutoSettings {
   skills: Record<string, boolean>;
   hpPct: number; mpPct: number;
   pickGold: boolean; pickStone: boolean; pickPotion: boolean;
-  pickRarity: [boolean, boolean, boolean, boolean];
-  pickClassOnly: boolean;
+  pickRarity: boolean[];
+  pickClassOnly: boolean; pickUpgrades: boolean;
   returnTown: boolean; sellNormal: boolean;
   buyHp: number; buyMp: number;
 }
@@ -26,6 +26,7 @@ interface Player {
   mapId: string; x: number; y: number; hp: number; mp: number; gold: number;
   equip: Partial<Record<Slot, Item>>; bag: Item[]; auto: AutoSettings;
   createdAt: number; playTime: number; kills: number; bossTimers?: Record<string, number>;
+  riftReadyAt?: number; riftClears?: number[];
   // chỉ dùng khi chạy, không lưu
   buffs?: Record<string, number>; cds?: Record<string, number>; facing?: number; anim?: number; atkAnim?: number;
   moving?: boolean; dead?: boolean; atkTimer?: number; dashT?: number; dashVx?: number; dashVy?: number;
@@ -36,6 +37,7 @@ interface Mon {
   speed: number; sx: number; sy: number; tx: number; ty: number; state: 'idle' | 'chase' | 'return' | 'dead';
   atkCd: number; elite: boolean; boss: boolean; respawnAt: number; hit: number; facing: number; anim: number;
   deadT: number; aggro: boolean; skillCd: number; size: number;
+  once?: boolean; rift?: boolean; summoned?: boolean;
 }
 
 interface Proj {
@@ -83,7 +85,7 @@ function defaultAuto(cls: ClassId): AutoSettings {
   for (const s of CLASSES[cls].skills) skills[s] = true;
   return {
     radius: 10, skills, hpPct: 40, mpPct: 25,
-    pickGold: true, pickStone: true, pickPotion: true, pickRarity: [true, true, true, true], pickClassOnly: false,
+    pickGold: true, pickStone: true, pickPotion: true, pickRarity: [true, true, true, true, true], pickClassOnly: false, pickUpgrades: true,
     returnTown: true, sellNormal: true, buyHp: 50, buyMp: 50,
   };
 }

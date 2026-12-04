@@ -25,6 +25,7 @@
     "src/world.ts",
     "src/combat.ts",
     "src/auto.ts",
+    "src/rift.ts",
     "src/save.ts",
     "src/render.ts",
     "src/ui.ts",

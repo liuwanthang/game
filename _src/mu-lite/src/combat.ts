@@ -52,20 +52,23 @@ function strike(m: Mon, k: number) { const r = calcDmg(k, m); hitMon(m, r.dmg, r
 function killMon(m: Mon) {
   const p = G.player;
   m.hp = 0; m.state = 'dead'; m.deadT = 0;
-  m.respawnAt = G.time + (m.boss ? (m.def.respawn || 600) : 8);
+  m.respawnAt = m.once ? Infinity : G.time + (m.boss ? (m.def.respawn || 600) : 8);
   p.kills++;
   let exp = monExp(m.lvl) * (m.elite ? 6 : 1) * (m.boss ? 30 : 1);
   if (p.level - m.lvl > 20) exp *= 0.1;
+  exp *= 1 + D().expPct;
+  if (m.rift && rift) exp *= RIFT_DIFFS[rift.diff].exp;
   exp = Math.max(1, Math.floor(exp));
   addText(m.x, m.y - m.size - 26, `+${fmt(exp)} EXP`, '#b48aff', 12);
   gainExp(exp);
-  if (m.boss) {
+  if (m.boss && !m.rift) {
     p.bossTimers = p.bossTimers || {};
     p.bossTimers[G.map.def.id] = Date.now() + (m.def.respawn || 600) * 1000;
     toast(`Đã hạ ${m.def.name}!`, 'gold');
     saveSoon();
   }
   rollDrops(m);
+  if (m.rift && m.boss && rift) riftWin(m);
 }
 
 function stoneForLevel(L: number): string {
@@ -92,10 +95,12 @@ function rollDrops(m: Mon) {
       add({ item: it });
     }
     for (let i = randInt(2, 3); i > 0; i--) add({ item: makeStack(stoneForLevel(m.lvl)) });
+    if (!m.rift && chance(0.5)) add({ item: makeStack('rift_key') });
   } else {
     if (chance(m.elite ? 0.3 : 0.1)) add({ item: randomEquip(m.lvl, false, mapIndex) });
     if (chance(m.elite ? 0.09 : 0.03)) add({ item: makeStack(stoneForLevel(m.lvl)) });
     if (chance(0.08)) add({ item: makeStack(chance(0.6) ? 'hp' : 'mp') });
+    if (m.elite && !m.rift && chance(0.03)) add({ item: makeStack('rift_key') });
   }
   drops.forEach((d, i) => {
     if (drops.length > 1) { const a = (i / drops.length) * TAU; d.x += Math.cos(a) * 22; d.y += Math.sin(a) * 16; }
@@ -121,6 +126,7 @@ function playerDie() {
   p.hp = 0; p.dead = true;
   G.deathTimer = 3;
   if (G.auto.on) { setAuto(false); toast('Auto đã tắt vì nhân vật gục ngã', 'bad'); }
+  if (rift) riftFail('Nhân vật gục ngã');
   showDeath(true);
 }
 
@@ -196,7 +202,7 @@ function castSkill(id: string, target?: Mon | null, silent = false): boolean {
   if (target) { const dx = target.x - p.x, dy = target.y - p.y, d = Math.hypot(dx, dy) || 1; dirX = dx / d; dirY = dy / d; faceToward(target.x); }
 
   p.mp -= cost;
-  p.cds[id] = G.time + s.cd;
+  p.cds[id] = G.time + s.cd * (1 - D().cdRed);
   p.atkAnim = 0.3;
   const k = skillK(id);
 
@@ -322,7 +328,7 @@ function updatePlayer(dt: number) {
   }
 
   // hồi máu/mana
-  p.hp = Math.min(d.maxHp, p.hp + d.maxHp * (G.time - G.lastHurt > 4 ? 0.012 : 0.003) * dt);
+  p.hp = Math.min(d.maxHp, p.hp + d.maxHp * ((G.time - G.lastHurt > 4 ? 0.012 : 0.003) + d.regen) * dt);
   p.mp = Math.min(d.maxMp, p.mp + d.maxMp * 0.02 * dt);
   // buff hết hạn
   for (const k in p.buffs) if (p.buffs[k] <= G.time) { delete p.buffs[k]; invalidateStats(); }
@@ -390,7 +396,11 @@ function shouldPick(dr: Drop): boolean {
   const a = G.player.auto;
   if (dr.gold) return true;
   const it = dr.item;
-  if (it.kind === 'stack') return STACKS[it.sid].cls === 'stone' ? a.pickStone : a.pickPotion;
+  if (it.kind === 'stack') {
+    const c = STACKS[it.sid].cls;
+    return c === 'key' ? true : c === 'stone' ? a.pickStone : a.pickPotion;
+  }
+  if (a.pickUpgrades !== false && isUpgrade(it)) return true;
   if (!a.pickRarity[it.rarity]) return false;
   if (a.pickClassOnly && it.slot === 'weapon' && it.cls !== G.player.cls) return false;
   return true;
@@ -409,7 +419,8 @@ function pickDrop(dr: Drop): boolean {
       return false;
     }
     const it = dr.item;
-    if (it.kind === 'equip' && it.rarity >= 2) toast(`Nhặt được ${itemName(it)} (${RARITY[it.rarity].name})`, it.rarity === 3 ? 'gold' : 'good');
+    if (it.kind === 'equip' && it.rarity >= 2) toast(`Nhặt được ${itemName(it)} (${RARITY[it.rarity].name})`, it.rarity >= 3 ? 'gold' : 'good');
+    else if (it.kind === 'equip' && isUpgrade(it)) toast(`Nhặt được đồ tốt hơn: ${itemName(it)}`, 'good');
     addText(dr.x, dr.y - 14, itemName(it), it.kind === 'equip' ? RARITY[it.rarity].color : '#d7a6ff', 12);
   }
   G.drops.splice(G.drops.indexOf(dr), 1);
@@ -442,7 +453,7 @@ function updateMons(dt: number) {
       const aggroR = m.boss ? 220 : m.def.ranged ? 200 : 150;
       if (!p.dead && !safe && dp < aggroR) m.state = 'chase';
     } else if (m.state === 'chase') {
-      if (p.dead || leash > (m.boss ? 600 : 450)) { m.state = 'return'; continue; }
+      if (p.dead || (!m.rift && leash > (m.boss ? 600 : 450))) { m.state = 'return'; continue; }
       const range = m.def.ranged ? 190 : m.size * 0.6 + 24;
       m.facing = p.x < m.x ? -1 : 1;
       if (dp > range) moveToward(m, p.x, p.y, m.speed, dt, range - 2);
@@ -460,10 +471,12 @@ function updateMons(dt: number) {
       }
       if (m.boss) {
         m.skillCd -= dt;
+        if (m.rift && !m.summoned && m.hp < m.maxHp * 0.5) { m.summoned = true; riftSummon(m); }
         if (m.skillCd <= 0 && dp < 320) {
-          m.skillCd = 6;
-          if (Math.random() < 0.5) G.teles.push({ x: p.x, y: p.y, r: 110, t: 0, warn: 1.3, dmg: m.atk * 2.2 });
-          else G.teles.push({ x: m.x, y: m.y, r: 180, t: 0, warn: 1.5, dmg: m.atk * 2.5 });
+          m.skillCd = m.rift ? 4.5 : 6;
+          const tk = m.rift ? 0.75 : 1;
+          if (Math.random() < 0.5) G.teles.push({ x: p.x, y: p.y, r: 110, t: 0, warn: 1.3, dmg: m.atk * 2.2 * tk });
+          else G.teles.push({ x: m.x, y: m.y, r: 180, t: 0, warn: 1.5, dmg: m.atk * 2.5 * tk });
         }
       }
     } else if (m.state === 'return') {

@@ -1,5 +1,5 @@
 // Service worker: ưu tiên tải bản mới từ mạng, mất mạng thì dùng bản đã lưu.
-const CACHE = 'mu-lite-20261130021153';
+const CACHE = 'mu-lite-20261204143032';
 const FILES = ['./', './index.html', './style.css', './game.js', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 

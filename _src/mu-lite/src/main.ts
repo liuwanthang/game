@@ -11,6 +11,7 @@ function step(dt: number) {
   updateMons(dt);
   updateProjectiles(dt);
   updateMisc(dt);
+  updateRift(dt);
 }
 function frame(ts: number) {
   const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
@@ -33,7 +34,7 @@ function boot() {
     navigator.serviceWorker.register('sw.js').catch(() => { /* không bắt buộc */ });
   }
   if (/[?&]debug\b/.test(location.search)) {
-    (window as any).__dbg = { G, setAuto, gainExp, enterMap, D, castSkill, makeEquip, makeStack, addToBag, tryUpgrade, saveNow, loadSlot, startGame, createPlayer, writeSlot, upgradeRule, updateAuto, MAPS, step, computeStats, invalidateStats };
+    (window as any).__dbg = { G, setAuto, gainExp, enterMap, D, castSkill, makeEquip, makeStack, addToBag, tryUpgrade, saveNow, loadSlot, startGame, createPlayer, writeSlot, upgradeRule, updateAuto, MAPS, step, computeStats, invalidateStats, enterRift, itemGain, sortBag, equipBest, autoShop, getRift: () => rift, RIFT_DIFFS };
   }
   showSelect();
   requestAnimationFrame((ts) => { lastTs = ts; frame(ts); });

@@ -17,6 +17,7 @@ function setAuto(on: boolean) {
 function autoNeedsTown(): boolean {
   const p = G.player, a = p.auto;
   if (!a.returnTown) return false;
+  if (G.map.def.id === 'rift') return false;
   return countStack('hp') === 0 || bagFull(p);
 }
 
@@ -124,6 +125,7 @@ function updateAuto(dt: number) {
       const cost = teleCost(def);
       if (p.gold < cost) { toast('Không đủ vàng để quay lại bãi train, Auto tắt', 'bad'); setAuto(false); return; }
       if (countStack('hp') === 0 && a.returnTown) { toast('Không mua được bình máu, Auto tắt', 'bad'); setAuto(false); return; }
+      if (bagFull(p) && a.returnTown) { toast('Túi đầy đồ không bán được (đồ tốt hơn hoặc đồ hiếm), Auto tắt', 'bad'); setAuto(false); return; }
       p.gold -= cost;
       enterMap(A.anchorMap, A.anchorX, A.anchorY);
       A.state = 'find'; A.wait = 0.5;
@@ -137,8 +139,9 @@ function autoShop() {
   const p = G.player, a = p.auto;
   let sold = 0, earned = 0;
   if (a.sellNormal) {
+    const keep = keepUids();
     for (const it of [...p.bag]) {
-      if (it.kind === 'equip' && it.rarity === 0) { earned += sellPrice(it); removeFromBag(it); sold++; }
+      if (sellableNormal(it, keep)) { earned += sellPrice(it); removeFromBag(it); sold++; }
     }
     p.gold += earned;
   }

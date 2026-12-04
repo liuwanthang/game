@@ -1,6 +1,6 @@
 (() => {
 "use strict";
-const BUILD_ID = "20261130021153";
+const BUILD_ID = "20261204143032";
 // ---- util.ts ----
 "use strict";
 const TAU = Math.PI * 2;
@@ -181,6 +181,7 @@ const MAPS = [
         boss: { id: 'fallenking', name: 'Thiên Vương Sa Ngã', lvl: 400, shape: 'humanoid', c1: '#1a1a2a', c2: '#ffe08a', size: 38, speed: 75, respawn: 3600 },
     },
 ];
+MAPS.push({ id: 'rift', name: 'Bí Cảnh Thử Thách', min: 20, max: 400, theme: 'rift', size: 36, hidden: true, mons: [], boss: null });
 function mapById(id) { return MAPS.find((m) => m.id === id) || MAPS[0]; }
 const SLOTS = ['weapon', 'helm', 'armor', 'pants', 'gloves', 'boots', 'wings', 'amulet', 'ring'];
 const SLOT_NAMES = {
@@ -213,6 +214,7 @@ const RARITY = [
     { name: 'Tốt', color: '#5fa8ff', mul: 1.1, opts: [1, 1], price: 2 },
     { name: 'Hoàn hảo', color: '#5ee07a', mul: 1.2, opts: [2, 3], price: 5 },
     { name: 'Bộ trang bị', color: '#ffcc33', mul: 1.25, opts: [2, 3], price: 10 },
+    { name: 'Huyền thoại', color: '#ff8a2a', mul: 1.35, opts: [2, 3], price: 20 },
 ];
 const OPTIONS = {
     dmg_pct: { name: '+10% sát thương', kind: 'atk' },
@@ -224,6 +226,10 @@ const OPTIONS = {
     dmg_red: { name: 'Giảm 4% sát thương nhận', kind: 'def' },
     gold_pct: { name: '+20% vàng nhặt được', kind: 'any' },
     mp_pct: { name: '+10% mana tối đa', kind: 'any' },
+    leg_dmg: { name: '+15% sát thương', kind: 'any', legend: true },
+    leg_cd: { name: 'Giảm 15% thời gian hồi chiêu', kind: 'any', legend: true },
+    leg_regen: { name: 'Hồi 1% máu mỗi giây', kind: 'any', legend: true },
+    leg_exp: { name: '+15% EXP nhận được', kind: 'any', legend: true },
 };
 const STACKS = {
     hp: { id: 'hp', name: 'Bình máu', desc: 'Hồi 40% máu tối đa', price: 30, sell: 5, cls: 'potion' },
@@ -231,6 +237,7 @@ const STACKS = {
     st_cuong: { id: 'st_cuong', name: 'Đá Cường hóa', desc: 'Nâng đồ từ +0 lên +6, chắc chắn thành công', price: 600, sell: 150, cls: 'stone' },
     st_linh: { id: 'st_linh', name: 'Đá Linh hồn', desc: 'Nâng đồ từ +6 lên +9, 60% thành công', price: 0, sell: 1500, cls: 'stone' },
     st_hon: { id: 'st_hon', name: 'Đá Hỗn mang', desc: 'Nâng đồ từ +9 lên +15', price: 0, sell: 4000, cls: 'stone' },
+    rift_key: { id: 'rift_key', name: 'Chìa khóa Bí Cảnh', desc: 'Vào Bí Cảnh ngay, không phải chờ thời gian hồi', price: 0, sell: 500, cls: 'key' },
     st_bao: { id: 'st_bao', name: 'Đá Bảo hộ', desc: 'Dùng kèm Đá Hỗn mang khi nâng +13 đến +15, giữ nguyên cấp khi thất bại', price: 0, sell: 6000, cls: 'stone' },
 };
 function upgradeRule(plus) {
@@ -282,7 +289,7 @@ function defaultAuto(cls) {
         skills[s] = true;
     return {
         radius: 10, skills, hpPct: 40, mpPct: 25,
-        pickGold: true, pickStone: true, pickPotion: true, pickRarity: [true, true, true, true], pickClassOnly: false,
+        pickGold: true, pickStone: true, pickPotion: true, pickRarity: [true, true, true, true, true], pickClassOnly: false, pickUpgrades: true,
         returnTown: true, sellNormal: true, buyHp: 50, buyMp: 50,
     };
 }
@@ -311,11 +318,12 @@ function itemMp(it) {
 function wingDmgPct(it) {
     return it.slot === 'wings' ? (12 + it.tier * 3 + (it.plus || 0)) / 100 : 0;
 }
-function computeStats(p) {
+function computeStats(p, noBuffs = false) {
     const cls = CLASSES[p.cls];
     const s = p.stats;
     let atk = 0, def = s.agi / 3, hpAdd = 0, mpAdd = 0;
     let dmgPct = 0, lifesteal = 0, aspd = 0, crit = 0.05, hpPct = 0, defPct = 0, dmgRed = 0, goldPct = 0, mpPct = 0, setCount = 0;
+    let cdRed = 0, regen = 0, expPct = 0;
     if (cls.main === 'str')
         atk += s.str / 4;
     else if (cls.main === 'agi')
@@ -354,6 +362,14 @@ function computeStats(p) {
                 goldPct += 0.2;
             else if (o === 'mp_pct')
                 mpPct += 0.1;
+            else if (o === 'leg_dmg')
+                dmgPct += 0.15;
+            else if (o === 'leg_cd')
+                cdRed += 0.15;
+            else if (o === 'leg_regen')
+                regen += 0.01;
+            else if (o === 'leg_exp')
+                expPct += 0.15;
         }
     }
     if (setCount >= 3)
@@ -365,7 +381,7 @@ function computeStats(p) {
     maxHp *= 1 + hpPct;
     maxMp *= 1 + mpPct;
     def *= 1 + defPct;
-    const b = p.buffs || {};
+    const b = noBuffs ? {} : (p.buffs || {});
     const now = G.time;
     const lvlBonus = (id) => 1 + 0.01 * ((p.skills[id] || 1) - 1);
     if (b.roar > now)
@@ -380,6 +396,7 @@ function computeStats(p) {
     return {
         atk: Math.max(1, Math.round(atk)), def: Math.round(def), maxHp: Math.round(maxHp), maxMp: Math.round(maxMp),
         crit: Math.min(0.6, crit), lifesteal, aspd, dmgPct, dmgRed: Math.min(0.75, dmgRed), goldPct, atkInterval, setCount,
+        cdRed: Math.min(0.45, cdRed), regen, expPct,
     };
 }
 let derivedCache = null;
@@ -426,6 +443,48 @@ function gainExp(amount) {
         saveSoon();
     }
 }
+function powerScore(p, d) {
+    const off = d.atk * (1 + d.dmgPct) * (1 + d.crit * 0.5) * (1 + d.aspd * 0.3) * (1 + d.cdRed * 0.5) * (1 + d.lifesteal * 1.5);
+    const A = monAtk(p.level);
+    const hit = Math.max(A * 0.12, A - d.def * 0.5) * (1 - d.dmgRed);
+    const ehp = (d.maxHp / Math.max(1, hit)) * (1 + d.regen * 5);
+    return Math.pow(off, 0.6) * Math.pow(ehp, 0.4);
+}
+let gainSig = '', gainBase = 0;
+const gainCache = new Map();
+function equipSignature(p) {
+    return p.level + '|' + p.stats.str + ',' + p.stats.agi + ',' + p.stats.vit + ',' + p.stats.ene + '|' +
+        SLOTS.map((s) => p.equip[s] ? p.equip[s].uid + '+' + (p.equip[s].plus || 0) : '-').join(',');
+}
+function itemGain(it) {
+    const p = G.player;
+    if (!p || it.kind !== 'equip')
+        return null;
+    if (it.slot === 'weapon' && it.cls !== p.cls)
+        return null;
+    const sig = equipSignature(p);
+    if (sig !== gainSig) {
+        gainSig = sig;
+        gainCache.clear();
+        gainBase = powerScore(p, computeStats(p, true));
+    }
+    const key = it.uid + '+' + (it.plus || 0);
+    if (gainCache.has(key))
+        return gainCache.get(key);
+    let g;
+    if (p.equip[it.slot] && p.equip[it.slot].uid === it.uid)
+        g = 0;
+    else {
+        const trial = Object.assign({}, p, { equip: Object.assign({}, p.equip, { [it.slot]: it }) });
+        g = powerScore(p, computeStats(trial, true)) / gainBase - 1;
+    }
+    gainCache.set(key, g);
+    return g;
+}
+function isUpgrade(it) {
+    const g = itemGain(it);
+    return g !== null && g > 0.002 && reqLevel(it) <= G.player.level + 10;
+}
 
 // ---- items.ts ----
 "use strict";
@@ -453,9 +512,11 @@ function rollOpts(slot, rarity) {
             return true;
         return kind !== 'atk';
     };
-    const pool = Object.keys(OPTIONS).filter(kindOk);
+    const pool = Object.keys(OPTIONS).filter((k) => !OPTIONS[k].legend && kindOk(k));
     const out = [];
-    while (out.length < n && pool.length)
+    if (rarity === 4)
+        out.push(pick(Object.keys(OPTIONS).filter((k) => OPTIONS[k].legend)));
+    while (out.length < n + (rarity === 4 ? 1 : 0) && pool.length)
         out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     return out;
 }
@@ -540,7 +601,7 @@ function itemStatLines(it) {
     if (w)
         lines.push(`Sát thương: +${Math.round(w * 100)}%`);
     for (const o of it.opts || [])
-        lines.push(`<span class="good">${OPTIONS[o].name}</span>`);
+        lines.push(`<span class="${OPTIONS[o].legend ? 'legend' : 'good'}">${OPTIONS[o].name}</span>`);
     if (it.rarity === 3)
         lines.push('<span class="goldc">Bộ: 3 món +10% sát thương, 5 món +15% máu</span>');
     return lines;
@@ -612,11 +673,69 @@ function afterEquipChange() {
     p.mp = Math.min(p.mp, d.maxMp);
     saveSoon();
 }
+function bagGroup(it) {
+    if (it.kind === 'stack')
+        return 3;
+    const g = itemGain(it);
+    if (g !== null && g > 0.002)
+        return reqLevel(it) <= G.player.level ? 0 : 1;
+    return 2;
+}
 function sortBag() {
     const p = G.player;
-    const key = (it) => it.kind === 'stack' ? `0${STACKS[it.sid].cls}${it.sid}` : `1${9 - it.rarity}${SLOTS.indexOf(it.slot)}${String(999 - it.ilvl).padStart(3, '0')}`;
-    p.bag.sort((a, b) => key(a) < key(b) ? -1 : 1);
+    const stackOrder = ['hp', 'mp', 'rift_key', 'st_cuong', 'st_linh', 'st_hon', 'st_bao'];
+    p.bag.sort((a, b) => {
+        const ga = bagGroup(a), gb = bagGroup(b);
+        if (ga !== gb)
+            return ga - gb;
+        if (ga === 3)
+            return stackOrder.indexOf(a.sid) - stackOrder.indexOf(b.sid);
+        const xa = itemGain(a), xb = itemGain(b);
+        if (xa === null || xb === null)
+            return (xa === null ? 1 : 0) - (xb === null ? 1 : 0) || b.rarity - a.rarity;
+        return xb - xa || b.rarity - a.rarity;
+    });
 }
+function bestPerSlot() {
+    const p = G.player, best = new Map();
+    for (const it of p.bag) {
+        if (it.kind !== 'equip' || reqLevel(it) > p.level)
+            continue;
+        const g = itemGain(it);
+        if (g === null || g <= 0.002)
+            continue;
+        const cur = best.get(it.slot);
+        if (!cur || g > cur.g)
+            best.set(it.slot, { uid: it.uid, g });
+    }
+    return new Map([...best].map(([k, v]) => [k, v.uid]));
+}
+function equipBest() {
+    let n = 0;
+    for (let round = 0; round < SLOTS.length; round++) {
+        const best = bestPerSlot();
+        if (!best.size)
+            break;
+        const [, uid] = [...best][0];
+        const it = G.player.bag.find((x) => x.uid === uid);
+        if (!it || equipItem(it))
+            break;
+        n++;
+    }
+    return n;
+}
+function keepUids() {
+    const best = new Map();
+    for (const it of G.player.bag) {
+        if (it.kind !== 'equip' || !isUpgrade(it))
+            continue;
+        const g = itemGain(it), cur = best.get(it.slot);
+        if (!cur || g > cur.g)
+            best.set(it.slot, { uid: it.uid, g });
+    }
+    return new Set([...best.values()].map((v) => v.uid));
+}
+function sellableNormal(it, keep = keepUids()) { return it.kind === 'equip' && it.rarity === 0 && !keep.has(it.uid); }
 function tryUpgrade(it) {
     const rule = upgradeRule(it.plus || 0);
     if (!rule)
@@ -653,6 +772,7 @@ const THEMES = {
     ice: { base: '#c6dbea', alt: '#dcebf5', detail: '#9dbcd2', tall: ['crystal', 'snowpine'], flat: ['snow', 'crack'], tallN: 70, flatN: 500 },
     swamp: { base: '#3d4a2c', alt: '#4a5634', detail: '#2a3420', tall: ['deadtree', 'bigshroom'], flat: ['pool', 'tuft'], tallN: 70, flatN: 380 },
     volcano: { base: '#3a2523', alt: '#47302c', detail: '#241616', tall: ['rock', 'vent'], flat: ['lava', 'crack', 'crack'], tallN: 60, flatN: 300 },
+    rift: { base: '#241a34', alt: '#33264a', detail: '#160f22', grid: 'rgba(180,120,255,.12)', tall: ['crystal', 'pillar'], flat: ['star', 'crack'], tallN: 26, flatN: 260 },
     heaven: { base: '#e6dec4', alt: '#f2ecd8', detail: '#cfc4a0', grid: 'rgba(160,140,90,.18)', tall: ['pillar', 'cloud'], flat: ['star', 'pebble'], tallN: 50, flatN: 300 },
 };
 const groundCache = {};
@@ -724,6 +844,8 @@ function buildGround(def) {
     for (let i = 0; i < th.tallN; i++) {
         const x = 50 + rng() * (w - 100), y = 50 + rng() * (w - 100);
         if (dist(x, y, entry.x, entry.y) < 140)
+            continue;
+        if (def.id === 'rift' && dist(x, y, w / 2, w / 2) < 420)
             continue;
         decos.push({ x, y, kind: th.tall[Math.floor(rng() * th.tall.length)], s: 0.8 + rng() * 0.5 });
     }
@@ -864,6 +986,8 @@ function mapEntry(def) {
     const w = def.size * TILE;
     if (def.id === 'town')
         return { x: 480, y: 660 };
+    if (def.id === 'rift')
+        return { x: w / 2, y: w / 2 + 120 };
     return { x: 170, y: w - 170 };
 }
 function newMon(def, x, y, elite, boss) {
@@ -926,6 +1050,8 @@ function respawnMon(m) {
 }
 function enterMap(id, x, y) {
     const def = mapById(id);
+    if (id !== 'rift')
+        onLeaveRift();
     const { ground, decos } = buildGround(def);
     const w = def.size * TILE;
     const entry = mapEntry(def);
@@ -1010,21 +1136,26 @@ function killMon(m) {
     m.hp = 0;
     m.state = 'dead';
     m.deadT = 0;
-    m.respawnAt = G.time + (m.boss ? (m.def.respawn || 600) : 8);
+    m.respawnAt = m.once ? Infinity : G.time + (m.boss ? (m.def.respawn || 600) : 8);
     p.kills++;
     let exp = monExp(m.lvl) * (m.elite ? 6 : 1) * (m.boss ? 30 : 1);
     if (p.level - m.lvl > 20)
         exp *= 0.1;
+    exp *= 1 + D().expPct;
+    if (m.rift && rift)
+        exp *= RIFT_DIFFS[rift.diff].exp;
     exp = Math.max(1, Math.floor(exp));
     addText(m.x, m.y - m.size - 26, `+${fmt(exp)} EXP`, '#b48aff', 12);
     gainExp(exp);
-    if (m.boss) {
+    if (m.boss && !m.rift) {
         p.bossTimers = p.bossTimers || {};
         p.bossTimers[G.map.def.id] = Date.now() + (m.def.respawn || 600) * 1000;
         toast(`Đã hạ ${m.def.name}!`, 'gold');
         saveSoon();
     }
     rollDrops(m);
+    if (m.rift && m.boss && rift)
+        riftWin(m);
 }
 function stoneForLevel(L) {
     const opts = [['st_cuong', 10]];
@@ -1060,6 +1191,8 @@ function rollDrops(m) {
         }
         for (let i = randInt(2, 3); i > 0; i--)
             add({ item: makeStack(stoneForLevel(m.lvl)) });
+        if (!m.rift && chance(0.5))
+            add({ item: makeStack('rift_key') });
     }
     else {
         if (chance(m.elite ? 0.3 : 0.1))
@@ -1068,6 +1201,8 @@ function rollDrops(m) {
             add({ item: makeStack(stoneForLevel(m.lvl)) });
         if (chance(0.08))
             add({ item: makeStack(chance(0.6) ? 'hp' : 'mp') });
+        if (m.elite && !m.rift && chance(0.03))
+            add({ item: makeStack('rift_key') });
     }
     drops.forEach((d, i) => {
         if (drops.length > 1) {
@@ -1100,6 +1235,8 @@ function playerDie() {
         setAuto(false);
         toast('Auto đã tắt vì nhân vật gục ngã', 'bad');
     }
+    if (rift)
+        riftFail('Nhân vật gục ngã');
     showDeath(true);
 }
 let potCd = 0;
@@ -1204,7 +1341,7 @@ function castSkill(id, target, silent = false) {
         faceToward(target.x);
     }
     p.mp -= cost;
-    p.cds[id] = G.time + s.cd;
+    p.cds[id] = G.time + s.cd * (1 - D().cdRed);
     p.atkAnim = 0.3;
     const k = skillK(id);
     switch (s.type) {
@@ -1337,7 +1474,7 @@ function updatePlayer(dt) {
         }
         return;
     }
-    p.hp = Math.min(d.maxHp, p.hp + d.maxHp * (G.time - G.lastHurt > 4 ? 0.012 : 0.003) * dt);
+    p.hp = Math.min(d.maxHp, p.hp + d.maxHp * ((G.time - G.lastHurt > 4 ? 0.012 : 0.003) + d.regen) * dt);
     p.mp = Math.min(d.maxMp, p.mp + d.maxMp * 0.02 * dt);
     for (const k in p.buffs)
         if (p.buffs[k] <= G.time) {
@@ -1434,8 +1571,12 @@ function shouldPick(dr) {
     if (dr.gold)
         return true;
     const it = dr.item;
-    if (it.kind === 'stack')
-        return STACKS[it.sid].cls === 'stone' ? a.pickStone : a.pickPotion;
+    if (it.kind === 'stack') {
+        const c = STACKS[it.sid].cls;
+        return c === 'key' ? true : c === 'stone' ? a.pickStone : a.pickPotion;
+    }
+    if (a.pickUpgrades !== false && isUpgrade(it))
+        return true;
     if (!a.pickRarity[it.rarity])
         return false;
     if (a.pickClassOnly && it.slot === 'weapon' && it.cls !== G.player.cls)
@@ -1460,7 +1601,9 @@ function pickDrop(dr) {
         }
         const it = dr.item;
         if (it.kind === 'equip' && it.rarity >= 2)
-            toast(`Nhặt được ${itemName(it)} (${RARITY[it.rarity].name})`, it.rarity === 3 ? 'gold' : 'good');
+            toast(`Nhặt được ${itemName(it)} (${RARITY[it.rarity].name})`, it.rarity >= 3 ? 'gold' : 'good');
+        else if (it.kind === 'equip' && isUpgrade(it))
+            toast(`Nhặt được đồ tốt hơn: ${itemName(it)}`, 'good');
         addText(dr.x, dr.y - 14, itemName(it), it.kind === 'equip' ? RARITY[it.rarity].color : '#d7a6ff', 12);
     }
     G.drops.splice(G.drops.indexOf(dr), 1);
@@ -1505,7 +1648,7 @@ function updateMons(dt) {
                 m.state = 'chase';
         }
         else if (m.state === 'chase') {
-            if (p.dead || leash > (m.boss ? 600 : 450)) {
+            if (p.dead || (!m.rift && leash > (m.boss ? 600 : 450))) {
                 m.state = 'return';
                 continue;
             }
@@ -1528,12 +1671,17 @@ function updateMons(dt) {
             }
             if (m.boss) {
                 m.skillCd -= dt;
+                if (m.rift && !m.summoned && m.hp < m.maxHp * 0.5) {
+                    m.summoned = true;
+                    riftSummon(m);
+                }
                 if (m.skillCd <= 0 && dp < 320) {
-                    m.skillCd = 6;
+                    m.skillCd = m.rift ? 4.5 : 6;
+                    const tk = m.rift ? 0.75 : 1;
                     if (Math.random() < 0.5)
-                        G.teles.push({ x: p.x, y: p.y, r: 110, t: 0, warn: 1.3, dmg: m.atk * 2.2 });
+                        G.teles.push({ x: p.x, y: p.y, r: 110, t: 0, warn: 1.3, dmg: m.atk * 2.2 * tk });
                     else
-                        G.teles.push({ x: m.x, y: m.y, r: 180, t: 0, warn: 1.5, dmg: m.atk * 2.5 });
+                        G.teles.push({ x: m.x, y: m.y, r: 180, t: 0, warn: 1.5, dmg: m.atk * 2.5 * tk });
                 }
             }
         }
@@ -1669,6 +1817,8 @@ function setAuto(on) {
 function autoNeedsTown() {
     const p = G.player, a = p.auto;
     if (!a.returnTown)
+        return false;
+    if (G.map.def.id === 'rift')
         return false;
     return countStack('hp') === 0 || bagFull(p);
 }
@@ -1842,6 +1992,11 @@ function updateAuto(dt) {
                 setAuto(false);
                 return;
             }
+            if (bagFull(p) && a.returnTown) {
+                toast('Túi đầy đồ không bán được (đồ tốt hơn hoặc đồ hiếm), Auto tắt', 'bad');
+                setAuto(false);
+                return;
+            }
             p.gold -= cost;
             enterMap(A.anchorMap, A.anchorX, A.anchorY);
             A.state = 'find';
@@ -1854,8 +2009,9 @@ function autoShop() {
     const p = G.player, a = p.auto;
     let sold = 0, earned = 0;
     if (a.sellNormal) {
+        const keep = keepUids();
         for (const it of [...p.bag]) {
-            if (it.kind === 'equip' && it.rarity === 0) {
+            if (sellableNormal(it, keep)) {
                 earned += sellPrice(it);
                 removeFromBag(it);
                 sold++;
@@ -1875,6 +2031,240 @@ function autoShop() {
     const nh = buy('hp', a.buyHp), nm = buy('mp', a.buyMp);
     toast(`Auto: bán ${sold} món (+${fmt(earned)} vàng), mua ${nh} bình máu, ${nm} bình mana`, 'gold');
     saveSoon();
+}
+
+// ---- rift.ts ----
+"use strict";
+const RIFT_COOLDOWN_MIN = 15;
+const RIFT_TIME = 300;
+const RIFT_WAVES = 3;
+const RIFT_MIN_LEVEL = 20;
+const RIFT_DIFFS = [
+    { name: 'Thường', lvlAdd: 0, hp: 1.2, atk: 1, exp: 1.2, legend: 0.2, wings: 0.08, desc: 'Quái ngang cấp bạn' },
+    { name: 'Khó', lvlAdd: 5, hp: 1.8, atk: 1.35, exp: 1.5, legend: 0.45, wings: 0.15, desc: 'Quái hơn bạn 5 cấp, máu và công cao hơn' },
+    { name: 'Địa ngục', lvlAdd: 15, hp: 3, atk: 1.9, exp: 2, legend: 0.85, wings: 0.3, desc: 'Quái hơn bạn 15 cấp, boss rất mạnh, cần tự né đòn' },
+];
+let rift = null;
+let riftReadyNotified = true;
+function riftTemplateMap(L) {
+    const hunt = MAPS.filter((m) => !m.safe && !m.hidden && m.mons.length);
+    return hunt.find((m) => L >= m.min && L <= m.max) || (L < hunt[0].min ? hunt[0] : hunt[hunt.length - 1]);
+}
+function riftWaitSec(p) { return Math.max(0, Math.ceil(((p.riftReadyAt || 0) - Date.now()) / 1000)); }
+function riftBlock(diff) {
+    const p = G.player, clears = p.riftClears || [0, 0, 0];
+    if (p.level < RIFT_MIN_LEVEL)
+        return `Cần cấp ${RIFT_MIN_LEVEL}`;
+    if (diff > 0 && !(clears[diff - 1] > 0))
+        return `Cần qua ${RIFT_DIFFS[diff - 1].name} trước`;
+    if (riftWaitSec(p) > 0 && countStack('rift_key') < 1)
+        return 'Đang hồi';
+    return null;
+}
+function enterRift(diff) {
+    const p = G.player, why = riftBlock(diff);
+    if (why) {
+        toast(why, 'bad');
+        return;
+    }
+    if (riftWaitSec(p) > 0) {
+        takeStack('rift_key', 1);
+        toast('Đã dùng 1 Chìa khóa Bí Cảnh');
+    }
+    else
+        p.riftReadyAt = Date.now() + RIFT_COOLDOWN_MIN * 60000;
+    riftReadyNotified = false;
+    if (G.auto.on)
+        setAuto(false);
+    closePanel();
+    const L = clamp(p.level + RIFT_DIFFS[diff].lvlAdd, 1, MAX_LEVEL);
+    rift = null;
+    enterMap('rift');
+    rift = { diff, lvl: L, wave: 0, timeLeft: RIFT_TIME, phase: 'wave', nextAt: G.time + 2, endAt: 0, tpl: riftTemplateMap(L) };
+    p.hp = D().maxHp;
+    p.mp = D().maxMp;
+    toast(`Bí Cảnh ${RIFT_DIFFS[diff].name}: hạ ${RIFT_WAVES} đợt quái và boss trong 5 phút`, 'gold');
+    saveSoon();
+}
+function riftMon(def, L, x, y, elite, boss) {
+    const r = rift, k = RIFT_DIFFS[r.diff];
+    const m = newMon({ ...def, lvl: L }, x, y, elite, boss);
+    m.maxHp = Math.round(m.maxHp * k.hp * (boss ? 1.2 : 1));
+    m.hp = m.maxHp;
+    m.atk = Math.round((boss ? monAtk(L) * 1.25 : m.atk) * k.atk);
+    m.once = true;
+    m.rift = true;
+    m.state = 'chase';
+    m.aggro = true;
+    return m;
+}
+function spawnWave(n) {
+    const r = rift, c = G.map.w / 2;
+    const count = 5 + n * 2, elites = Math.max(0, n - 2);
+    for (let i = 0; i < count; i++) {
+        const a = (i / count) * TAU + rand(-0.2, 0.2), d = rand(220, 330);
+        G.mons.push(riftMon(pick(r.tpl.mons), r.lvl, c + Math.cos(a) * d, c + Math.sin(a) * d * 0.8, i < elites, false));
+    }
+    G.fx.push({ kind: 'teleport', x: c, y: c, t: 0, life: 0.8, color: '#b48aff', r: 160 });
+    toast(`Đợt ${n}/${RIFT_WAVES}`, 'gold');
+}
+function spawnRiftBoss() {
+    const r = rift, c = G.map.w / 2;
+    const base = r.tpl.boss || MAPS.find((m) => m.boss && !m.hidden).boss;
+    const def = { ...base, id: 'riftboss', name: 'Chúa Tể Bí Cảnh', c2: '#d08aff', size: base.size + 4 };
+    const b = riftMon(def, Math.min(MAX_LEVEL, r.lvl + 2), c, c - 140, false, true);
+    b.skillCd = 4;
+    G.mons.push(b);
+    G.fx.push({ kind: 'levelup', x: c, y: c - 140, t: 0, life: 1.2, color: '#d08aff' });
+    toast('Chúa Tể Bí Cảnh xuất hiện!', 'bad');
+}
+function riftSummon(b) {
+    const r = rift;
+    if (!r)
+        return;
+    for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * TAU;
+        G.mons.push(riftMon(pick(r.tpl.mons), r.lvl, b.x + Math.cos(a) * 90, b.y + Math.sin(a) * 70, i === 0, false));
+    }
+    toast('Boss gọi thêm quái!', 'bad');
+}
+function updateRift(dt) {
+    const p = G.player;
+    if (!riftReadyNotified && riftWaitSec(p) === 0) {
+        riftReadyNotified = true;
+        toast('Bí Cảnh đã mở lại, vào qua Bản đồ hoặc Cổng dịch chuyển', 'gold');
+    }
+    const r = rift;
+    if (!r || G.map.def.id !== 'rift')
+        return;
+    if (r.phase === 'done') {
+        if (G.time >= r.endAt) {
+            toast('Đã rời Bí Cảnh');
+            enterMap('town');
+        }
+        return;
+    }
+    if (r.phase === 'fail')
+        return;
+    r.timeLeft -= dt;
+    if (r.timeLeft <= 0) {
+        riftFail('Hết giờ');
+        return;
+    }
+    const alive = G.mons.some((m) => m.state !== 'dead');
+    if (r.phase === 'wave' && !alive) {
+        if (r.nextAt === 0)
+            r.nextAt = G.time + 1.5;
+        else if (G.time >= r.nextAt) {
+            r.nextAt = 0;
+            if (r.wave < RIFT_WAVES) {
+                r.wave++;
+                spawnWave(r.wave);
+            }
+            else {
+                r.phase = 'boss';
+                spawnRiftBoss();
+            }
+        }
+    }
+}
+function makeLegendary(L) {
+    const p = G.player;
+    const slot = chance(0.35) ? 'weapon' : pick([...ARMOR_SLOTS, 'amulet', 'ring']);
+    return makeEquip(slot, L + randInt(0, 3), 4, p.cls);
+}
+function riftWin(b) {
+    const r = rift, p = G.player, k = RIFT_DIFFS[r.diff];
+    r.phase = 'done';
+    r.endAt = G.time + 45;
+    p.riftClears = p.riftClears || [0, 0, 0];
+    p.riftClears[r.diff] = (p.riftClears[r.diff] || 0) + 1;
+    const items = [];
+    if (chance(k.legend))
+        items.push(makeLegendary(r.lvl));
+    else {
+        const it = randomEquip(r.lvl, true, 4);
+        it.rarity = 2;
+        it.opts = rollOpts(it.slot, 2);
+        items.push(it);
+    }
+    for (let i = 0; i < 2; i++) {
+        const it = randomEquip(r.lvl, true, 4);
+        if (it.rarity < 1) {
+            it.rarity = 1;
+            it.opts = rollOpts(it.slot, 1);
+        }
+        items.push(it);
+    }
+    if (chance(k.wings))
+        items.push(makeEquip('wings', r.lvl, 2));
+    for (let i = randInt(3, 5); i > 0; i--)
+        items.push(makeStack(stoneForLevel(r.lvl)));
+    if (r.diff === 2)
+        items.push(makeStack('st_bao'));
+    if (chance(0.2 + r.diff * 0.15))
+        items.push(makeStack('rift_key'));
+    const gold = Math.round((2 + r.lvl * 2) * 40 * (1 + r.diff));
+    const drops = [{ id: G.nextId++, x: b.x, y: b.y, gold, t: 0 }];
+    for (const it of items)
+        drops.push({ id: G.nextId++, x: b.x, y: b.y, item: it, t: 0 });
+    drops.forEach((d, i) => { const a = (i / drops.length) * TAU; d.x += Math.cos(a) * 46; d.y += Math.sin(a) * 34; G.drops.push(d); });
+    const exp = Math.floor(monExp(r.lvl) * 8 * k.exp);
+    addText(p.x, p.y - 70, `+${fmt(exp)} EXP`, '#d08aff', 16);
+    gainExp(exp);
+    G.fx.push({ kind: 'levelup', x: b.x, y: b.y, t: 0, life: 1.5, color: '#ff8a2a' });
+    toast(`Hoàn thành Bí Cảnh ${k.name}! Nhặt phần thưởng, tự rời sau 45 giây`, 'gold');
+    saveSoon();
+}
+function riftFail(reason) {
+    const r = rift;
+    if (!r || r.phase === 'done' || r.phase === 'fail')
+        return;
+    r.phase = 'fail';
+    toast(`Bí Cảnh thất bại: ${reason}`, 'bad');
+    if (G.auto.on)
+        setAuto(false);
+    setTimeout(() => { if (G.map && G.map.def.id === 'rift' && G.player && !G.player.dead)
+        enterMap('town'); }, 1500);
+}
+function onLeaveRift() {
+    if (rift && (rift.phase === 'wave' || rift.phase === 'boss'))
+        toast('Bí Cảnh thất bại', 'bad');
+    rift = null;
+}
+function leaveRiftAsk() {
+    if (!rift || rift.phase === 'done' || rift.phase === 'fail') {
+        enterMap('town');
+        return;
+    }
+    confirmModal('Rời Bí Cảnh?', 'Bí Cảnh chưa xong, rời bây giờ tính là thất bại và vẫn mất lượt.', 'Rời', () => enterMap('town'));
+}
+function riftHudLines() {
+    const r = rift;
+    if (!r || G.map.def.id !== 'rift')
+        return null;
+    const t = Math.max(0, Math.ceil(r.timeLeft)), mm = Math.floor(t / 60), ss = String(t % 60).padStart(2, '0');
+    const head = `Bí Cảnh ${RIFT_DIFFS[r.diff].name}`;
+    if (r.phase === 'done')
+        return [`${head} · Hoàn thành`, `Nhặt thưởng, tự rời sau ${Math.max(0, Math.ceil(r.endAt - G.time))} giây`, false];
+    if (r.phase === 'fail')
+        return [`${head} · Thất bại`, '', false];
+    const left = G.mons.filter((m) => m.state !== 'dead').length;
+    return [`${head} · ${mm}:${ss}`, r.phase === 'boss' ? 'Đánh boss' : `Đợt ${Math.max(1, r.wave)}/${RIFT_WAVES} · còn ${left} quái`, t < 60];
+}
+function riftPanelHtml() {
+    const p = G.player, wait = riftWaitSec(p), keys = countStack('rift_key'), clears = p.riftClears || [0, 0, 0];
+    const status = wait > 0 ? `Mở lại sau ${Math.floor(wait / 60)} phút ${wait % 60} giây${keys ? ` · hoặc dùng chìa khóa (có ${keys})` : ''}` : '<span class="good">Đang mở</span>';
+    const rows = RIFT_DIFFS.map((d, i) => {
+        const why = riftBlock(i);
+        const L = clamp(p.level + d.lvlAdd, 1, MAX_LEVEL);
+        return `<div class="maprow"><div><b>${d.name}</b> <span class="muted">quái cấp ${L} · đã qua ${clears[i] || 0} lần</span>
+      <div class="muted">${d.desc}. Tỉ lệ đồ <span class="r4">Huyền thoại</span> ${Math.round(d.legend * 100)}%, cánh ${Math.round(d.wings * 100)}%</div></div>
+      <button class="btn ${why ? '' : 'primary'}" data-act="rift" data-d="${i}" ${why ? 'disabled' : ''}>${why || 'Vào'}</button></div>`;
+    }).join('');
+    return `<div class="riftbox"><div class="row"><b class="grow">Bí Cảnh Thử Thách</b><span class="muted">${status}</span></div>
+    <p class="muted" style="margin:4px 0">Hạ ${RIFT_WAVES} đợt quái rồi Chúa Tể Bí Cảnh trong 5 phút. Quái theo cấp của bạn, chỉ Bí Cảnh mới rơi đồ Huyền thoại.
+    Mỗi lượt hồi ${RIFT_COOLDOWN_MIN} phút, Chìa khóa Bí Cảnh (rơi từ quái tinh anh, boss) cho vào ngay.</p>${rows}</div>`;
 }
 
 // ---- save.ts ----
@@ -1972,6 +2362,12 @@ function migrateSave(d) {
     const p = d.player;
     p.auto = Object.assign(defaultAuto(p.cls), p.auto || {});
     p.auto.skills = Object.assign(defaultAuto(p.cls).skills, (p.auto && p.auto.skills) || {});
+    while (p.auto.pickRarity.length < RARITY.length)
+        p.auto.pickRarity.push(true);
+    if (p.auto.pickUpgrades === undefined)
+        p.auto.pickUpgrades = true;
+    p.riftClears = p.riftClears || [0, 0, 0];
+    p.riftReadyAt = p.riftReadyAt || 0;
     p.skills = p.skills || {};
     p.equip = p.equip || {};
     p.bossTimers = p.bossTimers || {};
@@ -2011,7 +2407,7 @@ async function writeSlot(slot, data) {
 async function deleteSlot(slot) { await writeRecord(slot, null); }
 function serializePlayer(p) {
     const keys = ['name', 'cls', 'level', 'exp', 'stats', 'free', 'skillPts', 'skills', 'mapId', 'x', 'y', 'hp', 'mp',
-        'gold', 'equip', 'bag', 'auto', 'createdAt', 'playTime', 'kills', 'bossTimers'];
+        'gold', 'equip', 'bag', 'auto', 'createdAt', 'playTime', 'kills', 'bossTimers', 'riftReadyAt', 'riftClears'];
     const o = {};
     for (const k of keys)
         o[k] = p[k];
@@ -2034,6 +2430,11 @@ async function saveNow(showToast = false) {
         if (p.dead) {
             snap.mapId = 'town';
             snap.hp = 1;
+        }
+        if (snap.mapId === 'rift') {
+            snap.mapId = 'town';
+            snap.x = 0;
+            snap.y = 0;
         }
         await writeSlot(G.slot, { version: SAVE_VERSION, savedAt: Date.now(), player: snap });
         G.lastSave = G.time;
@@ -2224,10 +2625,10 @@ function render() {
         ctx.fillStyle = 'rgba(200,220,210,.08)';
         ctx.fillRect(cx, cy, viewW, viewH);
     }
-    if (th === 'dungeon' || th === 'volcano' || th === 'swamp') {
+    if (th === 'dungeon' || th === 'volcano' || th === 'swamp' || th === 'rift') {
         const g = ctx.createRadialGradient(p.x, p.y - 20, 120, p.x, p.y - 20, Math.max(viewW, viewH) * 0.7);
         g.addColorStop(0, 'rgba(0,0,0,0)');
-        g.addColorStop(1, th === 'volcano' ? 'rgba(40,0,0,.55)' : 'rgba(0,0,0,.6)');
+        g.addColorStop(1, th === 'volcano' ? 'rgba(40,0,0,.55)' : th === 'rift' ? 'rgba(30,0,50,.6)' : 'rgba(0,0,0,.6)');
         ctx.fillStyle = g;
         ctx.fillRect(cx, cy, viewW, viewH);
     }
@@ -2390,6 +2791,17 @@ function drawHero(x, y, p, cls, eq, t, isPlayer) {
     drawWeapon(eq.weapon, CLASSES[cls].weapon, mp);
     c.restore();
     c.restore();
+    if (!p.dead && SLOTS.some((s) => eq[s] && eq[s].rarity === 4)) {
+        for (let i = 0; i < 4; i++) {
+            const k = (t * 0.7 + i / 4) % 1;
+            c.globalAlpha = (1 - k) * 0.8;
+            c.fillStyle = i % 2 ? '#ff8a2a' : '#ffd04a';
+            c.beginPath();
+            c.arc(x + Math.sin(i * 2.3 + t) * 12, y - 4 - k * 46, 2 - k, 0, TAU);
+            c.fill();
+        }
+        c.globalAlpha = 1;
+    }
     if (mp >= 11 && !p.dead) {
         for (let i = 0; i < 5; i++) {
             const a = t * 2 + i * TAU / 5;
@@ -3410,6 +3822,15 @@ function updateHud(dt) {
         pr.classList.add('hidden');
         pr.dataset.npc = '';
     }
+    const rl = riftHudLines(), ri = $('riftinfo');
+    if (rl) {
+        const html = `<div class="${rl[2] ? 'bad' : ''}"><b>${rl[0]}</b></div><div class="row" style="margin:2px 0 0"><span class="grow muted">${rl[1]}</span><button class="btn" data-rift="leave">Rời</button></div>`;
+        if (ri.innerHTML !== html)
+            ri.innerHTML = html;
+        ri.classList.remove('hidden');
+    }
+    else
+        ri.classList.add('hidden');
     if (panelName && panelLive.includes(panelName)) {
         panelLiveT -= 0.1;
         if (panelLiveT <= 0) {
@@ -3478,6 +3899,20 @@ function statHelp(cls, k) {
         return '+3 máu tối đa mỗi điểm';
     return main === 'ene' ? '+1 công phép mỗi 4 điểm, +2 mana' : main === 'hybrid' ? '+1 công mỗi 5 điểm, +2 mana' : '+2 mana mỗi điểm';
 }
+function gainBadge(it) {
+    if (it.kind !== 'equip')
+        return '';
+    const g = itemGain(it), p = G.player;
+    const need = reqLevel(it) > p.level ? ` <span class="bad">cần cấp ${reqLevel(it)}</span>` : '';
+    if (g === null)
+        return '<span class="gain muted">class khác</span>';
+    const pct = Math.abs(g * 100) < 10 ? Math.abs(g * 100).toFixed(1).replace('.', ',') : String(Math.round(Math.abs(g * 100)));
+    if (g > 0.002)
+        return `<span class="gain up">▲ ${pct}%</span>${need}`;
+    if (g < -0.002)
+        return `<span class="gain down">▼ ${pct}%</span>${need}`;
+    return `<span class="gain muted">ngang đồ đang mặc</span>${need}`;
+}
 const PANELS = {
     bag() {
         const p = G.player;
@@ -3485,9 +3920,15 @@ const PANELS = {
             const it = p.equip[s];
             return `<button class="slot" data-act="eq" data-slot="${s}"><div class="sl">${SLOT_NAMES[s]}</div>${it ? itemLabelHtml(it) : '<span class="muted">—</span>'}</button>`;
         }).join('');
-        const bag = p.bag.map((it) => `<button class="it" data-act="bagitem" data-uid="${it.uid}">${itemLabelHtml(it)}${it.kind === 'equip' ? `<div class="muted">${SLOT_NAMES[it.slot]} · cấp ${it.ilvl}</div>` : ''}</button>`).join('');
+        const best = new Set(bestPerSlot().values());
+        const bag = p.bag.map((it) => {
+            const cls = best.has(it.uid) ? 'best' : (it.kind === 'equip' && isUpgrade(it) ? 'up' : '');
+            return `<button class="it ${cls}" data-act="bagitem" data-uid="${it.uid}">${best.has(it.uid) ? '<span class="badge">Tốt nhất</span>' : ''}${itemLabelHtml(it)}${it.kind === 'equip' ? `<div class="muted">${SLOT_NAMES[it.slot]} · cấp ${it.ilvl}</div><div>${gainBadge(it)}</div>` : ''}</button>`;
+        }).join('');
         return ['Túi đồ', `<h4>Đang mặc</h4><div class="equip">${eq}</div>
-      <div class="row" style="margin-top:12px"><h4 class="grow" style="margin:0">Túi (${p.bag.length}/${BAG_SIZE})</h4><span class="goldc">${fmt(p.gold)} vàng</span><button class="btn" data-act="sort">Sắp xếp</button></div>
+      <div class="row" style="margin-top:12px"><h4 class="grow" style="margin:0">Túi (${p.bag.length}/${BAG_SIZE})</h4><span class="goldc">${fmt(p.gold)} vàng</span></div>
+      <div class="row"><button class="btn" data-act="sort">Sắp xếp theo sức mạnh</button><button class="btn primary" data-act="equipbest" ${best.size ? '' : 'disabled'}>Mặc đồ tốt nhất (${best.size})</button></div>
+      <p class="muted" style="margin:2px 0 6px">▲/▼ là sức mạnh tăng/giảm nếu thay món đó vào chỗ đồ đang mặc (tính cả công và độ trâu). Viền vàng: món mạnh nhất cho ô đó.</p>
       <div class="bag">${bag || '<span class="muted">Túi trống</span>'}</div>`];
     },
     char() {
@@ -3528,31 +3969,33 @@ const PANELS = {
       <h4>Skill được dùng</h4>${skills}<p class="muted">Có từ 3 quái trở lên quanh mình thì ưu tiên skill diện rộng. Skill buff tự dùng lại khi hết hạn.</p>
       <h4>Thuốc</h4>${range('hpPct', a.hpPct, 10, 80, 5, 'Uống bình máu khi máu dưới', '%')}${range('mpPct', a.mpPct, 5, 80, 5, 'Uống bình mana khi mana dưới', '%')}
       <h4>Nhặt đồ</h4>${chk('pickStone', a.pickStone, 'Đá nâng cấp')}${chk('pickPotion', a.pickPotion, 'Bình thuốc')}
-      ${[0, 1, 2, 3].map((r) => chk('rar:' + r, a.pickRarity[r], `<span class="r${r}">${RARITY[r].name}</span>`)).join('')}
-      ${chk('pickClassOnly', a.pickClassOnly, 'Chỉ nhặt vũ khí hợp class')}<p class="muted">Vàng luôn được nhặt.</p>
-      <h4>Về thành tiếp tế</h4>${chk('returnTown', a.returnTown, 'Tự về thành khi hết bình máu hoặc túi đầy')}${chk('sellNormal', a.sellNormal, 'Tự bán đồ Thường')}
+      ${RARITY.map((r, i) => chk('rar:' + i, a.pickRarity[i] !== false, `<span class="r${i}">${r.name}</span>`)).join('')}
+      ${chk('pickClassOnly', a.pickClassOnly, 'Chỉ nhặt vũ khí hợp class')}${chk('pickUpgrades', a.pickUpgrades !== false, 'Luôn nhặt đồ mạnh hơn đồ đang mặc')}
+      <p class="muted">Vàng và Chìa khóa Bí Cảnh luôn được nhặt.</p>
+      <h4>Về thành tiếp tế</h4>${chk('returnTown', a.returnTown, 'Tự về thành khi hết bình máu hoặc túi đầy')}${chk('sellNormal', a.sellNormal, 'Tự bán đồ Thường (giữ lại món mạnh nhất cho mỗi ô nếu mạnh hơn đồ đang mặc)')}
       ${range('buyHp', a.buyHp, 0, 300, 10, 'Mua đủ bình máu', ' bình')}${range('buyMp', a.buyMp, 0, 300, 10, 'Mua đủ bình mana', ' bình')}`];
     },
     maps() {
         const p = G.player;
-        const rows = MAPS.map((m) => {
+        const rows = MAPS.filter((m) => !m.hidden).map((m) => {
             const cost = teleCost(m), here = G.map.def.id === m.id, ok = p.level >= m.min || m.safe;
             return `<div class="maprow"><div><b>${m.name}</b> <span class="muted">${m.safe ? 'An toàn, có cửa hàng và thợ rèn' : `Cấp ${m.min}–${m.max}`}</span>
         <div class="muted">${m.boss ? `Boss: ${m.boss.name} · ` : ''}${cost ? `${fmt(cost)} vàng` : 'Miễn phí'}</div></div>
         <button class="btn ${ok && !here ? 'primary' : ''}" data-act="goto" data-id="${m.id}" ${!ok || here ? 'disabled' : ''}>${here ? 'Đang ở đây' : ok ? 'Đi' : `Cần cấp ${m.min}`}</button></div>`;
         }).join('');
-        return ['Dịch chuyển', rows];
+        return ['Dịch chuyển', riftPanelHtml() + '<h4>Bản đồ</h4>' + rows];
     },
     shop() {
         const p = G.player;
         const buy = (sid, ns) => `<div class="row"><span class="grow">${STACKS[sid].name} <span class="muted">${STACKS[sid].desc} · ${fmt(STACKS[sid].price)} vàng</span></span>
       ${ns.map((n) => `<button class="btn" data-act="buy" data-sid="${sid}" data-n="${n}" ${p.gold < STACKS[sid].price * n ? 'disabled' : ''}>×${n}</button>`).join('')}</div>`;
-        const sell = p.bag.map((it) => `<div class="row"><span class="grow">${itemLabelHtml(it)}</span><span class="goldc">${fmt(sellPrice(it))}</span>
+        const sell = p.bag.map((it) => `<div class="row"><span class="grow">${itemLabelHtml(it)} ${gainBadge(it)}</span><span class="goldc">${fmt(sellPrice(it))}</span>
       <button class="btn" data-act="sell" data-uid="${it.uid}">Bán</button></div>`).join('');
-        const normals = p.bag.filter((it) => it.kind === 'equip' && it.rarity === 0);
+        const keep = keepUids();
+        const normals = p.bag.filter((it) => sellableNormal(it, keep));
         return ['Cửa hàng', `<div class="row"><span class="grow muted">Bạn có</span><b class="goldc">${fmt(p.gold)} vàng</b></div>
       <h4>Mua</h4>${buy('hp', [10, 50, 100])}${buy('mp', [10, 50, 100])}${buy('st_cuong', [1, 5])}
-      <h4>Bán</h4><div class="row"><button class="btn" data-act="sellnormal" ${normals.length ? '' : 'disabled'}>Bán hết đồ Thường (${normals.length} món, ${fmt(normals.reduce((s, it) => s + sellPrice(it), 0))} vàng)</button></div>
+      <h4>Bán</h4><div class="row"><button class="btn" data-act="sellnormal" ${normals.length ? '' : 'disabled'}>Bán đồ Thường, trừ món mạnh nhất cho mỗi ô (${normals.length} món, ${fmt(normals.reduce((s, it) => s + sellPrice(it), 0))} vàng)</button></div>
       ${sell || '<span class="muted">Túi trống</span>'}`];
     },
     smith() {
@@ -3617,6 +4060,11 @@ function showItemModal(it, equippedSlot) {
             sub += ` · Cần cấp ${reqLevel(it)}`;
     }
     let cmp = '';
+    if (it.kind === 'equip' && !equippedSlot) {
+        const g = itemGain(it);
+        if (g !== null)
+            cmp += `<div class="cmp">Nếu mặc: ${g > 0.002 ? `<b class="good">mạnh hơn ${Math.round(g * 1000) / 10}%</b>` : g < -0.002 ? `<span class="bad">yếu hơn ${Math.round(-g * 1000) / 10}%</span>` : 'ngang đồ đang mặc'}</div>`;
+    }
     if (it.kind === 'equip' && !equippedSlot && p.equip[it.slot]) {
         const cur = p.equip[it.slot];
         const diff = (a, b, n) => a !== b ? `<div>${n}: <span class="${a > b ? 'good' : 'bad'}">${a > b ? '+' : ''}${fmt(a - b)}</span></div>` : '';
@@ -3670,6 +4118,13 @@ function handlePanelAct(act, el) {
             sortBag();
             renderPanel();
             break;
+        case 'equipbest': {
+            const n = equipBest();
+            toast(n ? `Đã mặc ${n} món mạnh hơn` : 'Không có món nào mạnh hơn', n ? 'good' : '');
+            sortBag();
+            renderPanel();
+            break;
+        }
         case 'addstat': {
             const n = Math.min(Number(ds.n), p.free);
             if (n > 0) {
@@ -3738,8 +4193,9 @@ function handlePanelAct(act, el) {
         }
         case 'sellnormal': {
             let g = 0;
+            const keep = keepUids();
             for (const it of [...p.bag])
-                if (it.kind === 'equip' && it.rarity === 0) {
+                if (sellableNormal(it, keep)) {
                     g += sellPrice(it);
                     removeFromBag(it);
                 }
@@ -3752,6 +4208,9 @@ function handlePanelAct(act, el) {
         case 'smithsel':
             smithSel = ds.uid;
             renderPanel();
+            break;
+        case 'rift':
+            enterRift(Number(ds.d));
             break;
         case 'upgrade': {
             const f = findItem(smithSel);
@@ -3950,6 +4409,10 @@ function initUi() {
                 hideModal();
             else if (modalHandler)
                 modalHandler(m.dataset.m, m);
+            return;
+        }
+        if (t.closest('[data-rift]')) {
+            leaveRiftAsk();
             return;
         }
         const sel = t.closest('[data-sel]');
@@ -4165,6 +4628,7 @@ function step(dt) {
     updateMons(dt);
     updateProjectiles(dt);
     updateMisc(dt);
+    updateRift(dt);
 }
 function frame(ts) {
     const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
@@ -4186,7 +4650,7 @@ function boot() {
         navigator.serviceWorker.register('sw.js').catch(() => { });
     }
     if (/[?&]debug\b/.test(location.search)) {
-        window.__dbg = { G, setAuto, gainExp, enterMap, D, castSkill, makeEquip, makeStack, addToBag, tryUpgrade, saveNow, loadSlot, startGame, createPlayer, writeSlot, upgradeRule, updateAuto, MAPS, step, computeStats, invalidateStats };
+        window.__dbg = { G, setAuto, gainExp, enterMap, D, castSkill, makeEquip, makeStack, addToBag, tryUpgrade, saveNow, loadSlot, startGame, createPlayer, writeSlot, upgradeRule, updateAuto, MAPS, step, computeStats, invalidateStats, enterRift, itemGain, sortBag, equipBest, autoShop, getRift: () => rift, RIFT_DIFFS };
     }
     showSelect();
     requestAnimationFrame((ts) => { lastTs = ts; frame(ts); });

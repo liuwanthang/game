@@ -87,9 +87,9 @@ function render() {
   // lớp phủ theo theme
   const th = map.def.theme;
   if (th === 'forest') { ctx.fillStyle = 'rgba(200,220,210,.08)'; ctx.fillRect(cx, cy, viewW, viewH); }
-  if (th === 'dungeon' || th === 'volcano' || th === 'swamp') {
+  if (th === 'dungeon' || th === 'volcano' || th === 'swamp' || th === 'rift') {
     const g = ctx.createRadialGradient(p.x, p.y - 20, 120, p.x, p.y - 20, Math.max(viewW, viewH) * 0.7);
-    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, th === 'volcano' ? 'rgba(40,0,0,.55)' : 'rgba(0,0,0,.6)');
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, th === 'volcano' ? 'rgba(40,0,0,.55)' : th === 'rift' ? 'rgba(30,0,50,.6)' : 'rgba(0,0,0,.6)');
     ctx.fillStyle = g; ctx.fillRect(cx, cy, viewW, viewH);
   }
 
@@ -113,6 +113,7 @@ function render() {
     ctx.font = '600 12px system-ui, sans-serif'; ctx.fillStyle = '#ffe08a'; ctx.textAlign = 'center';
     ctx.fillText(`${boss.def.name} · Cấp ${boss.lvl}`, vw / 2, by - 6);
   }
+
 }
 
 // ---------- Nhân vật ghép lớp ----------
@@ -205,6 +206,15 @@ function drawHero(x: number, y: number, p: Player, cls: ClassId, eq: Partial<Rec
   c.restore();
   c.restore();
 
+  // tia lửa của đồ Huyền thoại
+  if (!p.dead && SLOTS.some((s) => eq[s] && eq[s].rarity === 4)) {
+    for (let i = 0; i < 4; i++) {
+      const k = (t * 0.7 + i / 4) % 1;
+      c.globalAlpha = (1 - k) * 0.8; c.fillStyle = i % 2 ? '#ff8a2a' : '#ffd04a';
+      c.beginPath(); c.arc(x + Math.sin(i * 2.3 + t) * 12, y - 4 - k * 46, 2 - k, 0, TAU); c.fill();
+    }
+    c.globalAlpha = 1;
+  }
   // hạt sáng đồ +11
   if (mp >= 11 && !p.dead) {
     for (let i = 0; i < 5; i++) {
