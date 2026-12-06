@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Quán Phở Phố Cổ</title>
+  <meta name="description" content="Game nấu ăn, quản lý quán cho bé 7–12 tuổi: nấu phở, bánh mì, chè, mì Quảng, cơm tấm… phục vụ khách thật nhanh qua 5 quán, 60 ca, 25 món từ gánh hàng rong Hà Nội tới nhà hàng sân thượng Sài Gòn. Nâng cấp bếp, trang trí quán, thuê phụ bếp tự động, 30 nhiệm vụ, chế độ Vô tận. Tiến trình tự lưu.">
+  <meta name="theme-color" content="#e8763a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Màn chơi + cảnh nền menu vẽ bằng Canvas 2D -->
+  <canvas id="cv"></canvas>
+  <!-- Các màn hình HTML (bản đồ, cửa hàng, kết quả...) do ui.js tạo -->
+  <div id="ui"></div>
+  <!-- Thông báo nhỏ -->
+  <div id="toasts"></div>
+
+  <!-- Thứ tự nạp: dữ liệu & cân bằng → luật chơi → lưu → vẽ → âm thanh → giao diện → luồng chính -->
+  <script src="js/data.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

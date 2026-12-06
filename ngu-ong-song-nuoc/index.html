@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Ngư Ông Sông Nước</title>
+  <meta name="description" content="Game câu cá cho bé 7–12 tuổi: câu 60 loài cá và 6 cá huyền thoại qua 6 vùng từ Bến Sông Quê, Đầm Sen, Miền Tây, Vịnh Hạ Long tới Biển Khơi và Hồ Băng. Canh giật đúng lúc, giữ dây không đứt, mua 8 cần câu, 6 loại mồi, 5 phương tiện, làm 30 nhiệm vụ. Có ngày đêm, mưa bão. Tiến trình tự lưu.">
+  <meta name="theme-color" content="#1f7a8c">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Màn chơi vẽ bằng Canvas 2D -->
+  <canvas id="cv"></canvas>
+
+  <!-- Thanh trên: tiền, vùng, giờ, thời tiết + các nút mở bảng -->
+  <div id="hud">
+    <div id="info">
+      <span id="money" class="pill gold">🪙 0</span>
+      <span id="zone-name" class="pill"></span>
+      <span id="clock" class="pill"></span>
+      <span id="weather" class="pill"></span>
+    </div>
+    <div id="btns">
+      <button data-open="map" title="Bản đồ (M)">🗺️<small>Bản đồ</small></button>
+      <button data-open="shop" title="Cửa hàng (S)">🛒<small>Cửa hàng</small></button>
+      <button data-open="codex" title="Bách khoa (C)">📖<small>Bách khoa</small></button>
+      <button data-open="quest" title="Nhiệm vụ (Q)">📜<small>Nhiệm vụ</small></button>
+      <button id="btn-wait" title="Chờ tới mốc giờ sau, đổi thời tiết (W)">⏩<small>Chờ</small></button>
+      <button data-open="settings" title="Cài đặt">⚙️<small>Cài đặt</small></button>
+    </div>
+  </div>
+
+  <!-- Thanh dưới: chọn mồi, thông tin cần, nút câu lớn -->
+  <div id="bar">
+    <button id="btn-bait" title="Đổi mồi (B)"></button>
+    <div id="rod-info"></div>
+    <button id="btn-act" class="act" aria-label="Nút câu (Space)"><span id="btn-act-label">🎣 Thả câu</span></button>
+  </div>
+
+  <!-- Bảng (bản đồ, cửa hàng, bách khoa...) -->
+  <div id="modal" class="hidden"><div id="panel"></div></div>
+  <!-- Thẻ cá vừa câu được -->
+  <div id="card" class="hidden"></div>
+  <!-- Thông báo nhỏ -->
+  <div id="toasts"></div>
+
+  <!-- Màn mở đầu -->
+  <div id="title">
+    <div class="tbox">
+      <div class="logo">🎣</div>
+      <h1>Ngư Ông Sông Nước</h1>
+      <p id="title-sub">Câu 66 loài cá từ sông quê ra biển lớn!</p>
+      <ul>
+        <li><b>Giữ</b> nút 🎣 lấy lực, <b>thả tay</b> để ném câu</li>
+        <li>Phao chìm hẳn và hiện <b>!</b> thì bấm <b>GIẬT</b></li>
+        <li><b>Giữ</b> để kéo cá, <b>thả tay</b> khi dây chuyển đỏ</li>
+        <li>Bán cá mua cần, mồi, thuyền để đi xa hơn</li>
+      </ul>
+      <button id="btn-start" class="btn big">▶ Bắt đầu</button>
+      <small class="muted">Máy tính: giữ phím Space · Điện thoại: chạm giữ màn hình</small>
+    </div>
+  </div>
+
+  <!-- Thứ tự nạp: dữ liệu & cân bằng → logic → vẽ → âm thanh → giao diện → luồng chính -->
+  <script src="js/data.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

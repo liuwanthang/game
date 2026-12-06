@@ -142,5 +142,32 @@ window.GAMES = [
     "icon": "✈️",
     "color": "#1f6fb2",
     "cover": "phi-doi-bau-troi/cover.jpg"
+  },
+  {
+    "slug": "ngu-ong-song-nuoc",
+    "url": "ngu-ong-song-nuoc/",
+    "title": "Ngư Ông Sông Nước",
+    "description": "Câu cá cho bé 7–12 tuổi: 60 loài cá và 6 cá huyền thoại qua 6 vùng từ Bến Sông Quê, Đầm Sen, Miền Tây, Vịnh Hạ Long tới Biển Khơi và Hồ Băng. Canh giật đúng lúc, giữ dây không đứt, mua 8 cần câu, 6 loại mồi, 5 phương tiện, làm 30 nhiệm vụ. Có ngày đêm, mưa bão. Tiến trình tự lưu.",
+    "tags": [
+      "Câu cá",
+      "Trẻ em"
+    ],
+    "icon": "🎣",
+    "color": "#1f7a8c",
+    "cover": "ngu-ong-song-nuoc/cover.jpg"
+  },
+  {
+    "slug": "quan-pho-pho-co",
+    "url": "quan-pho-pho-co/",
+    "title": "Quán Phở Phố Cổ",
+    "description": "Nấu ăn, quản lý quán cho bé 7–12 tuổi: nấu phở, bánh mì, chè, mì Quảng, cơm tấm… phục vụ khách thật nhanh qua 5 quán, 60 ca, 25 món từ gánh hàng rong Hà Nội tới nhà hàng sân thượng Sài Gòn. Nâng cấp bếp, trang trí quán, thuê phụ bếp tự động, 30 nhiệm vụ, chế độ Vô tận. Tiến trình tự lưu.",
+    "tags": [
+      "Nấu ăn",
+      "Quản lý",
+      "Trẻ em"
+    ],
+    "icon": "🍜",
+    "color": "#e8763a",
+    "cover": "quan-pho-pho-co/cover.jpg"
   }
 ];
