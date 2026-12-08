@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Truyền Thuyết Thánh Gióng</title>
+  <meta name="description" content="Phiêu lưu hành động kiểu Zelda cổ điển cho bé 7–12 tuổi: cậu bé Gióng khám phá 6 vùng đất, vượt 6 hang động giải đố, hạ 7 trùm, tìm 6 Mảnh Sắt Thần để rèn Roi Sắt, Áo Giáp Sắt, Ngựa Sắt đánh tan giặc Ân. 8 bảo vật, 12 loại quái, 20 mảnh tim, 12 nhiệm vụ phụ. Tiến trình tự lưu.">
+  <meta name="theme-color" content="#2b1a10">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Khung chơi: thanh trạng thái + màn chơi (Canvas 2D) -->
+  <div id="wrap" class="hidden">
+    <div id="hud">
+      <div id="hearts"></div>
+      <div id="hudinfo"></div>
+      <div id="slot" title="Bảo vật đang chọn (bấm để đổi)"></div>
+      <button id="btn-menu" aria-label="Menu">☰</button>
+    </div>
+    <div id="stage">
+      <canvas id="cv"></canvas>
+      <div id="bossbar" class="hidden"><span id="bossname"></span><div class="bar"><div id="bossfill"></div></div></div>
+      <div id="banner"></div>
+      <div id="toasts"></div>
+      <div id="dialog" class="hidden"></div>
+      <div id="menu" class="hidden"></div>
+    </div>
+  </div>
+
+  <!-- Điều khiển cảm ứng (chỉ hiện trên điện thoại/máy tính bảng) -->
+  <div id="touch">
+    <div id="stickzone"></div>
+    <div id="stickbase"></div>
+    <div id="stick"></div>
+    <div id="tbtns">
+      <button data-act="swap" class="b-swap" aria-label="Đổi bảo vật">⇄</button>
+      <button data-act="item" class="b-item" id="btn-item" aria-label="Dùng bảo vật">Đồ</button>
+      <button data-act="atk" class="b-atk" aria-label="Đánh / Nói chuyện">⚔</button>
+    </div>
+  </div>
+
+  <!-- Màn hình chính & kết thúc -->
+  <div id="title" class="hidden"></div>
+  <div id="ending" class="hidden"></div>
+
+  <!-- Thứ tự nạp: dữ liệu → bản đồ → logic → trùm → nhiệm vụ → vẽ → điều khiển → âm thanh → lưu → giao diện → luồng chính -->
+  <script src="js/data.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/boss.js"></script>
+  <script src="js/quests.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Trống Đồng Nhịp Phách</title>
+  <meta name="description" content="Game âm nhạc nhịp điệu cho cả gia đình: gõ trống đúng nhịp theo 30 bài nhạc dân gian tự sáng tác với sáo trúc, đàn bầu, đàn tranh, kèn bầu qua 6 vùng từ Làng Quê tới Đền Hùng. 3 mức Dễ/Thường/Khó, Đấu đôi 2 người chung máy, Liên khúc, 30 nhiệm vụ, cửa hàng mặt trống và kiểu nốt. Tiến trình tự lưu.">
+  <meta name="theme-color" content="#8b3a12">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Màn chơi + phông nền menu vẽ bằng Canvas 2D -->
+  <canvas id="cv"></canvas>
+  <!-- Nút tạm dừng khi đang chơi -->
+  <div id="hud" class="hidden"><button id="btnPause" aria-label="Tạm dừng">❚❚</button></div>
+  <!-- Các màn hình HTML (trang chủ, chọn bài, kết quả...) do ui.js tạo -->
+  <div id="ui"></div>
+  <!-- Thông báo nhỏ -->
+  <div id="toasts"></div>
+
+  <!-- Thứ tự nạp: dữ liệu & cân bằng → sáng tác nhạc → phổ nốt → luật chơi → lưu → âm thanh → vẽ → giao diện → luồng chính -->
+  <script src="js/data.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

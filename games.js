@@ -169,5 +169,33 @@ window.GAMES = [
     "icon": "🍜",
     "color": "#e8763a",
     "cover": "quan-pho-pho-co/cover.jpg"
+  },
+  {
+    "slug": "truyen-thuyet-thanh-giong",
+    "url": "truyen-thuyet-thanh-giong/",
+    "title": "Truyền Thuyết Thánh Gióng",
+    "description": "Phiêu lưu kiểu Zelda cho bé 7–12 tuổi: cậu bé Gióng khám phá 6 vùng đất, vượt 6 hang động giải đố, hạ 7 trùm, tìm 6 Mảnh Sắt Thần để rèn Roi Sắt, Áo Giáp Sắt, Ngựa Sắt đánh tan giặc Ân. 8 bảo vật, 12 loại quái, 20 mảnh tim, 12 nhiệm vụ phụ. Tiến trình tự lưu.",
+    "tags": [
+      "Phiêu lưu",
+      "Hành động",
+      "Trẻ em"
+    ],
+    "icon": "🐎",
+    "color": "#5c6f82",
+    "cover": "truyen-thuyet-thanh-giong/cover.jpg"
+  },
+  {
+    "slug": "trong-dong-nhip-phach",
+    "url": "trong-dong-nhip-phach/",
+    "title": "Trống Đồng Nhịp Phách",
+    "description": "Âm nhạc nhịp điệu cho cả gia đình: gõ trống đúng nhịp theo 30 bài nhạc dân gian tự sáng tác với sáo trúc, đàn bầu, đàn tranh, kèn bầu qua 6 vùng từ Làng Quê tới Đền Hùng. 3 mức Dễ/Thường/Khó, Đấu đôi 2 người chung máy, Liên khúc, 30 nhiệm vụ, cửa hàng mặt trống và kiểu nốt. Tiến trình tự lưu.",
+    "tags": [
+      "Âm nhạc",
+      "Nhịp điệu",
+      "Gia đình"
+    ],
+    "icon": "🥁",
+    "color": "#8b3a12",
+    "cover": "trong-dong-nhip-phach/cover.jpg"
   }
 ];

@@ -1,0 +1,116 @@
+/* =====================================================================
+   TRUYỀN THUYẾT THÁNH GIÓNG — GIAO DIỆN
+   ===================================================================== */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: #1a120c; color: #f5ecd5; overflow: hidden;
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
+.hidden { display: none !important; }
+button { font-family: inherit; cursor: pointer; }
+
+/* ---------- Khung chơi ---------- */
+#wrap { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; }
+body.touch #wrap { top: 0; transform: translateX(-50%); }
+body.touch:not(.portrait) #wrap { top: 50%; transform: translate(-50%, -50%); }
+#stage { position: relative; overflow: hidden; border-radius: 4px; box-shadow: 0 6px 30px rgba(0,0,0,0.6); }
+#cv { display: block; background: #000; }
+
+/* ---------- Thanh trạng thái ---------- */
+#hud { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 4px; }
+#hearts { display: flex; flex-wrap: wrap; width: 172px; gap: 1px; line-height: 0; }
+.ht { display: inline-block; width: 16px; height: 15px; background-size: contain; background-repeat: no-repeat; }
+.h2 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 13'%3E%3Cpath d='M7 12.5C2 9 0 6.5 0 4A3.6 3.6 0 0 1 7 2.3 3.6 3.6 0 0 1 14 4c0 2.5-2 5-7 8.5z' fill='%23e53935' stroke='%23400' stroke-width='.8'/%3E%3C/svg%3E"); }
+.h1 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 13'%3E%3Cpath d='M7 12.5C2 9 0 6.5 0 4A3.6 3.6 0 0 1 7 2.3 3.6 3.6 0 0 1 14 4c0 2.5-2 5-7 8.5z' fill='%23472020' stroke='%23400' stroke-width='.8'/%3E%3Cpath d='M7 12.5C2 9 0 6.5 0 4A3.6 3.6 0 0 1 7 2.3z' fill='%23e53935'/%3E%3C/svg%3E"); }
+.h0 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 13'%3E%3Cpath d='M7 12.5C2 9 0 6.5 0 4A3.6 3.6 0 0 1 7 2.3 3.6 3.6 0 0 1 14 4c0 2.5-2 5-7 8.5z' fill='%23472020' stroke='%23400' stroke-width='.8'/%3E%3C/svg%3E"); }
+#hudinfo { flex: 1; display: flex; gap: 6px; flex-wrap: wrap; font-weight: 700; font-size: 14px; }
+.chip { display: inline-flex; align-items: center; gap: 2px; background: rgba(0,0,0,0.35); padding: 1px 6px 1px 2px; border-radius: 10px; }
+.chip img { width: 18px; height: 18px; }
+#slot { width: 38px; height: 36px; border: 2px solid #c9a24a; border-radius: 6px; background: #2b1d12; position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+#slot img { width: 28px; height: 28px; }
+#slot b { position: absolute; right: -2px; bottom: -4px; font-size: 10px; background: #c9a24a; color: #2b1d12; border-radius: 3px; padding: 0 2px; }
+#slot .empty { color: #8a7a5a; }
+body.touch #slot b { display: none; }
+#btn-menu { width: 38px; height: 36px; font-size: 20px; border-radius: 6px; border: 2px solid #c9a24a; background: #3d2a18; color: #f5ecd5; }
+
+/* ---------- Trùm, tên vùng, thông báo ---------- */
+#bossbar { position: absolute; left: 10%; right: 10%; top: 6px; text-align: center; font-weight: 700; font-size: 13px; text-shadow: 0 1px 2px #000; pointer-events: none; }
+#bossbar .bar { height: 8px; background: rgba(0,0,0,0.6); border: 1px solid #fff; border-radius: 4px; margin-top: 2px; overflow: hidden; }
+#bossfill { height: 100%; background: linear-gradient(#ff5252, #b71c1c); width: 100%; transition: width .2s; }
+#banner { position: absolute; left: 0; right: 0; top: 30%; text-align: center; font-size: clamp(18px, 4.5vmin, 34px); font-weight: 800; color: #fff3c4;
+  text-shadow: 0 2px 0 #5d3a1a, 0 0 12px rgba(0,0,0,0.8); opacity: 0; pointer-events: none; letter-spacing: 1px; }
+#banner.show { animation: ban 2.6s ease forwards; }
+@keyframes ban { 0% { opacity: 0; transform: translateY(8px); } 15% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; } }
+#toasts { position: absolute; left: 6px; right: 6px; top: 26px; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
+.toast { background: rgba(30,20,10,0.88); border: 1px solid #c9a24a; padding: 5px 10px; border-radius: 8px; font-size: 14px; max-width: 92%; text-align: center; transition: opacity .4s; }
+.toast.out { opacity: 0; }
+
+/* ---------- Hộp thoại ---------- */
+#dialog { position: absolute; left: 3%; right: 3%; bottom: 3%; background: rgba(28,18,8,0.94); border: 3px solid #c9a24a; border-radius: 10px;
+  padding: 8px 12px 10px; font-size: clamp(14px, 2.6vmin, 19px); line-height: 1.4; min-height: 30%; z-index: 5; }
+.dname { color: #ffcc66; font-weight: 800; margin-bottom: 3px; display: flex; align-items: center; gap: 6px; }
+.dicon { width: 26px; height: 26px; }
+.dnext { position: absolute; right: 10px; bottom: 4px; color: #ffcc66; animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: 0.2; } }
+.dchoices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.dbtn { background: #4a3220; color: #f5ecd5; border: 2px solid #8a6a3a; border-radius: 8px; padding: 6px 10px; font-size: inherit; font-weight: 700; }
+.dbtn.sel { border-color: #ffcc66; background: #6a4a2a; }
+
+/* ---------- Menu ---------- */
+#menu { position: absolute; inset: 0; background: rgba(24,16,8,0.96); z-index: 6; display: flex; flex-direction: column; }
+.tabs { display: flex; gap: 2px; padding: 4px; background: #2b1d12; }
+.tab { flex: 1; background: #3d2a18; color: #d9c9a5; border: none; border-radius: 6px 6px 0 0; padding: 6px 2px; font-weight: 700; font-size: clamp(12px, 2.4vmin, 16px); }
+.tab.on { background: #6a4a2a; color: #fff3c4; }
+.tab.close { flex: 0 0 40px; background: #7b1f1f; color: #fff; }
+.mbody { flex: 1; overflow-y: auto; padding: 8px 10px; font-size: clamp(12px, 2.4vmin, 16px); touch-action: pan-y; }
+.goal { background: #3d2a18; border-left: 4px solid #ffcc66; padding: 6px 8px; border-radius: 4px; margin-bottom: 8px; }
+.igrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.icell { background: #3d2a18; border: 2px solid #5a4028; border-radius: 8px; padding: 4px; text-align: center; font-size: 0.85em; cursor: pointer; }
+.icell img { width: 36px; height: 36px; display: block; margin: 0 auto; }
+.icell.sel { border-color: #ffcc66; background: #5a3e22; }
+.icell.no { opacity: 0.45; }
+.icell .q { width: 36px; height: 36px; margin: 0 auto; font-size: 26px; line-height: 36px; color: #8a7a5a; }
+.icell span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stats { margin-top: 8px; display: grid; gap: 3px; }
+.stats img { width: 18px; height: 18px; vertical-align: -4px; }
+.hint { color: #b9a988; font-size: 0.9em; }
+.quest { background: #3d2a18; border-radius: 6px; padding: 5px 8px; margin-bottom: 5px; }
+.quest.done { opacity: 0.6; }
+#mapcv { width: 100%; max-height: 72%; object-fit: contain; display: block; background: #e8dcc0; border-radius: 6px; }
+.maplegend { margin-top: 4px; font-size: 0.9em; }
+.sysrow { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.mbtn { flex: 1; min-width: 140px; background: #4a3220; color: #f5ecd5; border: 2px solid #8a6a3a; border-radius: 8px; padding: 8px; font-weight: 700; font-size: inherit; }
+.help { background: #2b1d12; border-radius: 6px; padding: 6px 8px; line-height: 1.45; }
+
+/* ---------- Điều khiển cảm ứng ---------- */
+#touch { display: none; }
+body.touch #touch { display: block; }
+body.blocking #stickzone, body.blocking #tbtns .b-item, body.blocking #tbtns .b-swap { display: none; }
+#stickzone { position: fixed; left: 0; bottom: 0; width: 55%; height: 100%; z-index: 3; }
+body.touch.portrait #stickzone { z-index: 1; }
+#stickbase { display: none; position: fixed; width: 90px; height: 90px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.08); z-index: 4; pointer-events: none; }
+#stick { display: none; position: fixed; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,230,180,0.55); border: 2px solid rgba(255,255,255,0.7); z-index: 4; pointer-events: none; }
+#tbtns { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 7; width: 190px; height: 170px; }
+#tbtns button { position: absolute; border-radius: 50%; border: 3px solid rgba(255,255,255,0.6); color: #fff; font-weight: 800; touch-action: none; display: flex; align-items: center; justify-content: center; }
+#tbtns button img { width: 70%; height: 70%; pointer-events: none; }
+#tbtns button.on { transform: scale(0.92); filter: brightness(1.3); }
+.b-atk { width: 84px; height: 84px; right: 0; bottom: 20px; background: rgba(198,40,40,0.75); font-size: 34px; }
+.b-item { width: 66px; height: 66px; right: 94px; bottom: 0; background: rgba(46,90,160,0.75); font-size: 16px; }
+.b-swap { width: 48px; height: 48px; right: 104px; bottom: 82px; background: rgba(90,70,40,0.75); font-size: 22px; }
+body.touch:not(.portrait) #tbtns { opacity: 0.85; }
+
+/* ---------- Màn hình chính / kết thúc ---------- */
+#title, #ending { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; overflow-y: auto;
+  background: radial-gradient(circle at 50% 30%, #4a2e1a, #140c06); padding: 12px; touch-action: pan-y; }
+.tbox { max-width: 560px; width: 100%; text-align: center; }
+#titlecv { width: 100%; max-width: 480px; border-radius: 10px; border: 3px solid #c9a24a; box-shadow: 0 6px 20px rgba(0,0,0,0.6); }
+.tbox h1 { margin: 10px 0 4px; font-size: clamp(26px, 7vmin, 44px); color: #ffcc66; text-shadow: 0 3px 0 #5d3a1a; line-height: 1.05; }
+.tbox h1 span { font-size: 1.25em; color: #fff3c4; }
+.sub { color: #e8d8b5; margin: 6px 0 12px; font-size: clamp(13px, 2.8vmin, 17px); }
+.tbtns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.big { background: linear-gradient(#e0a030, #b5651d); color: #fff; border: 3px solid #ffdd88; border-radius: 12px; padding: 12px 26px; font-size: 20px; font-weight: 800; box-shadow: 0 4px 0 #6a3a10; }
+.big.alt { background: linear-gradient(#6a4a2a, #4a3220); border-color: #8a6a3a; font-size: 16px; }
+.keys { color: #a8977a; font-size: 13px; margin-top: 14px; }
+#ending p { line-height: 1.5; font-size: clamp(14px, 3vmin, 18px); }
+#ending .stat { color: #ffcc66; font-weight: 700; }
+/* gợi ý cần điều khiển khi cầm dọc */
+body.touch.portrait #stickzone::after { content: "Kéo ở đây để di chuyển"; position: absolute; left: 24px; bottom: 90px; width: 130px; height: 130px;
+  border-radius: 50%; border: 2px dashed rgba(255,255,255,0.18); color: rgba(255,255,255,0.3); font-size: 13px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 14px; }
