@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#16100c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Tam Quốc Song Đấu</title>
+<meta name="description" content="Phiêu lưu kiểu Tam Quốc Vô Song + đối kháng kiểu Mortal Kombat: chém hàng trăm lính qua 15 trận từ Khăn Vàng tới Hán Trung, gặp tướng địch thì song đấu 1–1 với combo, đỡ đòn, tuyệt kỹ và đòn kết liễu. 8 tướng Thục, 48 chiêu, 20 tướng địch, có auto, tiến trình tự lưu.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<!-- HUD chiến trường -->
+<div id="hud" class="hide">
+  <div class="hrow">
+    <div class="hbars">
+      <div class="hname"><b id="hName">Lưu Bị</b> <span id="hLv">Cấp 1</span></div>
+      <div class="bar hp"><i id="hpF"></i><span id="hpT">0</span></div>
+      <div class="bar rage"><i id="rgF"></i><span id="rgT">Nộ</span></div>
+    </div>
+    <div class="hstats"><span>⚔ <b id="koT">0</b> KO</span><span>⏱ <b id="tmT">0:00</b></span><span>🪙 <b id="gdT">0</b></span></div>
+    <div class="hbtns"><button id="autoBtn" class="hb" title="Tự đánh (phím T)">AUTO</button><button id="pauseBtn" class="hb" title="Tạm dừng (Esc)">❚❚</button></div>
+  </div>
+  <ul id="objs"></ul>
+  <div id="autoMsg" class="hide"></div>
+</div>
+
+<!-- Nút cảm ứng -->
+<div id="pad" class="hide">
+  <div id="joy"><div id="joyBase"><div id="joyKnob"></div></div></div>
+  <div id="btns">
+    <button class="pb ult" data-k="ult"><span>VÔ SONG</span><i></i></button>
+    <button class="pb sk" data-k="s0"><span></span><i></i></button>
+    <button class="pb sk" data-k="s1"><span></span><i></i></button>
+    <button class="pb sk" data-k="s2"><span></span><i></i></button>
+    <button class="pb sk" data-k="s3"><span></span><i></i></button>
+    <button class="pb g" data-k="g"><span>LƯỚT</span></button>
+    <button class="pb b" data-k="b"><span>NẶNG</span></button>
+    <button class="pb a" data-k="a"><span>ĐÁNH</span></button>
+    <button class="pb up" data-k="up"><span>NHẢY</span></button>
+  </div>
+</div>
+<button id="duelPause" class="hb hide" title="Tạm dừng (Esc)">❚❚</button>
+
+<!-- Các màn hình -->
+<div id="scr" class="ov">
+  <section id="sTitle" class="box title">
+    <canvas id="titleArt" width="640" height="300"></canvas>
+    <h1>Tam Quốc Song Đấu</h1>
+    <p class="lead">Xông pha chiến trường chém vạn quân. Gặp mãnh tướng thì song đấu 1–1 bằng combo, đỡ đòn và tuyệt kỹ.</p>
+    <div class="menu">
+      <button class="btn main" data-go="camp">Chiến dịch</button>
+      <button class="btn" data-go="barracks">Doanh trại</button>
+      <button class="btn" data-go="arena">Đấu trường</button>
+      <button class="btn" data-go="help">Cách chơi</button>
+      <button class="btn ghost" data-go="settings">Cài đặt</button>
+    </div>
+    <p class="small" id="titleInfo"></p>
+  </section>
+
+  <section id="sCamp" class="box wide hide">
+    <header><button class="back" data-go="title">‹</button><h2>Chiến dịch</h2><span class="gold" data-gold></span></header>
+    <div id="campList" class="clist"></div>
+  </section>
+
+  <section id="sPrep" class="box wide hide">
+    <header><button class="back" data-go="camp">‹</button><h2 id="prepTitle">Chuẩn bị</h2></header>
+    <p id="prepStory" class="story"></p>
+    <div class="diff"><button class="seg on" data-diff="0">Thường</button><button class="seg" data-diff="1">Ác chiến</button></div>
+    <h3>Chọn tướng</h3>
+    <div id="heroCards" class="hcards"></div>
+    <h3>Mang theo 4 chiêu <small>(chạm để chọn/bỏ)</small></h3>
+    <div id="skillPick" class="spick"></div>
+    <div class="actions"><button class="btn main" id="goBattle">Xuất trận</button></div>
+  </section>
+
+  <section id="sBarracks" class="box wide hide">
+    <header><button class="back" data-go="title">‹</button><h2>Doanh trại</h2><span class="gold" data-gold></span></header>
+    <div class="tabs"><button class="seg on" data-tab="forge">Rèn đồ</button><button class="seg" data-tab="treasure">Bảo vật</button><button class="seg" data-tab="heroes">Tướng</button></div>
+    <div id="barBody"></div>
+  </section>
+
+  <section id="sArena" class="box wide hide">
+    <header><button class="back" data-go="title">‹</button><h2>Đấu trường</h2><span class="gold" data-gold></span></header>
+    <p class="story">10 trận đối kháng liên tiếp với các mãnh tướng đã gặp, đối thủ mạnh dần. Máu hồi đầy mỗi trận. Thua là dừng. Thưởng vàng và kinh nghiệm cho mỗi trận thắng.</p>
+    <p id="arenaBest" class="small"></p>
+    <h3>Chọn tướng</h3>
+    <div id="arenaHeroes" class="hcards"></div>
+    <div class="actions"><button class="btn main" id="goArena">Vào đấu trường</button></div>
+  </section>
+
+  <section id="sHelp" class="box wide hide">
+    <header><button class="back" data-go="title">‹</button><h2>Cách chơi</h2></header>
+    <div class="help">
+      <div><h3>Chiến trường</h3>
+        <p>Chém lính, hạ <b>Đội trưởng</b> rồi đứng trong đồn để chiếm. Chiếm hết đồn và hạ các tướng canh đồn thì <b>cổng bản doanh</b> mở. Đi tới gần tướng địch để vào <b>đối kháng</b>.</p>
+        <table><tr><td>Di chuyển</td><td>WASD / phím mũi tên · cần gạt</td></tr><tr><td>Đánh thường (3 nhát)</td><td>J · nút ĐÁNH (giữ để đánh liên tục)</td></tr><tr><td>Đánh nặng xoay vòng</td><td>K · nút NẶNG</td></tr><tr><td>Lướt né (bất tử ngắn)</td><td>L · nút LƯỚT</td></tr><tr><td>4 chiêu</td><td>U I O P hoặc 1 2 3 4</td></tr><tr><td>Vô Song (đầy nộ)</td><td>Space</td></tr><tr><td>Bật/tắt Auto</td><td>T · nút AUTO</td></tr></table>
+        <p>Auto tự đánh lính, chiếm đồn, nhặt đồ; dừng lại trước tướng địch để bạn tự giao chiến.</p></div>
+      <div><h3>Đối kháng</h3>
+        <table><tr><td>Đi / lùi</td><td>← →</td></tr><tr><td>Nhảy · Ngồi</td><td>↑ · ↓ (nút NHẢY)</td></tr><tr><td>Đánh nhẹ · nặng</td><td>J · K</td></tr><tr><td>Đỡ (giữ)</td><td>L · nút ĐỠ</td></tr><tr><td>Chiêu</td><td>U I O P · hoặc ↓→J, ↓←J, ↓→K, ↓←K</td></tr><tr><td>Tuyệt kỹ (đầy nộ)</td><td>Space</td></tr></table>
+        <p><b>Combo:</b> J J J · J J K (hất tung, đuổi đánh trên không) · ↓K quét ngã. Đòn <b>thấp</b> phải ngồi đỡ, đòn <b>trên</b> (nhảy chém, mưa tên/sét) phải đứng đỡ. Hai luồng kiếm khí va nhau sẽ triệt tiêu.</p>
+        <p>Thắng 2 hiệp là hạ tướng. Hạ gục ở hiệp cuối thì bấm <b>Space</b> để ra <b>Kết Liễu</b> nhận thêm vàng.</p></div>
+      <div><h3>Mạnh lên</h3>
+        <p>Lên cấp mở thêm chiêu (cấp 1, 1, 4, 8, 13, 18). Tướng không ra trận vẫn nhận 30% kinh nghiệm. Vào <b>Doanh trại</b> rèn vũ khí, giáp, ngựa, mua bảo vật. Đánh lại trận cũ để luyện (50% thưởng) hoặc chơi <b>Ác chiến</b> để nhận thưởng gấp 1,8 lần.</p>
+        <p>4 trận đầu để làm quen. Từ trận Mi Ổ trở đi tướng địch đỡ đòn, ra chiêu và mạnh hơn hẳn, hãy luyện cấp và rèn đồ.</p></div>
+    </div>
+  </section>
+
+  <section id="sSettings" class="box hide">
+    <header><button class="back" data-go="title">‹</button><h2>Cài đặt</h2></header>
+    <div class="sets">
+      <label><input type="checkbox" id="setSound"> Âm thanh</label>
+      <label><input type="checkbox" id="setMusic"> Trống trận</label>
+      <label><input type="checkbox" id="setShake"> Rung màn hình</label>
+    </div>
+    <div class="danger"><button class="btn ghost" id="resetBtn">Xoá tiến trình</button><span id="resetAsk" class="hide">Chắc chắn? <button class="btn red" id="resetYes">Xoá</button> <button class="btn ghost" id="resetNo">Không</button></span></div>
+  </section>
+
+  <section id="sPause" class="box hide">
+    <h2>Tạm dừng</h2>
+    <div class="menu"><button class="btn main" id="resumeBtn">Tiếp tục</button><button class="btn" id="soundBtn">Âm thanh: bật</button><button class="btn ghost" id="quitBtn">Rút quân (bỏ trận)</button></div>
+  </section>
+
+  <section id="sResult" class="box hide">
+    <h2 id="resTitle">Đại thắng</h2>
+    <div id="resStars" class="stars"></div>
+    <div id="resBody"></div>
+    <div class="menu"><button class="btn main" id="resNext">Tiếp tục</button></div>
+  </section>
+</div>
+
+<div id="toast" class="hide"></div>
+<div id="rotateHint" class="hide">Xoay ngang điện thoại để đối kháng dễ hơn ↻</div>
+
+<script src="js/balance.js"></script>
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/field.js"></script>
+<script src="js/duel.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
