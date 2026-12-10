@@ -62,7 +62,7 @@
   </section>
 
   <section id="sCamp" class="box wide hide">
-    <header><button class="back" data-go="title">‹</button><h2>Chiến dịch</h2><span class="gold" data-gold></span></header>
+    <header><button class="back" data-go="title">‹</button><h2>Chiến dịch</h2><span class="gold" data-gold></span><button class="btn sc" id="campBar">⚒ Doanh trại<i class="dot hide"></i></button></header>
     <div id="campList" class="clist"></div>
   </section>
 
@@ -72,14 +72,15 @@
     <div class="diff"><button class="seg on" data-diff="0">Thường</button><button class="seg" data-diff="1">Ác chiến</button></div>
     <h3>Chọn tướng</h3>
     <div id="heroCards" class="hcards"></div>
+    <div id="quickForge" class="qf"></div>
     <h3>Mang theo 4 chiêu <small>(chạm để chọn/bỏ)</small></h3>
     <div id="skillPick" class="spick"></div>
     <div class="actions"><button class="btn main" id="goBattle">Xuất trận</button></div>
   </section>
 
   <section id="sBarracks" class="box wide hide">
-    <header><button class="back" data-go="title">‹</button><h2>Doanh trại</h2><span class="gold" data-gold></span></header>
-    <div class="tabs"><button class="seg on" data-tab="forge">Rèn đồ</button><button class="seg" data-tab="treasure">Bảo vật</button><button class="seg" data-tab="heroes">Tướng</button></div>
+    <header><button class="back" id="barBack">‹</button><h2>Doanh trại</h2><span class="gold" data-gold></span><button class="btn sc hide" id="barToBattle">Quay lại chuẩn bị ›</button></header>
+    <div class="tabs"><button class="seg on" data-tab="forge">Rèn đồ</button><button class="seg" data-tab="treasure">Bảo vật</button><button class="seg" data-tab="loot">Chiến lợi phẩm</button><button class="seg" data-tab="heroes">Tướng</button></div>
     <div id="barBody"></div>
   </section>
 
@@ -98,13 +99,16 @@
       <div><h3>Chiến trường</h3>
         <p>Chém lính, hạ <b>Đội trưởng</b> rồi đứng trong đồn để chiếm. Chiếm hết đồn và hạ các tướng canh đồn thì <b>cổng bản doanh</b> mở. Đi tới gần tướng địch để vào <b>đối kháng</b>.</p>
         <table><tr><td>Di chuyển</td><td>WASD / phím mũi tên · cần gạt</td></tr><tr><td>Đánh thường (3 nhát)</td><td>J · nút ĐÁNH (giữ để đánh liên tục)</td></tr><tr><td>Đánh nặng xoay vòng</td><td>K · nút NẶNG</td></tr><tr><td>Lướt né (bất tử ngắn)</td><td>L · nút LƯỚT</td></tr><tr><td>4 chiêu</td><td>U I O P hoặc 1 2 3 4</td></tr><tr><td>Vô Song (đầy nộ)</td><td>Space</td></tr><tr><td>Bật/tắt Auto</td><td>T · nút AUTO</td></tr></table>
-        <p>Auto tự đánh lính, chiếm đồn, nhặt đồ; dừng lại trước tướng địch để bạn tự giao chiến.</p></div>
+        <p>Auto tự đánh lính, chiếm đồn, nhặt đồ, tự tìm đường qua cầu và cổng; dừng lại trước tướng địch để bạn tự giao chiến.</p>
+        <p>Mỗi trận có một <b>trận hình</b> riêng (Trường Xà, Thành Trì, Ngũ Quan, Bát Quái…) với sông, vách núi, tường thành. Mỗi lần đánh, bản đồ được lật và xê dịch nên vị trí đồn, bản doanh luôn khác.</p></div>
       <div><h3>Đối kháng</h3>
         <table><tr><td>Đi / lùi</td><td>← →</td></tr><tr><td>Nhảy · Ngồi</td><td>↑ · ↓ (nút NHẢY)</td></tr><tr><td>Đánh nhẹ · nặng</td><td>J · K</td></tr><tr><td>Đỡ (giữ)</td><td>L · nút ĐỠ</td></tr><tr><td>Chiêu</td><td>U I O P · hoặc ↓→J, ↓←J, ↓→K, ↓←K</td></tr><tr><td>Tuyệt kỹ (đầy nộ)</td><td>Space</td></tr></table>
         <p><b>Combo:</b> J J J · J J K (hất tung, đuổi đánh trên không) · ↓K quét ngã. Đòn <b>thấp</b> phải ngồi đỡ, đòn <b>trên</b> (nhảy chém, mưa tên/sét) phải đứng đỡ. Hai luồng kiếm khí va nhau sẽ triệt tiêu.</p>
         <p>Thắng 2 hiệp là hạ tướng. Hạ gục ở hiệp cuối thì bấm <b>Space</b> để ra <b>Kết Liễu</b> nhận thêm vàng.</p></div>
       <div><h3>Mạnh lên</h3>
         <p>Lên cấp mở thêm chiêu (cấp 1, 1, 4, 8, 13, 18). Tướng không ra trận vẫn nhận 30% kinh nghiệm. Vào <b>Doanh trại</b> rèn vũ khí, giáp, ngựa, mua bảo vật. Đánh lại trận cũ để luyện (50% thưởng) hoặc chơi <b>Ác chiến</b> để nhận thưởng gấp 1,8 lần.</p>
+        <p>Mỗi tướng địch rơi một <b>chiến lợi phẩm</b> riêng khi bị hạ lần đầu (Xích Thố của Lữ Bố, Ỷ Thiên Kiếm của Tào Tháo…). Hạ lại để nâng đồ lên cấp 2, 3. Đeo tối đa 2 món trong Doanh trại.</p>
+        <p>Nút <b>⚒ Doanh trại</b> ở màn Chiến dịch, ô <b>Rèn nhanh</b> khi chuẩn bị trận và nút ở màn kết quả giúp nâng cấp nhanh trước trận kế tiếp.</p>
         <p>4 trận đầu để làm quen. Từ trận Mi Ổ trở đi tướng địch đỡ đòn, ra chiêu và mạnh hơn hẳn, hãy luyện cấp và rèn đồ.</p></div>
     </div>
   </section>
@@ -128,7 +132,7 @@
     <h2 id="resTitle">Đại thắng</h2>
     <div id="resStars" class="stars"></div>
     <div id="resBody"></div>
-    <div class="menu"><button class="btn main" id="resNext">Tiếp tục</button></div>
+    <div class="menu"><button class="btn main" id="resNext">Tiếp tục</button><button class="btn" id="resBar">⚒ Doanh trại – nâng cấp</button></div>
   </section>
 </div>
 
@@ -138,6 +142,7 @@
 <script src="js/balance.js"></script>
 <script src="js/data.js"></script>
 <script src="js/core.js"></script>
+<script src="js/maps.js"></script>
 <script src="js/field.js"></script>
 <script src="js/duel.js"></script>
 <script src="js/draw.js"></script>

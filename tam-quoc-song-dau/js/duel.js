@@ -197,7 +197,7 @@ TQ.Duel = (function () {
         break;
       case 'buff':
         if (sk.kind === 'heal') { const v = Math.round(f.maxHp * sk.val * 0.6); f.hp = Math.min(f.maxHp, f.hp + v); txt(D, f.x, 140, '+' + v, '#6eff8a', true); TQ.Audio.play('heal'); }
-        else { f.buffs[sk.kind] = { val: sk.val, t: sk.dur }; txt(D, f.x, 150, sk.name || 'Tăng lực', TQ.EL[el][0], true); }
+        else f.buffs[sk.kind] = { val: sk.val, t: sk.dur };
         fx(D, { k: 'aura', x: f.x, y: 50, c: TQ.EL[el][0], t: 0.9, T: 0.9 });
         break;
     }
@@ -444,7 +444,7 @@ TQ.Duel = (function () {
       const f = ob.own, o = f.opp;
       if (ob.delay > 0) { ob.delay -= dt; if (ob.delay > 0) { if (ob.k === 'wave' || ob.k === 'blade') { ob.x = f.x + f.face * 40; } continue; } }
       switch (ob.k) {
-        case 'delay': ob.dead = true; cast(D, f, ob.sk, TQ.CB.DUEL_ULT_MULT / TQ.CB.DUEL_SKILL_MULT); D.shake = Math.max(D.shake, 0.2); break;
+        case 'delay': ob.dead = true; cast(D, f, ob.sk, TQ.CB.DUEL_ULT_MULT / TQ.CB.DUEL_SKILL_MULT * (f.st.ult || 1)); D.shake = Math.max(D.shake, 0.2); break;
         case 'finfx': {
           ob.dead = true;
           const e = D.f[1]; e.state = 'ko'; e.vy = 900; e.vx = f.face * 900; e.y = 1; e.finished = true;
@@ -459,7 +459,7 @@ TQ.Duel = (function () {
           if (ob.k === 'blade' && ob.y < 0) ob.life = 0;
           if (Math.abs(ob.x) > ARENA + 80) ob.life = 0;
           // hai đạn va nhau thì triệt tiêu
-          for (const q of D.objs) if (q !== ob && q.own !== f && !q.dead && ['wave', 'blade'].includes(q.k) && ['wave', 'blade'].includes(ob.k) && !(q.delay > 0) && Math.abs(q.x - ob.x) < 30 && Math.abs(q.y - ob.y) < 40) { q.dead = true; ob.life = 0; spark(D, ob.x, ob.y, '#fff', 10, false); }
+          for (const q of D.objs) if (q !== ob && q.own !== f && !q.dead && ['wave', 'blade'].includes(q.k) && ['wave', 'blade'].includes(ob.k) && !(q.delay > 0) && Math.abs(q.x - ob.x) < 30 && Math.abs(q.y - ob.y) < 40) { q.dead = true; ob.life = 0; spark(D, ob.x, ob.y, '#ffffff', 10, false); }
           const oh = o.crouch && grounded(o) ? H_CROUCH : H_STAND, sz = ob.size * 0.5;
           const overlap = Math.abs(o.x - ob.x) < HALF_W + sz * (ob.k === 'tornado' ? 1 : 0.6) && o.y + oh > ob.y - sz && o.y < ob.y + sz;
           if (ob.k === 'tornado') {

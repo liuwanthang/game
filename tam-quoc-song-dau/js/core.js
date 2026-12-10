@@ -23,6 +23,8 @@ TQ.newSave = () => ({
   v: 1, gold: 0, armor: 0, horse: 0,
   heroes: {},          // id → { lv, xp, wpn, equip: [chỉ số 4 chiêu đang mang] }
   treasures: [],       // id bảo vật đã có
+  loot: {},            // id tướng địch → cấp chiến lợi phẩm (1..3)
+  lEquip: [],          // chiến lợi phẩm đang đeo
   tEquip: [],          // id bảo vật đang đeo
   camp: {},            // chỉ số trận → { won, stars, hard }
   arenaBest: 0,
@@ -54,17 +56,34 @@ TQ.ensureHeroes = () => {
 };
 
 /* ---------- Chỉ số tướng người chơi ---------- */
-TQ.tfx = key => { let v = 0; for (const id of TQ.S.tEquip) { const t = TQ.TREASURES.find(x => x.id === id); if (t && t.fx[key]) v += t.fx[key]; } return v; };
+/* Tổng hiệu ứng từ bảo vật + chiến lợi phẩm đang đeo */
+TQ.lootMult = lv => 1 + TQ.CB.LOOT_LV_BONUS * (lv - 1);
+TQ.tfx = key => {
+  let v = 0;
+  for (const id of TQ.S.tEquip) { const t = TQ.TREASURES.find(x => x.id === id); if (t && t.fx[key]) v += t.fx[key]; }
+  for (const gid of TQ.S.lEquip) { const L = TQ.LOOT[gid], lv = TQ.S.loot[gid]; if (L && lv && L.fx[key]) v += L.fx[key] * (key === 'regen' ? 1 : TQ.lootMult(lv)); }
+  return v;
+};
+TQ.fxDesc = (fx, mult) => Object.entries(fx).map(([k, v]) => k === 'regen' ? TQ.FX_TEXT[k] : k === 'startRage' ? `+${Math.round(v * (mult || 1))} ${TQ.FX_TEXT[k]}` : `${v > 0 ? '+' : ''}${Math.round(v * (mult || 1) * 100)}% ${TQ.FX_TEXT[k]}`).join(', ');
+/* Rơi đồ khi hạ tướng: lần đầu chắc chắn, sau đó có cơ hội nâng cấp */
+TQ.awardLoot = (gid, chance) => {
+  const L = TQ.LOOT[gid]; if (!L) return null;
+  const S = TQ.S, lv = S.loot[gid] || 0;
+  if (chance !== undefined && Math.random() >= chance) return null;
+  if (!lv) { S.loot[gid] = 1; if (S.lEquip.length < TQ.CB.LOOT_SLOTS) S.lEquip.push(gid); return { gid, name: L.name, icon: L.icon, lv: 1, isNew: true }; }
+  if (lv < 3 && Math.random() < TQ.CB.LOOT_UP_CHANCE) { S.loot[gid] = lv + 1; return { gid, name: L.name, icon: L.icon, lv: lv + 1, isNew: false }; }
+  return null;
+};
 TQ.heroStats = id => {
   const C = TQ.CB, h = TQ.HERO_BY_ID[id], p = TQ.S.heroes[id], lv = p.lv - 1;
-  const hp = h.hp * (1 + C.HERO_GROW_HP * lv) * (1 + C.ARM_HP * TQ.S.armor);
+  const hp = h.hp * (1 + C.HERO_GROW_HP * lv) * (1 + C.ARM_HP * TQ.S.armor) * (1 + TQ.tfx('hp'));
   const atk = h.atk * (1 + C.HERO_GROW_ATK * lv) * (1 + C.WPN_ATK * p.wpn) * (1 + TQ.tfx('dmg'));
   const def = h.def * (1 + C.HERO_GROW_DEF * lv) + C.ARM_DEF * TQ.S.armor;
   return {
     hp: Math.round(hp), atk: Math.round(atk), def: Math.round(def), spd: h.spd,
     crit: C.CRIT_BASE + TQ.tfx('crit'), tough: TQ.tfx('tough'), cdr: TQ.tfx('cdr'),
     rage: 1 + TQ.tfx('rage'), regen: TQ.tfx('regen'), startRage: TQ.tfx('startRage'),
-    horse: 1 + C.HORSE_SPD * TQ.S.horse,
+    horse: (1 + C.HORSE_SPD * TQ.S.horse) * (1 + TQ.tfx('spd')), ult: 1 + TQ.tfx('ultDmg'),
   };
 };
 /* Chiêu đã mở theo cấp */

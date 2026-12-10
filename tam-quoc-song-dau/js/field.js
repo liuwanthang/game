@@ -12,52 +12,65 @@ TQ.Field = (function () {
 
   /* ---------- Tạo trận ---------- */
   function create(bi, heroId, hard) {
-    const B = TQ.BATTLES[bi], R = TQ.seeded(1000 + bi * 7919), th = TQ.THEMES[B.theme];
-    const W = 2300 + B.outposts * 260, H = 1700 + Math.min(4, B.outposts) * 60;
+    const B = TQ.BATTLES[bi], th = TQ.THEMES[B.theme];
+    // mỗi lần chơi một hạt giống khác → bản đồ lật/xê dịch khác nhau nhưng giữ trận hình
+    let F = null;
+    for (let attempt = 0; attempt < 8 && !F; attempt++) F = tryCreate(bi, heroId, hard, TQ.seeded((Math.random() * 1e9) >>> 0), attempt === 7);
+    return F;
+  }
+  function tryCreate(bi, heroId, hard, R, force) {
+    const B = TQ.BATTLES[bi], th = TQ.THEMES[B.theme];
+    const L = TQ.Maps.build(bi, R);
+    const W = L.W, H = L.H;
     const st = TQ.heroStats(heroId);
     const F = {
-      bi, hard, B, theme: B.theme, W, H, time: 0, ko: 0, gold: 0, xp: 0, lostDuels: 0,
+      bi, hard, B, theme: B.theme, W, H, time: 0, ko: 0, gold: 0, xp: 0, lostDuels: 0, form: L.key, gaps: L.gaps,
       obstacles: [], outposts: [], enemies: [], allies: [], shots: [], zones: [], drops: [], gens: [], fx: [], texts: [],
-      rage: 0, auto: false, autoMsg: '', pendingDuel: null, result: null, msg: [], uid: 1, deco: [],
+      rage: 0, auto: false, autoMsg: '', pendingDuel: null, result: null, msg: [], uid: 1, deco: [], loot: [],
       ref: TQ.refStats(bi),
       koPer20: 0, shake: 0, gateOpen: false,
     };
     /* Tướng của người chơi */
     F.P = {
-      id: heroId, h: TQ.HERO_BY_ID[heroId], st, x: 220, y: H / 2, r: 17, face: 0, hp: st.hp, maxHp: st.hp,
+      id: heroId, h: TQ.HERO_BY_ID[heroId], st, x: L.start.x + 40, y: L.start.y, r: 17, face: Math.atan2(L.hq.y - L.start.y, L.hq.x - L.start.x), hp: st.hp, maxHp: st.hp,
       atkT: 0, atkDur: 0, combo: 0, comboT: 0, heavyCd: 0, dashT: 0, dashCd: 0, dvx: 0, dvy: 0, inv: 0, hurtT: 0,
       cds: [0, 0, 0, 0], skills: TQ.equipped(heroId), buffs: {}, swing: 0, swingK: 'a', moving: false, ultT: 0, kills: 0,
     };
-    /* Đồn: đồn ta (xuất phát) + các đồn địch + bản doanh (HQ) */
-    F.outposts.push({ x: 200, y: H / 2, r: 110, side: 'a', base: true, spawnT: 0, cap: 0, captain: null, gen: null });
-    const n = B.outposts, cols = Math.ceil(n / 2);
-    const slots = [];
-    for (let i = 0; i < n; i++) {
-      const c = Math.floor(i / 2), x = 650 + (c + 0.5) * ((W - 1150) / cols);
-      const y = cols * 2 > n && c === cols - 1 ? H / 2 + rand(-120, 120) * 0 + (R() - 0.5) * 200 : (i % 2 ? H * 0.72 : H * 0.28) + (R() - 0.5) * 160;
-      slots.push({ x: x + (R() - 0.5) * 120, y });
-    }
-    for (const s of slots) F.outposts.push({ x: s.x, y: s.y, r: 95, side: 'e', spawnT: R() * 2, cap: 0, captain: null, gen: null });
-    F.hq = { x: W - 230, y: H / 2, r: 140, side: 'e', hq: true, spawnT: 0, cap: 0, captain: null, gen: null };
+    /* Đồn: đồn ta (xuất phát) + các đồn địch theo trận hình + bản doanh (HQ) */
+    F.outposts.push({ x: L.start.x, y: L.start.y, r: 110, side: 'a', base: true, spawnT: 0, cap: 0, captain: null, gen: null });
+    for (const s of L.posts) F.outposts.push({ x: s.x, y: s.y, r: 95, side: 'e', spawnT: R() * 2, cap: 0, captain: null, gen: null });
+    F.hq = { x: L.hq.x, y: L.hq.y, r: 140, side: 'e', hq: true, spawnT: 0, cap: 0, captain: null, gen: null };
     F.outposts.push(F.hq);
-    /* Tướng phụ đứng ở các đồn xa nhất; chủ tướng ở bản doanh */
+    /* Tướng phụ đứng ở các đồn gần bản doanh nhất; chủ tướng ở bản doanh */
     const enemyPosts = F.outposts.filter(o => o.side === 'e' && !o.hq);
     B.gens.forEach((gid, i) => {
       const o = enemyPosts[enemyPosts.length - 1 - i] || enemyPosts[0];
       addGen(F, gid, o, false);
     });
     addGen(F, B.boss, F.hq, true);
-    /* Vật cản: đá, cây, hồ nước (tránh xa các đồn và đường giữa) */
-    const nObs = 26 + B.outposts * 3;
-    for (let i = 0, tries = 0; i < nObs && tries < 600; tries++) {
-      const water = th.water && R() < 0.3;
-      const o = { x: 150 + R() * (W - 300), y: 90 + R() * (H - 180), r: water ? 70 + R() * 70 : 22 + R() * 26, type: water ? 'water' : pickR(R, th.deco) };
-      if (F.outposts.some(p => Math.hypot(p.x - o.x, p.y - o.y) < p.r + o.r + 80)) continue;
-      if (F.obstacles.some(p => Math.hypot(p.x - o.x, p.y - o.y) < p.r + o.r + 50)) continue;
+    /* Địa hình của trận hình (sông, vách núi, tường thành, hàng rào) */
+    for (const o of L.obs) F.obstacles.push(o);
+    /* Cụm rừng */
+    for (const c of L.trees) for (let i = 0; i < c.r / 22; i++) {
+      const a = R() * TQ.TAU, d = Math.sqrt(R()) * c.r, o = { x: c.x + Math.cos(a) * d, y: c.y + Math.sin(a) * d, r: 24 + R() * 18, type: th.deco.includes('pine') ? 'pine' : 'tree' };
+      if (okSpot(F, o, 40)) F.obstacles.push(o);
+    }
+    /* Vật cản rải rác: đá, cây, hồ nước (tránh đồn, cổng, cầu) */
+    const nObs = Math.round(W * H / 190000);
+    for (let i = 0, tries = 0; i < nObs && tries < 900; tries++) {
+      const water = th.water && R() < 0.25;
+      const o = { x: 150 + R() * (W - 300), y: 90 + R() * (H - 180), r: water ? 60 + R() * 60 : 22 + R() * 26, type: water ? 'water' : pickR(R, th.deco) };
+      if (!okSpot(F, o, 50)) continue;
       F.obstacles.push(o); i++;
     }
+    /* Đảm bảo đi tới được mọi đồn (nếu không thì thử bản đồ khác) */
+    if (!TQ.Maps.reachable(F)) {
+      if (!force) return null;
+      F.obstacles = F.obstacles.filter(o => o.line); F.grid = null;
+    }
     /* Trang trí nền không cản đường (cỏ, hoa, dấu chân) */
-    for (let i = 0; i < 260; i++) F.deco.push({ x: R() * W, y: R() * H, k: Math.floor(R() * 4), s: 0.6 + R() * 0.8 });
+    const nDeco = Math.round(W * H / 22000);
+    for (let i = 0; i < nDeco; i++) F.deco.push({ x: R() * W, y: R() * H, k: Math.floor(R() * 4), s: 0.6 + R() * 0.8 });
     /* Quân ban đầu */
     for (const o of F.outposts) {
       if (o.side === 'e') {
@@ -65,10 +78,18 @@ TQ.Field = (function () {
         for (let k = 0; k < TQ.CB.SPAWN_GROUP[bi] * 2; k++) spawnSoldier(F, pickType(F), o.x + rand(-70, 70), o.y + rand(-70, 70), 'e', o);
       }
     }
-    for (let k = 0; k < 5; k++) spawnSoldier(F, 'giao', 260 + rand(-40, 60), H / 2 + rand(-80, 80), 'a', F.outposts[0]);
+    for (let k = 0; k < 5; k++) spawnSoldier(F, 'giao', L.start.x + rand(-60, 60), L.start.y + rand(-80, 80), 'a', F.outposts[0]);
     updateObjectives(F);
     say(F, B.name + ': ' + B.sub, '#ffd25a');
+    say(F, 'Trận hình: ' + TQ.FORMS[L.key].name + ' – ' + TQ.FORMS[L.key].desc, '#ffe9b0');
     return F;
+  }
+  /* chỗ đặt vật cản hợp lệ: không đè đồn, cổng/cầu, vật cản khác */
+  function okSpot(F, o, gap) {
+    if (F.outposts.some(p => Math.hypot(p.x - o.x, p.y - o.y) < p.r + o.r + (p.hq ? 160 : 80))) return false;
+    if (F.gaps.some(g => Math.hypot(g.x - o.x, g.y - o.y) < g.r + o.r + 90)) return false;
+    if (F.obstacles.some(p => Math.hypot(p.x - o.x, p.y - o.y) < p.r + o.r + (p.line ? 70 : gap))) return false;
+    return true;
   }
   function pickR(R, arr) { return arr[Math.floor(R() * arr.length)]; }
   function addGen(F, gid, o, boss) {
@@ -318,7 +339,7 @@ TQ.Field = (function () {
   /* ---------- Va chạm với vật cản và biên bản đồ ---------- */
   function collide(F, o, isHero) {
     for (const b of F.obstacles) {
-      const dx = o.x - b.x, dy = o.y - b.y, d = Math.hypot(dx, dy), min = b.r * (b.type === 'water' ? 0.9 : 0.85) + o.r;
+      const dx = o.x - b.x, dy = o.y - b.y, d = Math.hypot(dx, dy), min = b.r * (b.type === 'water' || b.type === 'river' ? 0.9 : 0.85) + o.r;
       if (d < min && d > 0.01) { o.x = b.x + dx / d * min; o.y = b.y + dy / d * min; }
     }
     // hàng rào bản doanh khi cổng chưa mở
@@ -399,29 +420,48 @@ TQ.Field = (function () {
     // hồi máu
     P.skills.forEach((s, i) => { if (s && s.tpl === 'buff' && s.kind === 'heal' && P.hp < P.maxHp * 0.5 && P.cds[i] <= 0) inp.s[i] = true; });
     let goal = null; F.autoMsg = '';
-    if (near && nd < 260) {
-      goal = near;
-      if (nd < 80) inp.a = true;
+    // đồn cần chiếm gần nhất (không có tướng)
+    let post = null, pd = 1e9;
+    for (const o of F.outposts) { if (o.side !== 'e' || o.gen || o.hq) continue; const d = Math.hypot(o.x - P.x, o.y - P.y); if (d < pd) { pd = d; post = o; } }
+    // lính trong đồn đó (phải dẹp mới chiếm được)
+    let inPost = null;
+    if (post && pd < post.r + 200) { let bd = 1e9; for (const u of F.enemies) { if (u.dead) continue; const dd = Math.hypot(u.x - post.x, u.y - post.y); if (dd < post.r + 10) { const dh = Math.hypot(u.x - P.x, u.y - P.y); if (dh < bd) { bd = dh; inPost = u; } } } }
+    const fight = near && (nd < 150 || (nd < 260 && !post));
+    if (fight || inPost) {
+      const tgtU = fight ? near : inPost, td = Math.hypot(tgtU.x - P.x, tgtU.y - P.y);
+      goal = tgtU;
+      if (td < 80) inp.a = true;
       if (cnt >= 6 && Math.random() < 0.08) inp.b = true;
-      if (cnt >= 3 || near.S.captain) P.skills.forEach((s, i) => { if (s && P.cds[i] <= 0 && s.tpl !== 'buff' && Math.random() < 0.05) inp.s[i] = true; else if (s && s.tpl === 'buff' && s.kind !== 'heal' && P.cds[i] <= 0 && cnt >= 5) inp.s[i] = true; });
+      if (cnt >= 3 || tgtU.S.captain) P.skills.forEach((s, i) => { if (s && P.cds[i] <= 0 && s.tpl !== 'buff' && Math.random() < 0.05) inp.s[i] = true; else if (s && s.tpl === 'buff' && s.kind !== 'heal' && P.cds[i] <= 0 && cnt >= 5) inp.s[i] = true; });
       if (F.rage >= 100 && cnt >= 8) inp.ult = true;
     } else if (dropT) goal = dropT;
+    else if (post) goal = post.captain && !post.captain.dead ? post.captain : (pd > 40 ? post : null);
     else {
-      // tìm đồn chưa chiếm không có tướng
-      let post = null, pd = 1e9;
-      for (const o of F.outposts) { if (o.side !== 'e' || o.gen || o.hq) continue; const d = Math.hypot(o.x - P.x, o.y - P.y); if (d < pd) { pd = d; post = o; } }
-      if (post) { goal = pd > 40 ? post : null; }
-      else {
-        // chỉ còn tướng: đi tới gần rồi dừng
-        const g = F.gens.filter(g => g.alive && (!g.boss || F.gateOpen)).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y))[0];
-        if (g) {
-          const d = Math.hypot(g.x - P.x, g.y - P.y);
-          if (d > 220) goal = g; else F.autoMsg = 'Tướng ' + g.def.name + ' ở phía trước – tự đi vào để giao chiến!';
-        } else if (near) goal = near;
-      }
+      // chỉ còn tướng: đi tới gần rồi dừng
+      const g = F.gens.filter(g => g.alive && (!g.boss || F.gateOpen)).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y))[0];
+      if (g) {
+        const d = Math.hypot(g.x - P.x, g.y - P.y);
+        if (d > 220) goal = g; else F.autoMsg = 'Tướng ' + g.def.name + ' ở phía trước – tự đi vào để giao chiến!';
+      } else if (near) goal = near;
     }
+    const nd2 = goal ? Math.hypot(goal.x - P.x, goal.y - P.y) : 1e9;
     if (goal) {
-      let dx = goal.x - P.x, dy = goal.y - P.y; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+      let tgt = goal;
+      // đi đường vòng qua cầu/cổng bằng lưới tìm đường khi mục tiêu còn xa
+      if (Math.hypot(goal.x - P.x, goal.y - P.y) > 140) {
+        const ap = F.apath;
+        if (!ap || ap.goal !== goal || ap.t <= 0 || !ap.pts.length) {
+          const hq = F.hq, R = hq.r + 100;
+          const r = TQ.Maps.path(F, P, goal, F.gateOpen ? null : (x, y) => goal !== hq && goal.post !== hq && (x - hq.x) ** 2 + (y - hq.y) ** 2 < R * R);
+          F.apath = { goal, pts: r.pts, t: 1.2 };
+        }
+        F.apath.t -= 1 / 30;
+        const pts = F.apath.pts;
+        while (pts.length > 1 && Math.hypot(pts[0].x - P.x, pts[0].y - P.y) < 46) pts.shift();
+        // bỏ qua điểm trung gian nếu nhìn thẳng tới điểm xa hơn
+        if (pts.length) tgt = pts[Math.min(pts.length - 1, 2)] && clearLine(F, P, pts[Math.min(pts.length - 1, 2)]) ? pts[Math.min(pts.length - 1, 2)] : pts[0];
+      }
+      let dx = tgt.x - P.x, dy = tgt.y - P.y; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
       // né vật cản: trượt theo tiếp tuyến của vật cản phía trước
       for (const b of F.obstacles) {
         const ox = b.x - P.x, oy = b.y - P.y, od = Math.hypot(ox, oy) || 1;
@@ -435,13 +475,22 @@ TQ.Field = (function () {
       // phát hiện bị kẹt: đứng yên quá lâu thì bước ngang một lúc
       F.stuckT = (F.stuckT || 0) + 1 / 30;
       if (!F.lastPos || Math.hypot(P.x - F.lastPos.x, P.y - F.lastPos.y) > 40) { F.lastPos = { x: P.x, y: P.y }; F.stuckT = 0; }
-      if (F.stuckT > 1.5 && goal !== near) { F.unstick = { a: Math.atan2(dy, dx) + (Math.random() < 0.5 ? 1.6 : -1.6), t: 0.8 }; F.stuckT = 0; F.lastPos = null; }
+      if (F.stuckT > 1.5 && !goal.S) { F.unstick = { a: Math.atan2(dy, dx) + (Math.random() < 0.5 ? 1.6 : -1.6), t: 0.8 }; F.stuckT = 0; F.lastPos = null; }
       if (F.unstick && F.unstick.t > 0) { F.unstick.t -= 1 / 30; dx = Math.cos(F.unstick.a); dy = Math.sin(F.unstick.a); }
       const n = Math.hypot(dx, dy) || 1;
-      if (!(goal === near && nd < 50)) { inp.mx = dx / n; inp.my = dy / n; }
-      else { P.face = Math.atan2(near.y - P.y, near.x - P.x); }
+      if (!(goal.S && nd2 < 50)) { inp.mx = dx / n; inp.my = dy / n; }
+      else { P.face = Math.atan2(goal.y - P.y, goal.x - P.x); }
     }
     return inp;
+  }
+
+  function clearLine(F, a, b) {
+    for (const o of F.obstacles) {
+      const vx = b.x - a.x, vy = b.y - a.y, L2 = vx * vx + vy * vy || 1;
+      const t = Math.max(0, Math.min(1, ((o.x - a.x) * vx + (o.y - a.y) * vy) / L2));
+      if (Math.hypot(a.x + vx * t - o.x, a.y + vy * t - o.y) < o.r + 20) return false;
+    }
+    return true;
   }
 
   /* ---------- Cập nhật mỗi khung hình ---------- */
@@ -567,7 +616,8 @@ TQ.Field = (function () {
       if (o.side === 'e') {
         if (o.spawnT <= 0) {
           o.spawnT = c.SPAWN_EVERY[F.bi] * (o.hq ? 0.7 : 1) * rand(0.8, 1.2) * (F.hard ? 0.85 : 1);
-          if (dh < 1300 && F.enemies.length < c.FIELD_MAX_ENEMIES) {
+          // đồn mất đội trưởng thì không sinh thêm quân (bản doanh và đồn có tướng vẫn sinh)
+          if (dh < 1300 && F.enemies.length < c.FIELD_MAX_ENEMIES && (o.captain || o.gen || o.hq)) {
             for (let k = 0; k < c.SPAWN_GROUP[F.bi]; k++) {
               const a = rand(0, TAU);
               spawnSoldier(F, pickType(F), o.x + Math.cos(a) * o.r * 0.7, o.y + Math.sin(a) * o.r * 0.7, 'e', o);
@@ -619,7 +669,7 @@ TQ.Field = (function () {
       if (Math.hypot(P.x - s.x, P.y - s.y) < P.r + s.size) { hurtHero(F, s.dmg, null); s.life = 0; return; }
       const foes = s.team === 'e' ? F.allies : F.enemies;
       for (const u of foes) if (!u.dead && Math.hypot(u.x - s.x, u.y - s.y) < u.r + s.size) { strike(F, { atk: s.dmg }, u, 1); s.life = 0; return; }
-      for (const b of F.obstacles) if (b.type !== 'water' && Math.hypot(b.x - s.x, b.y - s.y) < b.r * 0.8) { s.life = 0; return; }
+      for (const b of F.obstacles) if (b.type !== 'water' && b.type !== 'river' && Math.hypot(b.x - s.x, b.y - s.y) < b.r * 0.8) { s.life = 0; return; }
     }
   }
   function updateZone(F, z, dt) {
@@ -662,7 +712,7 @@ TQ.Field = (function () {
         break;
       case 'ultstep':
         z.t -= dt;
-        if (z.t <= 0) { z.done = true; cast(F, z.sk, TQ.CB.FIELD_ULT_MULT, P.face); F.shake = Math.max(F.shake, 0.25); }
+        if (z.t <= 0) { z.done = true; cast(F, z.sk, TQ.CB.FIELD_ULT_MULT * (P.st.ult || 1), P.face); F.shake = Math.max(F.shake, 0.25); }
         break;
     }
   }
@@ -677,6 +727,14 @@ TQ.Field = (function () {
       F.xp += c.XP_PER_GENERAL * (1 + F.bi * 0.15) * (g.boss ? 1.6 : 1);
       F.gold += c.GOLD_PER_GENERAL * (1 + F.bi * 0.2) + (finisher ? c.GOLD_FINISHER * (1 + F.bi * 0.2) : 0);
       say(F, `Đã hạ ${g.def.name}!`, '#ffd25a');
+      // chiến lợi phẩm riêng của tướng
+      const lt = TQ.awardLoot(g.gid);
+      if (lt) {
+        F.loot.push(lt);
+        say(F, `${lt.icon} Chiến lợi phẩm: ${lt.name}${lt.isNew ? '' : ' lên cấp ' + lt.lv}!`, '#ff9af0');
+        fx(F, { k: 'name', x: P.x, y: P.y - 60, s: lt.icon + ' ' + lt.name, c: '#ffb0f0', t: 2.2, T: 2.2 });
+        fx(F, { k: 'ring', x: P.x, y: P.y, r: 30, c: '#ff9af0', t: 0.9, T: 0.9 });
+      }
       // lính quanh tướng hoảng loạn bỏ chạy
       for (const u of F.enemies) if (Math.hypot(u.x - g.x, u.y - g.y) < 400) { u.stunT = 2; }
       F.rage = Math.min(100, F.rage + 30);

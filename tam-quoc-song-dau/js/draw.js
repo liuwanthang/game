@@ -287,7 +287,7 @@ TQ.Draw = (function () {
      ============================================================= */
   function field(g, F, W, H, t) {
     const th = TQ.THEMES[F.theme], P = F.P;
-    const z = clamp(Math.min(W, H) / 520, 0.62, 1.25);
+    const z = F.zoomOverride || clamp(Math.min(W, H) / 520, 0.62, 1.25);
     F.zoom = z;
     const sh = F.shake > 0 && TQ.S.set.shake ? F.shake * 14 : 0;
     const cx = clamp(P.x, W / 2 / z, F.W - W / 2 / z) + rand(-sh, sh), cy = clamp(P.y, H / 2 / z, F.H - H / 2 / z) + rand(-sh, sh);
@@ -311,8 +311,16 @@ TQ.Draw = (function () {
       else if (d.k === 1) { g.fillStyle = F.theme === 'snow' ? '#fff' : '#f0e070'; circle(g, d.x, d.y, 2.5 * d.s); g.fill(); }
       else if (d.k === 2) { g.beginPath(); g.ellipse(d.x, d.y, 12 * d.s, 5 * d.s, 0, 0, TAU); g.fill(); }
     }
-    // vật cản: nước trước
+    // vật cản: nước trước (hồ + sông: bờ đất rồi mặt nước để dòng sông liền mạch)
     for (const o of F.obstacles) if (o.type === 'water' && near(o)) drawObstacle(g, o, t, th);
+    g.fillStyle = F.theme === 'snow' ? '#b8c4cc' : '#8a7a52';
+    for (const o of F.obstacles) if (o.type === 'river' && near(o)) { circle(g, o.x, o.y, o.r + 10); g.fill(); }
+    g.fillStyle = F.theme === 'snow' ? '#7ab0d8' : '#2f75ad';
+    for (const o of F.obstacles) if (o.type === 'river' && near(o)) { circle(g, o.x, o.y, o.r); g.fill(); }
+    g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 2;
+    for (const o of F.obstacles) if (o.type === 'river' && near(o) && ((o.x * 7 + o.y * 3) | 0) % 3 === 0) { g.beginPath(); g.ellipse(o.x + Math.sin(t * 1.5 + o.x) * 12, o.y, 16, 3, 0, 0, Math.PI); g.stroke(); }
+    // cầu & cổng trên các dải địa hình
+    for (const gp of F.gaps || []) if (near(gp, 200)) drawGap(g, gp, t);
     // đồn
     for (const o of F.outposts) if (near(o, 300)) drawOutpost(g, F, o, t);
     // đồ rơi
@@ -330,7 +338,7 @@ TQ.Draw = (function () {
     }
     // vật cản đứng (đá, cây) + người, xếp theo y
     const list = [];
-    for (const o of F.obstacles) if (o.type !== 'water' && near(o)) list.push({ y: o.y + o.r * 0.4, f: () => drawObstacle(g, o, t, th) });
+    for (const o of F.obstacles) if (o.type !== 'water' && o.type !== 'river' && near(o)) list.push({ y: o.y + o.r * 0.4, f: () => drawObstacle(g, o, t, th) });
     for (const u of F.enemies) if (near(u)) list.push({ y: u.y, f: () => drawSoldier(g, u, t) });
     for (const u of F.allies) if (near(u)) list.push({ y: u.y, f: () => drawSoldier(g, u, t) });
     for (const ge of F.gens) if (ge.alive && near(ge)) list.push({ y: ge.y, f: () => drawGenTop(g, F, ge, t) });
@@ -346,6 +354,8 @@ TQ.Draw = (function () {
     for (const tx of F.texts) { g.globalAlpha = clamp(tx.t * 2, 0, 1); g.font = `800 ${tx.big ? 18 : 13}px ${FONT}`; g.lineWidth = 3; g.strokeStyle = '#000'; g.strokeText(tx.s, tx.x, tx.y); g.fillStyle = tx.col; g.fillText(tx.s, tx.x, tx.y); }
     g.globalAlpha = 1;
     g.restore();
+    // không khí theo địa hình (tuyết, tàn lửa, bụi, mưa, đêm…)
+    ambient(g, th.amb, W, H, t, cx * z, cy * z);
     // mũi tên chỉ mục tiêu
     objectiveArrow(g, F, W, H, t);
     function near(o, pad) { pad = pad || 120; return o.x > vx0 - pad && o.x < vx1 + pad && o.y > vy0 - pad && o.y < vy1 + pad; }
@@ -373,11 +383,74 @@ TQ.Draw = (function () {
         g.fillStyle = '#9a9aa0'; g.beginPath(); g.moveTo(x - r * 0.7, y - r * 0.6); g.lineTo(x, y - r * 0.9); g.lineTo(x + r * 0.1, y - r * 0.1); g.lineTo(x - r * 0.5, y); g.closePath(); g.fill();
         break;
       }
+      case 'wall': {
+        const s2 = r * 1.15;
+        g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x - s2 + 6, y - s2 * 0.3 + 6, s2 * 2, s2 * 1.4);
+        g.fillStyle = '#7a746c'; g.fillRect(x - s2, y - s2 * 0.9, s2 * 2, s2 * 1.8);
+        g.fillStyle = '#948d84'; g.fillRect(x - s2, y - s2 * 0.9, s2 * 2, s2 * 0.5);
+        g.fillStyle = '#5a554e'; for (let i = 0; i < 3; i++) g.fillRect(x - s2 + i * s2 * 0.72, y - s2 * 1.15, s2 * 0.42, s2 * 0.3);
+        g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 1.5; g.strokeRect(x - s2, y - s2 * 0.9, s2 * 2, s2 * 1.8);
+        break;
+      }
+      case 'cliff': {
+        g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x + 8, y + r * 0.5, r * 1.1, r * 0.45, 0, 0, TAU); g.fill();
+        const c1 = th === TQ.THEMES.snow ? '#8a94a0' : th === TQ.THEMES.desert ? '#9a7a4a' : '#6a5a48';
+        g.fillStyle = shade(c1, -0.2); g.beginPath(); g.moveTo(x - r * 1.1, y + r * 0.4); g.lineTo(x - r * 0.8, y - r * 0.9); g.lineTo(x - r * 0.1, y - r * 1.3); g.lineTo(x + r * 0.7, y - r * 0.8); g.lineTo(x + r * 1.1, y + r * 0.4); g.closePath(); g.fill();
+        g.fillStyle = c1; g.beginPath(); g.moveTo(x - r * 0.8, y - r * 0.9); g.lineTo(x - r * 0.1, y - r * 1.3); g.lineTo(x + r * 0.05, y - r * 0.2); g.lineTo(x - r * 0.6, y + r * 0.1); g.closePath(); g.fill();
+        if (th === TQ.THEMES.snow || th === TQ.THEMES.mountain) { g.fillStyle = '#f0f4f8'; g.beginPath(); g.moveTo(x - r * 0.45, y - r * 1.1); g.lineTo(x - r * 0.1, y - r * 1.3); g.lineTo(x + r * 0.3, y - r * 1.05); g.lineTo(x - r * 0.1, y - r * 0.95); g.fill(); }
+        break;
+      }
+      case 'palisade': {
+        g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x + 4, y + 6, r, r * 0.35, 0, 0, TAU); g.fill();
+        for (let i = -1; i <= 1; i++) { g.fillStyle = '#6a4a2a'; g.fillRect(x + i * r * 0.55 - 4, y - r * 1.2, 8, r * 1.4); g.fillStyle = '#8a6a3a'; g.beginPath(); g.moveTo(x + i * r * 0.55 - 4, y - r * 1.2); g.lineTo(x + i * r * 0.55, y - r * 1.6); g.lineTo(x + i * r * 0.55 + 4, y - r * 1.2); g.fill(); }
+        g.strokeStyle = '#4a3018'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - r, y - r * 0.6); g.lineTo(x + r, y - r * 0.6); g.stroke();
+        break;
+      }
       case 'bush': g.fillStyle = '#3a6a2a'; for (let i = 0; i < 4; i++) { circle(g, x + Math.cos(i * 1.7) * r * 0.5, y + Math.sin(i * 1.7) * r * 0.3, r * 0.6); g.fill(); } break;
       case 'reed': g.strokeStyle = '#6a8a3a'; g.lineWidth = 2; for (let i = 0; i < 8; i++) { g.beginPath(); g.moveTo(x - r + i * r / 4, y + r * 0.4); g.lineTo(x - r + i * r / 4 + Math.sin(t * 2 + i) * 4, y - r * 0.8); g.stroke(); } g.fillStyle = '#6a4a2a'; for (let i = 0; i < 3; i++) { g.fillRect(x - r * 0.6 + i * r * 0.6, y - r * 0.9, 3, 9); } break;
       case 'lantern': g.fillStyle = '#5a3a1a'; g.fillRect(x - 3, y - r, 6, r * 1.3); g.fillStyle = '#e8402a'; g.beginPath(); g.ellipse(x, y - r, r * 0.45, r * 0.55, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,200,80,.25)'; circle(g, x, y - r, r * 1.2); g.fill(); break;
     }
   }
+  /* Cầu qua sông / cổng qua tường */
+  function drawGap(g, gp, t) {
+    g.save(); g.translate(gp.x, gp.y); g.rotate(gp.a || 0);
+    if (gp.k === 'bridge') {
+      const L = 120, Wd = gp.r * 1.1;
+      g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(-Wd / 2 + 6, -L + 6, Wd, L * 2);
+      g.fillStyle = '#8a5a2a'; g.fillRect(-Wd / 2, -L, Wd, L * 2);
+      g.strokeStyle = '#5a3a1a'; g.lineWidth = 2; for (let y = -L; y <= L; y += 14) { g.beginPath(); g.moveTo(-Wd / 2, y); g.lineTo(Wd / 2, y); g.stroke(); }
+      g.fillStyle = '#c0392b'; g.fillRect(-Wd / 2 - 5, -L, 6, L * 2); g.fillRect(Wd / 2 - 1, -L, 6, L * 2);
+    } else {
+      // hai tháp canh hai bên cổng
+      for (const sgn of [-1, 1]) {
+        const x = sgn * (gp.r + 18);
+        g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x - 24 + 6, -20 + 6, 48, 48);
+        g.fillStyle = gp.t === 'palisade' ? '#7a5a32' : '#6a645c'; g.fillRect(x - 24, -26, 48, 52);
+        g.fillStyle = '#a0302a'; g.beginPath(); g.moveTo(x - 32, -26); g.lineTo(x, -50); g.lineTo(x + 32, -26); g.closePath(); g.fill();
+      }
+      g.strokeStyle = 'rgba(255,220,120,.5)'; g.lineWidth = 3; g.setLineDash([10, 10]); g.beginPath(); g.moveTo(-gp.r, 0); g.lineTo(gp.r, 0); g.stroke(); g.setLineDash([]);
+    }
+    g.restore();
+  }
+  /* Hạt không khí theo địa hình, vẽ theo toạ độ màn hình (lệch nhẹ theo camera) */
+  function ambient(g, k, W, H, t, ox, oy) {
+    if (!k) return;
+    if (k === 'night') { const gr = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.75); gr.addColorStop(0, 'rgba(10,10,40,0)'); gr.addColorStop(1, 'rgba(10,10,40,.55)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); return; }
+    const N = k === 'rain' ? 90 : k === 'cloud' ? 6 : 50;
+    for (let i = 0; i < N; i++) {
+      const a = (i * 9301 + 49297) % 233280 / 233280, b = (i * 4271 + 1123) % 7919 / 7919;
+      let x, y;
+      switch (k) {
+        case 'snow': x = mod(a * W + Math.sin(t + i) * 30 - ox * 0.3, W); y = mod(b * H + t * (40 + i % 5 * 12) - oy * 0.3, H); g.fillStyle = 'rgba(255,255,255,.85)'; circle(g, x, y, 1.5 + i % 3); g.fill(); break;
+        case 'ember': x = mod(a * W + Math.sin(t * 2 + i) * 20 - ox * 0.3, W); y = mod(b * H - t * (30 + i % 4 * 15) - oy * 0.3, H); g.fillStyle = i % 2 ? 'rgba(255,140,40,.8)' : 'rgba(255,220,90,.7)'; circle(g, x, y, 1.5 + i % 2); g.fill(); break;
+        case 'dust': x = mod(a * W + t * (80 + i % 4 * 30) - ox * 0.3, W); y = mod(b * H + Math.sin(t + i) * 10 - oy * 0.3, H); g.strokeStyle = 'rgba(230,200,140,.35)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 18, y); g.stroke(); break;
+        case 'leaf': x = mod(a * W + t * 30 + Math.sin(t * 2 + i) * 30 - ox * 0.3, W); y = mod(b * H + t * 25 - oy * 0.3, H); if (i % 2) break; g.fillStyle = i % 4 ? 'rgba(240,200,80,.7)' : 'rgba(220,120,60,.7)'; g.beginPath(); g.ellipse(x, y, 4, 2, t * 2 + i, 0, TAU); g.fill(); break;
+        case 'rain': x = mod(a * W - t * 60 - ox * 0.2, W); y = mod(b * H + t * 700 - oy * 0.2, H); g.strokeStyle = 'rgba(200,220,255,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 4, y + 14); g.stroke(); break;
+        case 'cloud': x = mod(a * W * 1.5 + t * 14 - ox * 0.5, W + 400) - 200; y = mod(b * H - oy * 0.5, H); g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.ellipse(x, y, 180, 50, 0, 0, TAU); g.fill(); break;
+      }
+    }
+  }
+  const mod = (v, m) => ((v % m) + m) % m;
   function drawOutpost(g, F, o, t) {
     const fac = o.side === 'a' ? TQ.FACTION.thuc : TQ.FACTION[F.B.fac];
     const R = o.r;
@@ -538,6 +611,8 @@ TQ.Draw = (function () {
     // núi xa (thị sai)
     mountains(g, W, gy, cx * z * 0.15, th.hill, 0.55, 0.42, 3);
     mountains(g, W, gy, cx * z * 0.35, shade(th.hill, -0.25), 0.3, 0.6, 7);
+    // cảnh nền riêng của từng địa hình
+    stage(g, D.theme, W, gy, cx * z * 0.45, t, z);
     // quân lính đứng xem hai bên
     crowd(g, W, gy, cx * z * 0.6, t, D);
     // mặt đất
@@ -570,6 +645,7 @@ TQ.Draw = (function () {
     // tên chiêu đang ra
     for (const f of D.f) if (f.castT > 0) { g.globalAlpha = clamp(f.castT * 2, 0, 1); g.font = `700 22px ${HEAD}`; g.lineWidth = 5; g.strokeStyle = '#000'; g.strokeText(f.castName, f.x, -f.y - 150); g.fillStyle = TQ.EL[f.el] ? TQ.EL[f.el][1] : '#fff'; g.fillText(f.castName, f.x, -f.y - 150); g.globalAlpha = 1; }
     g.restore();
+    ambient(g, (TQ.THEMES[D.theme] || {}).amb === 'night' ? null : (TQ.THEMES[D.theme] || {}).amb, W, H, t, cx * z, 0);
     duelHud(g, D, W, H, t, portraitMode);
     // tuyệt kỹ: cảnh cắt
     if (D.cine) cine(g, D, W, H, t);
@@ -579,6 +655,53 @@ TQ.Draw = (function () {
     g.fillStyle = col; g.beginPath(); g.moveTo(0, gy);
     for (let x = -40; x <= W + 40; x += 20) { const X = x + off; const h = (Math.sin(X * 0.004 + seed) * 0.5 + Math.sin(X * 0.011 + seed * 2) * 0.3 + 1) * gy * amp * 0.5 + gy * hK * 0.2; g.lineTo(x, gy - h); }
     g.lineTo(W, gy); g.closePath(); g.fill();
+  }
+  /* Cảnh nền sàn đấu theo địa hình: cổng ải, thành đêm, sông có thuyền, đồi cát, rừng cháy, núi tuyết… */
+  function stage(g, th, W, gy, off, t, z) {
+    const X = x => mod(x - off, W + 600) - 300;
+    switch (th) {
+      case 'pass': { // tường ải và lầu cổng
+        const wy = gy - 150; g.fillStyle = '#6a5a4a'; g.fillRect(0, wy, W, 150); g.fillStyle = '#5a4a3a'; for (let x = -off % 40 - 40; x < W; x += 40) g.fillRect(x, wy - 14, 24, 14);
+        const gx = W / 2 - off * 0.6; g.fillStyle = '#3a2a1a'; g.beginPath(); g.moveTo(gx - 50, gy); g.lineTo(gx - 50, wy + 50); g.quadraticCurveTo(gx, wy + 10, gx + 50, wy + 50); g.lineTo(gx + 50, gy); g.fill();
+        g.fillStyle = '#8a2a1a'; g.fillRect(gx - 90, wy - 70, 180, 56); g.fillStyle = '#2a1a10'; g.beginPath(); g.moveTo(gx - 120, wy - 70); g.lineTo(gx, wy - 120); g.lineTo(gx + 120, wy - 70); g.closePath(); g.fill();
+        break;
+      }
+      case 'city': { // tường thành ban đêm, đèn lồng
+        const wy = gy - 130; g.fillStyle = '#2a2430'; g.fillRect(0, wy, W, 130); g.fillStyle = '#221c28'; for (let x = -off % 36 - 36; x < W; x += 36) g.fillRect(x, wy - 12, 22, 12);
+        for (let i = 0; i < 8; i++) { const x = X(i * 220 + 80), y = wy + 40; g.fillStyle = 'rgba(255,170,60,.25)'; circle(g, x, y, 30 + Math.sin(t * 3 + i) * 3); g.fill(); g.fillStyle = '#e8402a'; g.beginPath(); g.ellipse(x, y, 10, 13, 0, 0, TAU); g.fill(); }
+        const px = W * 0.25 - off * 0.3; g.fillStyle = '#1a1420'; g.fillRect(px - 40, wy - 90, 80, 90); g.beginPath(); g.moveTo(px - 70, wy - 90); g.lineTo(px, wy - 130); g.lineTo(px + 70, wy - 90); g.fill(); g.beginPath(); g.moveTo(px - 60, wy - 40); g.lineTo(px, wy - 70); g.lineTo(px + 60, wy - 40); g.fill();
+        break;
+      }
+      case 'river': { // dòng sông và thuyền buồm
+        const ry = gy - 60; const gr = g.createLinearGradient(0, ry, 0, gy); gr.addColorStop(0, '#5a8ab0'); gr.addColorStop(1, '#3a6a90'); g.fillStyle = gr; g.fillRect(0, ry, W, 60);
+        g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 2; for (let i = 0; i < 12; i++) { const x = X(i * 160 + t * 20); g.beginPath(); g.moveTo(x, ry + 20 + (i % 3) * 12); g.lineTo(x + 40, ry + 20 + (i % 3) * 12); g.stroke(); }
+        for (let i = 0; i < 3; i++) { const x = X(i * 520 + t * 12), y = ry + 18; g.fillStyle = '#4a2a14'; g.beginPath(); g.moveTo(x - 50, y); g.lineTo(x + 50, y); g.lineTo(x + 36, y + 14); g.lineTo(x - 36, y + 14); g.fill(); g.fillStyle = '#e8dcc0'; g.beginPath(); g.moveTo(x, y - 70); g.lineTo(x + 34, y - 6); g.lineTo(x, y - 6); g.fill(); g.fillStyle = '#c0392b'; g.fillRect(x - 2, y - 74, 4, 70); }
+        break;
+      }
+      case 'desert': { // cồn cát, cây khô
+        g.fillStyle = '#d8b070'; g.beginPath(); g.moveTo(0, gy); for (let x = 0; x <= W; x += 20) g.lineTo(x, gy - 50 - Math.sin((x + off) * 0.006) * 30); g.lineTo(W, gy); g.fill();
+        for (let i = 0; i < 4; i++) { const x = X(i * 400 + 100), y = gy - 40; g.strokeStyle = '#5a3a1a'; g.lineWidth = 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 70); g.moveTo(x, y - 40); g.lineTo(x - 24, y - 64); g.moveTo(x, y - 55); g.lineTo(x + 20, y - 80); g.stroke(); }
+        break;
+      }
+      case 'forest': { // thân cây và tàn lửa
+        for (let i = 0; i < 10; i++) { const x = X(i * 150 + 30), w = 18 + (i % 3) * 8; g.fillStyle = i % 2 ? '#1a2a14' : '#22341a'; g.fillRect(x, 0, w, gy); g.fillStyle = '#2a4a20'; circle(g, x + w / 2, gy * 0.25 + (i % 4) * 20, 70); g.fill(); }
+        const gr = g.createLinearGradient(0, gy - 120, 0, gy); gr.addColorStop(0, 'rgba(255,120,30,0)'); gr.addColorStop(1, 'rgba(255,120,30,.35)'); g.fillStyle = gr; g.fillRect(0, gy - 120, W, 120);
+        break;
+      }
+      case 'mountain': { // đỉnh núi phủ tuyết, mây
+        for (let i = 0; i < 4; i++) { const x = X(i * 420 + 60), h = gy * (0.55 + (i % 2) * 0.15); g.fillStyle = '#5a6272'; g.beginPath(); g.moveTo(x - 200, gy); g.lineTo(x, gy - h); g.lineTo(x + 200, gy); g.fill(); g.fillStyle = '#eef2f6'; g.beginPath(); g.moveTo(x - 50, gy - h * 0.76); g.lineTo(x, gy - h); g.lineTo(x + 50, gy - h * 0.76); g.lineTo(x + 15, gy - h * 0.8); g.lineTo(x - 15, gy - h * 0.72); g.fill(); }
+        g.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(X(i * 500 + t * 15), gy * 0.45 + i * 30, 160, 26, 0, 0, TAU); g.fill(); }
+        break;
+      }
+      case 'snow': { // rừng thông tuyết
+        for (let i = 0; i < 9; i++) { const x = X(i * 170 + 40), h = 120 + (i % 3) * 30; g.fillStyle = '#2a4a3a'; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(x - 50 + k * 10, gy - 30 - k * h * 0.28); g.lineTo(x, gy - 30 - h + k * 10); g.lineTo(x + 50 - k * 10, gy - 30 - k * h * 0.28); g.fill(); } g.fillStyle = '#f4f8fc'; g.beginPath(); g.moveTo(x - 16, gy - 30 - h * 0.85); g.lineTo(x, gy - 30 - h + 10); g.lineTo(x + 16, gy - 30 - h * 0.85); g.fill(); }
+        break;
+      }
+      default: { // bình nguyên: đụn rơm, hàng rào
+        for (let i = 0; i < 5; i++) { const x = X(i * 330 + 120), y = gy - 26; g.fillStyle = '#d8b050'; g.beginPath(); g.moveTo(x - 34, y + 20); g.quadraticCurveTo(x, y - 50, x + 34, y + 20); g.fill(); g.strokeStyle = '#a07a30'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 20, y); g.lineTo(x + 20, y); g.stroke(); }
+        g.strokeStyle = '#6a4a2a'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, gy - 22); g.lineTo(W, gy - 22); g.stroke();
+      }
+    }
   }
   function crowd(g, W, gy, off, t, D) {
     const ef = TQ.GENERALS[D.f[1].gid] ? TQ.FACTION[TQ.GENERALS[D.f[1].gid].fac] : TQ.FACTION.nguy;

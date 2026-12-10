@@ -202,7 +202,7 @@ window.GAMES = [
     "slug": "tam-quoc-song-dau",
     "url": "tam-quoc-song-dau/",
     "title": "Tam Quốc Song Đấu",
-    "description": "Phiêu lưu kiểu Tam Quốc Vô Song + đối kháng kiểu Mortal Kombat: chém hàng trăm lính qua 15 trận từ Khăn Vàng tới Hán Trung, gặp tướng địch thì song đấu 1–1 với combo, đỡ đòn, tuyệt kỹ và Kết Liễu. 8 tướng Thục, 48 chiêu, 20 tướng địch, auto chiến trường, Đấu trường, Ác chiến. Tiến trình tự lưu.",
+    "description": "Phiêu lưu kiểu Tam Quốc Vô Song + đối kháng kiểu Mortal Kombat: 15 trận với 14 trận hình (Trường Xà, Thành Trì, Ngũ Quan, Bát Quái…), bản đồ đổi mỗi lần đánh. Gặp tướng địch thì song đấu 1–1 với combo, đỡ đòn, tuyệt kỹ, Kết Liễu. 8 tướng Thục, 48 chiêu, 20 tướng địch rơi chiến lợi phẩm riêng, auto chiến trường, Đấu trường. Tiến trình tự lưu.",
     "tags": [
       "Đối kháng",
       "Phiêu lưu",

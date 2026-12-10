@@ -28,6 +28,10 @@ TQ.CB = {
   HORSE_MAX: 5, HORSE_SPD: 0.06,         // mỗi cấp ngựa +6% tốc chạy ở chiến trường
   HORSE_COST: l => 200 + l * 260,
   TREASURE_SLOTS: 2,
+  LOOT_SLOTS: 2,                       // số chiến lợi phẩm tướng đeo cùng lúc
+  LOOT_UP_CHANCE: 0.4,                // hạ lại tướng đã có đồ: 40% nâng đồ lên 1 cấp (tối đa 3)
+  LOOT_LV_BONUS: 0.5,                 // mỗi cấp đồ +50% hiệu quả gốc
+  ARENA_LOOT_CHANCE: 0.25,            // thắng ở đấu trường: 25% rơi đồ của đối thủ
 
   /* ---------- Chiến trường (phiêu lưu) ---------- */
   FIELD_HERO_SPEED: 190,      // px/giây

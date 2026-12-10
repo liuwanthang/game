@@ -1,7 +1,7 @@
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const ctx = { console, Math, Set, Map, JSON, Object, Array, String, Number, setTimeout: () => 0 };
 ctx.globalThis = ctx; vm.createContext(ctx);
-for (const f of ['balance', 'data', 'core', 'field', 'duel']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), ctx, { filename: f + '.js' });
+for (const f of ['balance', 'data', 'core', 'maps', 'field', 'duel']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), ctx, { filename: f + '.js' });
 const TQ = ctx.TQ; TQ.load();
 const PLAYER = { react: 0.3, block: 0.35, skill: 0.4, aggr: 0.7, combo: 3 };
 function rate(bi, power, N) {

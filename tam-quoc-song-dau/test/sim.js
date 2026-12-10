@@ -2,7 +2,7 @@
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const ctx = { console, Math, Set, Map, JSON, Object, Array, String, Number, setTimeout: () => 0 };
 ctx.globalThis = ctx; vm.createContext(ctx);
-for (const f of ['balance', 'data', 'core', 'field', 'duel']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), ctx, { filename: f + '.js' });
+for (const f of ['balance', 'data', 'core', 'maps', 'field', 'duel']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8'), ctx, { filename: f + '.js' });
 const TQ = ctx.TQ; TQ.load();
 const mode = process.argv[2] || 'all';
 const PLAYER = { react: 0.3, block: 0.35, skill: 0.4, aggr: 0.7, combo: 3 }; // người chơi trung bình (mô phỏng)
@@ -43,7 +43,7 @@ function runField(bi, heroId, duelWinP, maxT) {
 }
 if (mode === 'all' || mode === 'field') {
   console.log('\n== Chiến trường chạy AUTO ở cấp đề xuất (tính cả ~70 giây mỗi trận đối kháng) ==');
-  for (const bi of [0, 1, 3, 4, 6, 9, 12, 14]) {
+  for (let bi = 0; bi < 15; bi++) {
     setHero('luubi', TQ.BATTLES[bi].lv, TQ.CB.REF_GEAR(bi));
     const { F, t, duels, minHp } = runField(bi, 'luubi', 0.75, 1500);
     const capd = F.outposts.filter(o => o.side === 'a' && !o.base).length;

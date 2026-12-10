@@ -9,7 +9,7 @@ TQ.UI = (function () {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const SCREENS = { title: 'sTitle', camp: 'sCamp', prep: 'sPrep', barracks: 'sBarracks', arena: 'sArena', help: 'sHelp', settings: 'sSettings', pause: 'sPause', result: 'sResult' };
   const TPL_IC = { wave: '☾', dash: '➤', spin: '✺', quake: '◎', rain: '⁂', upper: '⇑', fan: '⋔', buff: '✚', roar: '◉', tornado: '૭', pillar: '|||', beam: '═' };
-  let cur = 'title', prep = { bi: 0, hero: 'luubi', hard: false }, barTab = 'forge', barHero = null, arenaHero = null;
+  let cur = 'title', prep = { bi: 0, hero: 'luubi', hard: false }, barTab = 'forge', barHero = null, arenaHero = null, barFrom = 'title';
 
   function show(name) {
     cur = name;
@@ -45,7 +45,19 @@ TQ.UI = (function () {
   }
 
   /* ---------- Chiến dịch ---------- */
+  /* Có thể nâng cấp gì không (hiện chấm đỏ ở lối tắt Doanh trại) */
+  function canUpgrade() {
+    const C = TQ.CB, S = TQ.S, p = S.heroes[S.last] || S.heroes.luubi;
+    const costs = [];
+    if (p.wpn < C.WPN_MAX) costs.push(C.WPN_COST(p.wpn));
+    if (S.armor < C.ARM_MAX) costs.push(C.ARM_COST(S.armor));
+    if (S.horse < C.HORSE_MAX) costs.push(C.HORSE_COST(S.horse));
+    for (const t of TQ.TREASURES) if (!S.treasures.includes(t.id)) costs.push(t.cost);
+    return costs.some(c => S.gold >= c);
+  }
+  function openBarracks(from) { barFrom = from || 'title'; if (from === 'prep') barHero = prep.hero; show('barracks'); }
   function renderCamp() {
+    $('campBar').querySelector('.dot').classList.toggle('hide', !canUpgrade());
     const n = TQ.clearedCount();
     $('campList').innerHTML = TQ.BATTLES.map((B, i) => {
       const c = TQ.S.camp[i] || {}, lock = i > n, st = c.stars || 0;
@@ -53,7 +65,7 @@ TQ.UI = (function () {
       return `<button class="cb ${lock ? 'lock' : ''} ${i < 4 ? 'easy' : ''}" data-bi="${i}" ${lock ? 'disabled' : ''}>
         <span class="no">${i + 1}</span><b>${esc(B.name)}</b>
         <span class="st">${lock ? '🔒' : '★'.repeat(st) + '☆'.repeat(3 - st)}${c.hard ? '<em>Ác chiến ✓</em>' : `<em>Cấp ${B.lv}</em>`}</span>
-        <small>${esc(B.sub)} · ${esc(gens)}</small></button>`;
+        <small>${esc(TQ.FORMS[B.form].name)} · ${esc(gens)}</small></button>`;
     }).join('');
   }
   $('campList').addEventListener('click', e => { const b = e.target.closest('.cb'); if (!b || b.disabled) return; prep.bi = +b.dataset.bi; prep.hard = false; show('prep'); });
@@ -80,11 +92,38 @@ TQ.UI = (function () {
     const B = TQ.BATTLES[prep.bi], c = TQ.S.camp[prep.bi] || {};
     if (!TQ.heroUnlocked(TQ.HERO_BY_ID[prep.hero])) prep.hero = 'luubi';
     $('prepTitle').textContent = `Trận ${prep.bi + 1}: ${B.name}`;
-    $('prepStory').innerHTML = `${esc(B.story)}<br><span class="small">Phe địch: ${esc(TQ.FACTION[B.fac].name)} · Tướng: ${[...B.gens, B.boss].map(g => esc(TQ.GENERALS[g].name)).join(', ')} · Cấp đề xuất ${B.lv}${c.won ? ' · Đánh lại nhận 50% thưởng' : ''}</span>`;
+    $('prepStory').innerHTML = `${esc(B.story)}<br><b style="color:var(--gold)">Trận hình ${esc(TQ.FORMS[B.form].name)}</b> <span class="small">– ${esc(TQ.FORMS[B.form].desc)} Vị trí đồn và bản doanh thay đổi mỗi lần đánh.</span><br><span class="small">Phe địch: ${esc(TQ.FACTION[B.fac].name)} · Tướng: ${[...B.gens, B.boss].map(g => esc(TQ.GENERALS[g].name)).join(', ')} · Cấp đề xuất ${B.lv}${c.won ? ' · Đánh lại nhận 50% thưởng' : ''}</span>`;
     document.querySelectorAll('[data-diff]').forEach(b => { b.classList.toggle('on', +b.dataset.diff === (prep.hard ? 1 : 0)); if (b.dataset.diff === '1') { b.disabled = !c.won; b.title = c.won ? '' : 'Thắng trận ở mức Thường để mở'; } });
+    $('prepStory').innerHTML += '<div class="lootline">Chiến lợi phẩm: ' + [...B.gens, B.boss].map(g => { const L = TQ.LOOT[g], lv = TQ.S.loot[g]; return `${L.icon} ${esc(L.name)}${lv ? ' (cấp ' + lv + ')' : ' (chưa có)'}`; }).join(' · ') + '</div>';
     $('heroCards').innerHTML = heroCardsHTML(prep.hero, true);
     drawPortraits($('heroCards'));
+    renderQuickForge();
     renderSkillPick();
+  }
+  /* Rèn nhanh ngay trong màn hình chuẩn bị */
+  function renderQuickForge() {
+    const C = TQ.CB, S = TQ.S, h = TQ.HERO_BY_ID[prep.hero], p = S.heroes[prep.hero], st = TQ.heroStats(prep.hero);
+    const item = (key, ic, label, lv, max, cost, note) => `<div class="qi"><b>${ic} ${label} +${lv}${pips(lv, max)}</b><button class="btn" data-q="${key}" ${lv >= max || S.gold < cost ? 'disabled' : ''}>${lv >= max ? 'Tối đa' : '🪙 ' + TQ.fmt(cost)}</button><small>${note}</small></div>`;
+    $('quickForge').innerHTML = `<div class="qt"><span>Rèn nhanh · 🪙 ${TQ.fmt(S.gold)}</span><button class="btn sc" id="prepBar">⚒ Doanh trại ›</button></div>
+      ${item('wpn', '⚔️', 'Vũ khí ' + esc(h.name), p.wpn, C.WPN_MAX, C.WPN_COST(p.wpn), 'Công hiện tại ' + TQ.fmt(st.atk))}
+      ${item('arm', '🛡️', 'Giáp trận', S.armor, C.ARM_MAX, C.ARM_COST(S.armor), 'Máu ' + TQ.fmt(st.hp) + ' · Thủ ' + st.def)}
+      ${item('horse', '🐎', 'Chiến mã', S.horse, C.HORSE_MAX, C.HORSE_COST(S.horse), 'Chạy nhanh hơn ở chiến trường')}
+      <div class="qi" style="grid-column:1/-1"><small>Đang đeo: ${[...S.tEquip.map(id => { const t = TQ.TREASURES.find(x => x.id === id); return t.icon + ' ' + esc(t.name); }), ...S.lEquip.map(g => TQ.LOOT[g].icon + ' ' + esc(TQ.LOOT[g].name) + ' ' + S.loot[g])].join(' · ') || 'chưa có bảo vật'}</small></div>`;
+  }
+  $('quickForge').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.id === 'prepBar') { openBarracks('prep'); return; }
+    if (buy(b.dataset.q, prep.hero)) { TQ.save(); renderPrep(); }
+  });
+  /* mua nâng cấp, trả về true nếu thành công */
+  function buy(k, heroId) {
+    const C = TQ.CB, S = TQ.S, p = S.heroes[heroId];
+    let c = 0;
+    if (k === 'wpn' && p.wpn < C.WPN_MAX) { c = C.WPN_COST(p.wpn); if (S.gold < c) return false; S.gold -= c; p.wpn++; toast('Rèn thành công! Vũ khí +' + p.wpn); }
+    else if (k === 'arm' && S.armor < C.ARM_MAX) { c = C.ARM_COST(S.armor); if (S.gold < c) return false; S.gold -= c; S.armor++; toast('Giáp trận +' + S.armor); }
+    else if (k === 'horse' && S.horse < C.HORSE_MAX) { c = C.HORSE_COST(S.horse); if (S.gold < c) return false; S.gold -= c; S.horse++; toast('Chiến mã +' + S.horse); }
+    else return false;
+    TQ.Audio.play('coin'); return true;
   }
   function renderSkillPick() {
     const h = TQ.HERO_BY_ID[prep.hero], p = TQ.S.heroes[h.id];
@@ -111,6 +150,7 @@ TQ.UI = (function () {
   function pips(n, max) { let s = '<span class="pips">'; for (let i = 0; i < max; i++) s += `<i class="${i < n ? 'f' : ''}"></i>`; return s + '</span>'; }
   function renderBarracks() {
     document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === barTab));
+    $('barToBattle').classList.toggle('hide', barFrom !== 'prep');
     const C = TQ.CB, S = TQ.S, body = $('barBody');
     if (!barHero || !TQ.heroUnlocked(TQ.HERO_BY_ID[barHero])) barHero = S.last || 'luubi';
     if (barTab === 'forge') {
@@ -135,6 +175,14 @@ TQ.UI = (function () {
         const btn = !own ? `<button class="btn" data-tr="${t.id}" ${S.gold < t.cost ? 'disabled' : ''}>🪙 ${TQ.fmt(t.cost)}</button>` : `<button class="btn ${on ? 'main' : ''}" data-te="${t.id}">${on ? 'Đang đeo' : 'Đeo'}</button>`;
         return `<div class="urow"><span class="ic">${t.icon}</span><b>${esc(t.name)}</b>${btn}<small>${esc(t.desc)}</small></div>`;
       }).join('') + '</div>';
+    } else if (barTab === 'loot') {
+      const owned = Object.keys(S.loot).length;
+      body.innerHTML = `<p class="small">Mỗi tướng địch rơi một món riêng khi bị hạ lần đầu. Hạ lại tướng đó có ${Math.round(C.LOOT_UP_CHANCE * 100)}% nâng đồ lên cấp kế (tối đa 3, mỗi cấp +${C.LOOT_LV_BONUS * 100}% hiệu quả). Đấu trường cũng có thể rơi đồ. Đeo tối đa ${C.LOOT_SLOTS} món. Đã có ${owned}/20.</p><div class="rows">` + Object.entries(TQ.LOOT).map(([gid, L]) => {
+        const lv = S.loot[gid] || 0, on = S.lEquip.includes(gid), src = TQ.GENERALS[gid].name;
+        const bi = TQ.BATTLES.findIndex(B => B.boss === gid || B.gens.includes(gid));
+        if (!lv) return `<div class="urow lk"><span class="ic">❔</span><b>${esc(L.name)}</b><span class="small">Chưa có</span><small>Rơi từ ${esc(src)} (trận ${bi + 1}) · ${esc(TQ.fxDesc(L.fx))}</small></div>`;
+        return `<div class="urow"><span class="ic">${L.icon}</span><b>${esc(L.name)}<span class="lvtag">Cấp ${lv}</span></b><button class="btn ${on ? 'main' : ''}" data-le="${gid}">${on ? 'Đang đeo' : 'Đeo'}</button><small>${esc(TQ.fxDesc(L.fx, TQ.lootMult(lv)))} · từ ${esc(src)}</small></div>`;
+      }).join('') + '</div>';
     } else {
       body.innerHTML = '<div class="rows">' + TQ.HEROES.map(h => {
         const ok = TQ.heroUnlocked(h), p = S.heroes[h.id];
@@ -151,13 +199,8 @@ TQ.UI = (function () {
     const C = TQ.CB, S = TQ.S;
     const hc = e.target.closest('.hc'); if (hc && !hc.disabled) { barHero = hc.dataset.h; renderBarracks(); return; }
     const b = e.target.closest('button'); if (!b || b.disabled) return;
-    if (b.dataset.buy) {
-      const p = S.heroes[barHero];
-      if (b.dataset.buy === 'wpn') { const c = C.WPN_COST(p.wpn); if (S.gold >= c) { S.gold -= c; p.wpn++; toast('Rèn thành công! Vũ khí +' + p.wpn); } }
-      if (b.dataset.buy === 'arm') { const c = C.ARM_COST(S.armor); if (S.gold >= c) { S.gold -= c; S.armor++; toast('Giáp trận +' + S.armor); } }
-      if (b.dataset.buy === 'horse') { const c = C.HORSE_COST(S.horse); if (S.gold >= c) { S.gold -= c; S.horse++; toast('Chiến mã +' + S.horse); } }
-      TQ.Audio.play('coin');
-    }
+    if (b.dataset.buy) buy(b.dataset.buy, barHero);
+    if (b.dataset.le) { const id = b.dataset.le, k = S.lEquip.indexOf(id); if (k >= 0) S.lEquip.splice(k, 1); else { if (S.lEquip.length >= C.LOOT_SLOTS) S.lEquip.shift(); S.lEquip.push(id); } TQ.Audio.play('ui'); }
     if (b.dataset.tr) { const t = TQ.TREASURES.find(x => x.id === b.dataset.tr); if (S.gold >= t.cost) { S.gold -= t.cost; S.treasures.push(t.id); if (S.tEquip.length < C.TREASURE_SLOTS) S.tEquip.push(t.id); toast('Có được ' + t.name); TQ.Audio.play('coin'); } }
     if (b.dataset.te) { const id = b.dataset.te, k = S.tEquip.indexOf(id); if (k >= 0) S.tEquip.splice(k, 1); else { if (S.tEquip.length >= C.TREASURE_SLOTS) S.tEquip.shift(); S.tEquip.push(id); } TQ.Audio.play('ui'); }
     TQ.save(); renderBarracks();
@@ -185,9 +228,12 @@ TQ.UI = (function () {
   $('resetYes').onclick = () => { TQ.S = TQ.newSave(); TQ.ensureHeroes(); TQ.save(); toast('Đã xoá tiến trình'); show('title'); };
 
   /* điều hướng chung */
-  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { TQ.Audio.init(); show(b.dataset.go); }));
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { TQ.Audio.init(); if (b.dataset.go === 'barracks') openBarracks('title'); else show(b.dataset.go); }));
+  $('campBar').addEventListener('click', () => openBarracks('camp'));
+  $('barBack').addEventListener('click', () => show(barFrom));
+  $('barToBattle').addEventListener('click', () => show('prep'));
 
-  return { show, toast, esc, get cur() { return cur; }, renderTitle };
+  return { show, toast, esc, get cur() { return cur; }, renderTitle, openBarracks };
 })();
 
 /* Tướng địch đã gặp (để mở đấu trường) */

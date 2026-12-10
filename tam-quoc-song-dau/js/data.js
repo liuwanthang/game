@@ -346,48 +346,48 @@ TQ.FACTION_SOLDIERS = {
    outposts: số đồn địch · story: lời dẫn
    --------------------------------------------------------------------- */
 TQ.BATTLES = [
-  { name: 'Trác Quận', sub: 'Khăn Vàng nổi dậy', theme: 'plain', fac: 'khan', gens: [], boss: 'trinhvienchi', outposts: 2, lv: 1,
+  { name: 'Trác Quận', sub: 'Khăn Vàng nổi dậy', theme: 'plain', fac: 'khan', gens: [], boss: 'trinhvienchi', outposts: 2, lv: 1, form: 'nhatTu',
     story: 'Năm 184, giặc Khăn Vàng nổi lên khắp nơi. Ba anh em vừa kết nghĩa vườn đào lần đầu ra trận.' },
-  { name: 'Quảng Tông', sub: 'Diệt anh em họ Trương', theme: 'plain', fac: 'khan', gens: ['truongbao'], boss: 'truonggiac', outposts: 3, lv: 3,
+  { name: 'Quảng Tông', sub: 'Diệt anh em họ Trương', theme: 'plain', fac: 'khan', gens: ['truongbao'], boss: 'truonggiac', outposts: 3, lv: 3, form: 'hacDuc',
     story: 'Trương Giác tự xưng Thiên Công Tướng Quân, dùng yêu thuật gọi sét. Hãy phá trận pháp của hắn.' },
-  { name: 'Tỵ Thuỷ Quan', sub: 'Chư hầu thảo Đổng', theme: 'pass', fac: 'dong', gens: [], boss: 'hoahung', outposts: 3, lv: 5,
+  { name: 'Tỵ Thuỷ Quan', sub: 'Chư hầu thảo Đổng', theme: 'pass', fac: 'dong', gens: [], boss: 'hoahung', outposts: 3, lv: 5, form: 'truongXa',
     story: 'Hoa Hùng đã chém nhiều tướng chư hầu. Quan Vũ xin ra trận khi chén rượu còn ấm.' },
-  { name: 'Hổ Lao Quan', sub: 'Ba anh em đánh Lữ Bố', theme: 'pass', fac: 'dong', gens: [], boss: 'lubo', outposts: 3, lv: 7,
+  { name: 'Hổ Lao Quan', sub: 'Ba anh em đánh Lữ Bố', theme: 'pass', fac: 'dong', gens: [], boss: 'lubo', outposts: 3, lv: 7, form: 'phongThi',
     story: '"Người có Lữ Bố, ngựa có Xích Thố". Hắn mạnh hơn bất kỳ ai bạn từng gặp — hãy cẩn thận.' },
-  { name: 'Mi Ổ', sub: 'Thành luỹ của bạo chúa', theme: 'city', fac: 'dong', gens: ['lubo'], boss: 'dongtrac', outposts: 4, lv: 9,
+  { name: 'Mi Ổ', sub: 'Thành luỹ của bạo chúa', theme: 'city', fac: 'dong', gens: ['lubo'], boss: 'dongtrac', outposts: 4, lv: 9, form: 'thanhTri',
     story: 'Đổng Trác rút về thành Mi Ổ kiên cố. Từ đây chiến trận sẽ khốc liệt hơn nhiều.' },
-  { name: 'Hạ Bì', sub: 'Lữ Bố mạt lộ', theme: 'river', fac: 'dong', gens: ['truonglieu'], boss: 'lubo', outposts: 4, lv: 11,
+  { name: 'Hạ Bì', sub: 'Lữ Bố mạt lộ', theme: 'river', fac: 'dong', gens: ['truonglieu'], boss: 'lubo', outposts: 4, lv: 11, form: 'thuyYem',
     story: 'Nước sông bao vây Hạ Bì. Lữ Bố dốc toàn lực cho trận chiến cuối cùng.' },
-  { name: 'Bạch Mã', sub: 'Chém Nhan Lương, giết Văn Xú', theme: 'desert', fac: 'vien', gens: ['nhanluong'], boss: 'vanxu', outposts: 4, lv: 13,
+  { name: 'Bạch Mã', sub: 'Chém Nhan Lương, giết Văn Xú', theme: 'desert', fac: 'vien', gens: ['nhanluong'], boss: 'vanxu', outposts: 4, lv: 13, form: 'hacDuc',
     story: 'Quân Viên Thiệu đông như kiến. Hai mãnh tướng Hà Bắc chặn đường.' },
-  { name: 'Qua Ngũ Quan', sub: 'Đơn đao phó hội', theme: 'pass', fac: 'nguy', gens: [], boss: 'hahaudon', outposts: 5, lv: 15,
+  { name: 'Qua Ngũ Quan', sub: 'Đơn đao phó hội', theme: 'pass', fac: 'nguy', gens: [], boss: 'hahaudon', outposts: 5, lv: 15, form: 'nguQuan',
     story: 'Vượt năm cửa ải về với anh trai. Hạ Hầu Đôn đuổi theo chặn đường.' },
-  { name: 'Tân Dã', sub: 'Hoả thiêu Tân Dã', theme: 'forest', fac: 'nguy', gens: ['dienvi'], boss: 'taonhan', outposts: 4, lv: 17,
+  { name: 'Tân Dã', sub: 'Hoả thiêu Tân Dã', theme: 'forest', fac: 'nguy', gens: ['dienvi'], boss: 'taonhan', outposts: 4, lv: 17, form: 'phucKich',
     story: 'Gia Cát Lượng vừa xuống núi. Dụ quân Tào vào thành rồi phóng hoả.' },
-  { name: 'Trường Bản', sub: 'Đơn kỵ cứu chúa', theme: 'plain', fac: 'nguy', gens: ['truonglieu'], boss: 'huchu', outposts: 5, lv: 19,
+  { name: 'Trường Bản', sub: 'Đơn kỵ cứu chúa', theme: 'plain', fac: 'nguy', gens: ['truonglieu'], boss: 'huchu', outposts: 5, lv: 19, form: 'cauDon',
     story: 'Trăm vạn quân Tào truy kích. Phải phá vây, giữ cầu Trường Bản.' },
-  { name: 'Nam Quận', sub: 'Tranh Kinh Châu', theme: 'river', fac: 'ngo', gens: ['camninh'], boss: 'chudu', outposts: 5, lv: 21,
+  { name: 'Nam Quận', sub: 'Tranh Kinh Châu', theme: 'river', fac: 'ngo', gens: ['camninh'], boss: 'chudu', outposts: 5, lv: 21, form: 'giangPhong',
     story: 'Sau Xích Bích, Đông Ngô muốn chiếm Kinh Châu. Chu Du đích thân cầm quân.' },
-  { name: 'Phàn Thành', sub: 'Thuỷ yêm thất quân', theme: 'river', fac: 'nguy', gens: ['taonhan'], boss: 'bangduc', outposts: 5, lv: 23,
+  { name: 'Phàn Thành', sub: 'Thuỷ yêm thất quân', theme: 'river', fac: 'nguy', gens: ['taonhan'], boss: 'bangduc', outposts: 5, lv: 23, form: 'thanhHao',
     story: 'Mưa lũ dâng cao. Bàng Đức khiêng quan tài ra trận, quyết tử với Quan Vũ.' },
-  { name: 'Định Quân Sơn', sub: 'Lão tướng lập công', theme: 'mountain', fac: 'nguy', gens: ['hahaudon'], boss: 'hahauuyen', outposts: 5, lv: 26,
+  { name: 'Định Quân Sơn', sub: 'Lão tướng lập công', theme: 'mountain', fac: 'nguy', gens: ['hahaudon'], boss: 'hahauuyen', outposts: 5, lv: 26, form: 'sonDinh',
     story: 'Chiếm lấy núi cao, chờ thời cơ đổ xuống chém Hạ Hầu Uyên.' },
-  { name: 'Di Lăng', sub: 'Lửa thiêu liên doanh', theme: 'forest', fac: 'ngo', gens: ['camninh', 'chudu'], boss: 'luctot', outposts: 6, lv: 28,
+  { name: 'Di Lăng', sub: 'Lửa thiêu liên doanh', theme: 'forest', fac: 'ngo', gens: ['camninh', 'chudu'], boss: 'luctot', outposts: 6, lv: 28, form: 'lienDoanh',
     story: 'Báo thù cho Quan Vũ. Nhưng Lục Tốn trẻ tuổi đã chuẩn bị sẵn biển lửa.' },
-  { name: 'Hán Trung', sub: 'Trận quyết chiến', theme: 'snow', fac: 'nguy', gens: ['tumay', 'huchu'], boss: 'taothao', outposts: 6, lv: 30,
+  { name: 'Hán Trung', sub: 'Trận quyết chiến', theme: 'snow', fac: 'nguy', gens: ['tumay', 'huchu'], boss: 'taothao', outposts: 6, lv: 30, form: 'batQuai',
     story: 'Tào Tháo dẫn toàn quân đến Hán Trung. Thắng trận này, thiên hạ chia ba.' },
 ];
 
 /* Kiểu bản đồ: màu nền + vật trang trí */
 TQ.THEMES = {
-  plain:    { name: 'Bình nguyên', g1: '#5f7f3a', g2: '#557535', g3: '#6a8a42', deco: ['tree', 'rock', 'bush'], sky: ['#9ec8e8', '#e8d8a8'], hill: '#4a6a3a' },
-  pass:     { name: 'Cửa ải', g1: '#7a6a52', g2: '#6f604a', g3: '#86765c', deco: ['rock', 'rock', 'tree'], sky: ['#c8b8a0', '#f0d8a0'], hill: '#5a4a3a' },
-  city:     { name: 'Thành trì', g1: '#6a6a70', g2: '#626268', g3: '#74747a', deco: ['lantern', 'rock', 'tree'], sky: ['#3a2a4a', '#a04a3a'], hill: '#2a2030' },
-  river:    { name: 'Sông nước', g1: '#4f7a5a', g2: '#467252', g3: '#5a8564', deco: ['reed', 'tree', 'rock'], sky: ['#7ab0d0', '#d0e0e8'], hill: '#3a5a50', water: true },
-  desert:   { name: 'Hoàng thổ', g1: '#b89a5a', g2: '#ad9052', g3: '#c4a666', deco: ['rock', 'bush'], sky: ['#e8b070', '#f8e0a8'], hill: '#8a6a3a' },
-  forest:   { name: 'Rừng rậm', g1: '#3f6a32', g2: '#37602c', g3: '#48753a', deco: ['tree', 'tree', 'bush'], sky: ['#2a3a2a', '#c86a2a'], hill: '#223a22' },
-  mountain: { name: 'Núi cao', g1: '#6a7262', g2: '#606858', g3: '#767e6c', deco: ['rock', 'tree', 'rock'], sky: ['#8aa0b8', '#e0e8f0'], hill: '#4a5262' },
-  snow:     { name: 'Tuyết trắng', g1: '#d8e0e8', g2: '#cdd6e0', g3: '#e4eaf0', deco: ['pine', 'rock'], sky: ['#6a7a9a', '#c8d4e4'], hill: '#8a9ab0' },
+  plain:    { amb: 'leaf', name: 'Bình nguyên', g1: '#5f7f3a', g2: '#557535', g3: '#6a8a42', deco: ['tree', 'rock', 'bush'], sky: ['#9ec8e8', '#e8d8a8'], hill: '#4a6a3a' },
+  pass:     { amb: 'dust', name: 'Cửa ải', g1: '#7a6a52', g2: '#6f604a', g3: '#86765c', deco: ['rock', 'rock', 'tree'], sky: ['#c8b8a0', '#f0d8a0'], hill: '#5a4a3a' },
+  city:     { amb: 'night', name: 'Thành trì', g1: '#6a6a70', g2: '#626268', g3: '#74747a', deco: ['lantern', 'rock', 'tree'], sky: ['#3a2a4a', '#a04a3a'], hill: '#2a2030' },
+  river:    { amb: 'rain', name: 'Sông nước', g1: '#4f7a5a', g2: '#467252', g3: '#5a8564', deco: ['reed', 'tree', 'rock'], sky: ['#7ab0d0', '#d0e0e8'], hill: '#3a5a50', water: true },
+  desert:   { amb: 'dust', name: 'Hoàng thổ', g1: '#b89a5a', g2: '#ad9052', g3: '#c4a666', deco: ['rock', 'bush'], sky: ['#e8b070', '#f8e0a8'], hill: '#8a6a3a' },
+  forest:   { amb: 'ember', name: 'Rừng rậm', g1: '#3f6a32', g2: '#37602c', g3: '#48753a', deco: ['tree', 'tree', 'bush'], sky: ['#2a3a2a', '#c86a2a'], hill: '#223a22' },
+  mountain: { amb: 'cloud', name: 'Núi cao', g1: '#6a7262', g2: '#606858', g3: '#767e6c', deco: ['rock', 'tree', 'rock'], sky: ['#8aa0b8', '#e0e8f0'], hill: '#4a5262' },
+  snow:     { amb: 'snow', name: 'Tuyết trắng', g1: '#d8e0e8', g2: '#cdd6e0', g3: '#e4eaf0', deco: ['pine', 'rock'], sky: ['#6a7a9a', '#c8d4e4'], hill: '#8a9ab0' },
 };
 
 /* ---------------------------------------------------------------------
@@ -403,6 +403,38 @@ TQ.TREASURES = [
   { id: 'lenhbai', name: 'Lệnh Bài Tướng Quân', icon: '🏅', cost: 700, desc: '+30% vàng nhận được.', fx: { gold: 0.3 } },
   { id: 'linhdan', name: 'Linh Đơn', icon: '🔮', cost: 1200, desc: 'Vào đối kháng với sẵn 50% nộ.', fx: { startRage: 50 } },
 ];
+
+/* ---------------------------------------------------------------------
+   CHIẾN LỢI PHẨM RIÊNG CỦA 20 TƯỚNG ĐỊCH
+   Hạ tướng lần đầu chắc chắn rơi đồ. Hạ lại tướng đó có cơ hội nâng đồ lên cấp 2, 3
+   (TQ.CB.LOOT_UP_CHANCE). Mỗi cấp tăng hiệu quả thêm TQ.CB.LOOT_LV_BONUS.
+   fx: dmg (sát thương), hp (máu), tough (giảm sát thương nhận), crit, cdr (giảm hồi chiêu),
+       rage (nộ nhanh), spd (tốc chạy), gold, xp, startRage, ultDmg (sát thương Vô Song), regen
+   --------------------------------------------------------------------- */
+TQ.LOOT = {
+  trinhvienchi: { name: 'Khăn Vàng Hộ Mệnh', icon: '🎗️', fx: { hp: 0.08 } },
+  truongbao:    { name: 'Phù Chú Yêu Thuật', icon: '📿', fx: { cdr: 0.08 } },
+  truonggiac:   { name: 'Thái Bình Yếu Thuật', icon: '📘', fx: { rage: 0.2 } },
+  hoahung:      { name: 'Đại Phủ Hoa Hùng', icon: '🪓', fx: { dmg: 0.07 } },
+  lubo:         { name: 'Xích Thố', icon: '🐎', fx: { spd: 0.15, dmg: 0.05 } },
+  dongtrac:     { name: 'Kho Vàng Mi Ổ', icon: '💰', fx: { gold: 0.3 } },
+  truonglieu:   { name: 'Lệnh Kỳ Liêu Lai', icon: '🚩', fx: { startRage: 25 } },
+  nhanluong:    { name: 'Đao Hà Bắc', icon: '🗡️', fx: { crit: 0.07 } },
+  vanxu:        { name: 'Thiết Thương Văn Xú', icon: '🔱', fx: { dmg: 0.05, crit: 0.04 } },
+  hahaudon:     { name: 'Mắt Ưng Độc Nhãn', icon: '👁️', fx: { crit: 0.09 } },
+  dienvi:       { name: 'Song Kích Ác Lai', icon: '⚔️', fx: { tough: 0.08, dmg: 0.04 } },
+  taonhan:      { name: 'Thiết Thuẫn Kim Toả', icon: '🛡️', fx: { tough: 0.11 } },
+  huchu:        { name: 'Giáp Trần Hổ Si', icon: '💪', fx: { hp: 0.12 } },
+  hahauuyen:    { name: 'Cung Thần Tốc', icon: '🏹', fx: { spd: 0.12, cdr: 0.05 } },
+  chudu:        { name: 'Cầm Chu Lang', icon: '🎼', fx: { rage: 0.25 } },
+  camninh:      { name: 'Chuông Cẩm Phàm', icon: '🔔', fx: { xp: 0.25 } },
+  bangduc:      { name: 'Quan Tài Bàng Đức', icon: '⚰️', fx: { dmg: 0.14, hp: -0.06 } },
+  luctot:       { name: 'Hoả Thư Liên Doanh', icon: '🔥', fx: { ultDmg: 0.3 } },
+  tumay:        { name: 'Lang Cố Ẩn Nhẫn', icon: '🐺', fx: { regen: 1, cdr: 0.06 } },
+  taothao:      { name: 'Ỷ Thiên Kiếm', icon: '⚜️', fx: { dmg: 0.1, crit: 0.05 } },
+};
+/* Mô tả hiệu ứng đồ (dùng cho giao diện) */
+TQ.FX_TEXT = { dmg: 'sát thương', hp: 'máu', tough: 'giảm sát thương nhận', crit: 'chí mạng', cdr: 'giảm hồi chiêu', rage: 'nộ nhanh', spd: 'tốc chạy', gold: 'vàng', xp: 'kinh nghiệm', startRage: 'nộ khi vào đối kháng', ultDmg: 'sát thương Vô Song', regen: 'hồi máu chậm' };
 
 /* Bảng tra nhanh */
 TQ.HERO_BY_ID = {};

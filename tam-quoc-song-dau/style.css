@@ -169,3 +169,16 @@ header .gold { margin-left: auto; color: var(--gold2); font-weight: 800; white-s
 
 #toast { position: fixed; left: 50%; bottom: 24%; transform: translateX(-50%); background: #000d; border: 1px solid var(--gold); padding: 10px 16px; border-radius: 12px; font-weight: 700; color: var(--gold2); z-index: 20; text-align: center; max-width: 90vw; }
 #rotateHint { position: fixed; left: 50%; top: 50%; transform: translate(-50%, 80px); background: #000c; padding: 6px 12px; border-radius: 10px; font-size: 12px; color: var(--mute); pointer-events: none; }
+
+/* lối tắt doanh trại, rèn nhanh, chiến lợi phẩm */
+.btn.sc { min-height: 40px; padding: 6px 12px; font-size: 13px; position: relative; white-space: nowrap; }
+header .gold + .btn.sc { margin-left: 0; }
+.dot { position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border-radius: 50%; background: #ff4a3a; border: 2px solid var(--panel); }
+.qf { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px; margin-top: 10px; padding: 10px; border-radius: 14px; background: #0003; border: 1px dashed #6a4a2a; }
+.qf .qt { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 8px; font: 600 15px var(--head); color: var(--gold); }
+.qf .qi { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; font-size: 13px; }
+.qf .qi small { color: var(--mute); font-size: 11px; }
+.qf .qi .btn { grid-row: span 2; min-height: 36px; padding: 4px 10px; font-size: 12px; white-space: nowrap; }
+.urow.lk { opacity: .5; }
+.urow .lvtag { color: #ffb0f0; font-size: 12px; margin-left: 6px; }
+.lootline { margin-top: 6px; font-size: 13px; color: #ffc8f4; }

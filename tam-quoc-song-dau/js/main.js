@@ -130,7 +130,7 @@ TQ.Main = (function () {
     TQ.Audio.init();
     const pool = TQ.metGenerals();
     const order = []; for (let i = 0; i < TQ.CB.ARENA_FIGHTS; i++) order.push(pool[Math.floor(Math.random() * pool.length)]);
-    ctx = { kind: 'arena', heroId, i: 0, order, gold: 0, xp: 0 };
+    ctx = { kind: 'arena', heroId, i: 0, order, gold: 0, xp: 0, loot: [] };
     nextArena();
   }
   function nextArena() {
@@ -146,6 +146,7 @@ TQ.Main = (function () {
   function afterDuel() {
     const res = D.done; D = null;
     if (res.won) { TQ.S.stats.gens++; if (res.finisher) TQ.S.stats.finishers++; }
+    TQ.save();
     if (ctx.kind === 'camp') {
       TQ.Field.duelDone(F, ctx.gen, res.won, res.finisher);
       enterField();
@@ -153,7 +154,9 @@ TQ.Main = (function () {
     } else {
       if (res.won) {
         const i = ctx.i, gold = Math.round(TQ.CB.ARENA_GOLD(i) * (1 + TQ.tfx('gold'))), xp = Math.round((60 + i * 30) * (1 + TQ.S.heroes[ctx.heroId].lv * 0.12));
-        ctx.gold += gold + (res.finisher ? 20 : 0); ctx.xp += xp; ctx.i++;
+        ctx.gold += gold + (res.finisher ? 20 : 0); ctx.xp += xp;
+        const lt = TQ.awardLoot(ctx.order[ctx.i], TQ.CB.ARENA_LOOT_CHANCE); if (lt) { ctx.loot.push(lt); TQ.save(); TQ.UI.toast(`${lt.icon} Chiến lợi phẩm: ${lt.name}${lt.isNew ? '' : ' cấp ' + lt.lv}`, 2400); }
+        ctx.i++;
         if (ctx.i >= TQ.CB.ARENA_FIGHTS) return endArena(true);
         nextArena();
       } else endArena(false);
@@ -162,11 +165,12 @@ TQ.Main = (function () {
   function endArena(all) {
     mode = 'menu'; hideGame();
     const S = TQ.S, wins = ctx.i;
+    ctx.xp = Math.round(ctx.xp * (1 + TQ.tfx('xp')));
     S.gold += ctx.gold; const ups = TQ.giveXPAll(ctx.heroId, ctx.xp);
     const rec = wins > S.arenaBest; if (rec) S.arenaBest = wins;
     TQ.save();
     showResult(all ? 'Vô địch đấu trường!' : 'Đấu trường kết thúc', Math.min(3, Math.floor(wins / 3)), [
-      ['Trận thắng', wins + '/' + TQ.CB.ARENA_FIGHTS + (rec ? ' (kỷ lục mới!)' : '')], ['Vàng', '+' + TQ.fmt(ctx.gold)], ['Kinh nghiệm', '+' + TQ.fmt(ctx.xp) + (ups ? ` · lên ${ups} cấp!` : '')]], [], 'arena');
+      ['Trận thắng', wins + '/' + TQ.CB.ARENA_FIGHTS + (rec ? ' (kỷ lục mới!)' : '')], ['Vàng', '+' + TQ.fmt(ctx.gold)], ['Kinh nghiệm', '+' + TQ.fmt(ctx.xp) + (ups ? ` · lên ${ups} cấp!` : '')]], ctx.loot.map(l => `${l.icon} Chiến lợi phẩm: ${l.name}${l.isNew ? ' (mới)' : ' lên cấp ' + l.lv}`), 'arena');
   }
   function finishBattle() {
     const C = TQ.CB, S = TQ.S, bi = F.bi, win = F.result === 'win', prev = S.camp[bi] || {};
@@ -175,7 +179,7 @@ TQ.Main = (function () {
     const stars = win ? 1 + (F.ko >= koNeed ? 1 : 0) + (F.lostDuels === 0 ? 1 : 0) : 0;
     let xp = F.xp * (win ? 1 : 0.5), gold = F.gold * (win ? 1 : 0.5);
     if (win) { xp += (C.XP_WIN_BASE + C.XP_WIN_PER_BATTLE * bi) * rep * hm; gold += (C.GOLD_WIN_BASE + C.GOLD_WIN_PER_BATTLE * bi) * rep * hm; }
-    gold = Math.round(gold * (1 + TQ.tfx('gold'))); xp = Math.round(xp);
+    gold = Math.round(gold * (1 + TQ.tfx('gold'))); xp = Math.round(xp * (1 + TQ.tfx('xp')));
     const lv0 = S.heroes[F.P.id].lv;
     const ups = TQ.giveXPAll(F.P.id, xp);
     S.gold += gold; S.stats.ko += F.ko; S.stats.playSec += Math.round(F.time);
@@ -184,6 +188,7 @@ TQ.Main = (function () {
     TQ.save();
     const unlockSkill = TQ.CB.SKILL_UNLOCK_LV.map((l, i) => l > lv0 && l <= S.heroes[F.P.id].lv ? TQ.HERO_BY_ID[F.P.id].skills[i].name : null).filter(Boolean);
     const notes = [];
+    for (const l of F.loot) notes.push(`${l.icon} Chiến lợi phẩm: ${l.name}${l.isNew ? ' (mới – đã tự đeo nếu còn chỗ)' : ' lên cấp ' + l.lv}`);
     if (ups) notes.push(`${F.P.h.name} lên cấp ${S.heroes[F.P.id].lv}!`);
     if (unlockSkill.length) notes.push('Chiêu mới: ' + unlockSkill.join(', '));
     newHeroes.forEach(h => notes.push(`Tướng mới gia nhập: ${h.name} (cấp ${S.heroes[h.id].lv})`));
@@ -201,6 +206,7 @@ TQ.Main = (function () {
     $('resStars').innerHTML = [0, 1, 2].map(i => `<span class="${i < stars ? 'on' : ''}">★</span>`).join('');
     $('resBody').innerHTML = rows.map(r => `<div class="rl"><span>${TQ.UI.esc(r[0])}</span><b>${TQ.UI.esc(r[1])}</b></div>`).join('') + notes.map(n => `<div class="new">${TQ.UI.esc(n)}</div>`).join('');
     $('resNext').onclick = () => TQ.UI.show(back);
+    $('resBar').onclick = () => TQ.UI.openBarracks(back);
   }
   const fmtT = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   function hideGame() { $('hud').classList.add('hide'); $('pad').classList.add('hide'); $('duelPause').classList.add('hide'); TQ.Audio.musicOn = false; }
