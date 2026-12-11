@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101316">
-<meta name="description" content="Tuyển tập game chơi ngay trên trình duyệt, không cần cài đặt.">
-<title>Trò Chơi</title>
+<meta name="description" content="Game HTML5 tiếng Việt miễn phí: game cho bé, nhập vai, chiến thuật, đua xe, nông trại… Chơi ngay trên trình duyệt điện thoại và máy tính, không cần cài đặt, không quảng cáo.">
+<title>Trò Chơi – Game Việt chơi ngay trên trình duyệt</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,6 +49,24 @@ h1{margin:0;font:700 clamp(42px,9vw,76px)/1 "Oswald",sans-serif;letter-spacing:.
   color:var(--muted);font:600 14px/1 "Be Vietnam Pro",system-ui,sans-serif;cursor:pointer;
 }
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+
+.grid > li{position:relative}
+.share{
+  position:absolute;top:10px;right:10px;z-index:3;display:grid;place-items:center;
+  width:38px;height:38px;border-radius:999px;border:1px solid #ffffff2e;cursor:pointer;
+  background:#101316b3;color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  transition:background .15s ease,transform .15s ease;
+}
+.grid > li:hover > .share{transform:translateY(-4px)}
+.grid > li > .share:hover,.share:focus-visible{background:var(--accent);color:#14181c;transform:translateY(-4px) scale(1.06)}
+.share:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.share svg{width:18px;height:18px}
+.toast{
+  position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));z-index:10;transform:translate(-50%,16px);
+  padding:10px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;
+  opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 
 .grid{
   display:grid;gap:clamp(16px,2.4vw,24px);
@@ -100,7 +118,7 @@ h1{margin:0;font:700 clamp(42px,9vw,76px)/1 "Oswald",sans-serif;letter-spacing:.
 
 footer{padding:56px 0 max(32px,env(safe-area-inset-bottom));text-align:center;color:#6f685e;font-size:13px}
 
-@media (prefers-reduced-motion:reduce){.card,.cover img{transition:none}.card:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){.card,.cover img,.share{transition:none}.card:hover,.grid > li:hover > .share{transform:none}}
 </style>
 </head>
 <body>
@@ -122,6 +140,7 @@ footer{padding:56px 0 max(32px,env(safe-area-inset-bottom));text-align:center;co
 </main>
 
 <footer class="wrap" id="foot"></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="games.js"></script>
 <script>
@@ -161,10 +180,44 @@ footer{padding:56px 0 max(32px,env(safe-area-inset-bottom));text-align:center;co
       body.append(tags);
     }
     a.append(cover, body);
-    li.append(a);
+    li.append(a, shareBtn(g));
     li._search = norm([g.title, g.description, ...(g.tags || [])].join(' '));
     li._tags = g.tags || [];
     return li;
+  }
+
+  // Nút chia sẻ trên từng thẻ: điện thoại mở bảng chia sẻ của máy (Zalo, Messenger…),
+  // máy tính thì chép link.
+  let toastTimer;
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg; t.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2200);
+  }
+  async function share(g) {
+    const url = new URL(g.url, location.href).href;
+    if (navigator.share) {
+      try { await navigator.share({ title: g.title, text: g.description, url }); } catch (e) {}
+      return;
+    }
+    let ok = false;
+    try { await navigator.clipboard.writeText(url); ok = true; } catch (e) {
+      // Trình duyệt cũ hoặc không cho dùng clipboard: chép bằng ô ẩn
+      const ta = el('textarea'); ta.value = url; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.append(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (e2) {}
+      ta.remove();
+    }
+    toast(ok ? 'Đã chép link ' + g.title : url);
+  }
+  function shareBtn(g) {
+    const b = el('button', 'share');
+    b.type = 'button';
+    b.title = 'Chia sẻ ' + g.title;
+    b.setAttribute('aria-label', b.title);
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
+    b.onclick = () => share(g);
+    return b;
   }
 
   function gen(g) {
@@ -189,16 +242,25 @@ footer{padding:56px 0 max(32px,env(safe-area-inset-bottom));text-align:center;co
   if (games.length < 4) return;
   $('tools').hidden = false;
   const allTags = [...new Set(games.flatMap((g) => g.tags || []))].sort((a, b) => a.localeCompare(b, 'vi'));
-  let tag = '';
+  // Link lọc sẵn theo thể loại, ví dụ game.endfa.vn/#tre-em chỉ hiện game cho bé
+  const tagSlug = (t) => norm(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const fromHash = () => { const h = decodeURIComponent(location.hash.slice(1)); return allTags.find((t) => tagSlug(t) === tagSlug(h)) || ''; };
+  let tag = fromHash();
   const chips = $('chips');
+  const press = () => chips.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c._tag === tag)));
   if (allTags.length) {
     ['', ...allTags].forEach((t) => {
       const b = el('button', 'chip', t || 'Tất cả');
       b.type = 'button';
-      b.setAttribute('aria-pressed', String(t === tag));
-      b.onclick = () => { tag = t; chips.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === b))); apply(); };
+      b._tag = t;
+      b.onclick = () => {
+        tag = t; press(); apply();
+        history.replaceState(null, '', t ? '#' + tagSlug(t) : location.pathname + location.search);
+      };
       chips.append(b);
     });
+    press();
+    addEventListener('hashchange', () => { tag = fromHash(); press(); apply(); });
   } else chips.remove();
 
   const q = $('q');
@@ -213,6 +275,7 @@ footer{padding:56px 0 max(32px,env(safe-area-inset-bottom));text-align:center;co
     empty.textContent = shown ? '' : 'Không tìm thấy game phù hợp.';
   }
   q.addEventListener('input', apply);
+  if (tag) apply();
 })();
 </script>
 </body>

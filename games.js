@@ -53,17 +53,17 @@ window.GAMES = [
     "cover": "game-xe-cong-truong/cover.jpg"
   },
   {
-    "slug": "mu-lite",
-    "url": "mu-lite/",
-    "title": "MU Lite",
-    "description": "Nhập vai hành động kiểu MU: 4 class, 8 map từ cấp 1 đến 400. Train quái, nhặt đồ, nâng cấp đồ lên +15, bật auto train, tiến trình tự lưu.",
+    "slug": "doi-canh-huyen-thoai",
+    "url": "doi-canh-huyen-thoai/",
+    "title": "Đôi Cánh Huyền Thoại",
+    "description": "Nhập vai hành động cày cấp kiểu ngày xưa: 4 class, 8 map từ cấp 1 đến 400. Train quái, săn đồ và cánh, nâng cấp đồ lên +15, bật auto train, tiến trình tự lưu.",
     "tags": [
       "Nhập vai",
       "Hành động"
     ],
     "icon": "🗡️",
     "color": "#14121c",
-    "cover": "mu-lite/cover.jpg"
+    "cover": "doi-canh-huyen-thoai/cover.jpg"
   },
   {
     "slug": "to-lua-truyen-ky",

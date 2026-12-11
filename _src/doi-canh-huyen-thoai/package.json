@@ -1,8 +1,8 @@
 {
-  "name": "mu-lite",
+  "name": "doi-canh-huyen-thoai",
   "version": "0.1.0",
   "private": true,
-  "description": "Game nhập vai hành động 2D kiểu MU, chạy trên trình duyệt",
+  "description": "Game nhập vai hành động 2D cày cấp kiểu ngày xưa, chạy trên trình duyệt",
   "scripts": {
     "build": "tsc -p . && node scripts/build.mjs",
     "single": "node scripts/single-file.mjs",

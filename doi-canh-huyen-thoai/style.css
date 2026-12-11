@@ -140,7 +140,7 @@ input[type=range] { width: 100%; }
 .screen { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
   background: radial-gradient(ellipse at center, #2a1f3c 0%, #0d0b14 75%); overflow-y: auto; padding: 20px 12px; }
 #screen-select > div { width: min(96vw, 560px); }
-.logo { text-align: center; font-size: 34px; font-weight: 800; letter-spacing: 2px; margin: 0;
+.logo { text-align: center; font-size: 34px; font-weight: 800; letter-spacing: 2px; margin: 0; line-height: 1.15;
   background: linear-gradient(#ffe9a8, #c98a1a); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .sub { text-align: center; color: #9e8fb8; margin: 4px 0 16px; }
 .slotcard { display: flex; align-items: center; gap: 10px; border: 1px solid #4a3d5e; border-radius: 12px; padding: 12px; margin: 8px 0; background: #17121fcc; }

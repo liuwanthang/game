@@ -6,7 +6,7 @@ Viết bằng JavaScript thuần + Canvas, **không dùng thư viện ngoài**. 
 
 ## Build và đưa lên web
 
-Đây là mã nguồn. Bản chơi được nằm ở thư mục `to-lua-truyen-ky/` của trang tổng hợp (cùng cấp với `mu-lite/`).
+Đây là mã nguồn. Bản chơi được nằm ở thư mục `to-lua-truyen-ky/` của trang tổng hợp (cùng cấp với `doi-canh-huyen-thoai/`).
 
 - Sau khi sửa code trong `src/`, chạy `node build.js --hub` (cần Node.js 18 trở lên). Lệnh này tạo `dist/index.html` rồi chép sang `../../to-lua-truyen-ky/index.html`.
 - Đẩy repo lên GitHub là Cloudflare Pages tự build lại trang tổng hợp. Game nằm ở `ten-mien/to-lua-truyen-ky/`.

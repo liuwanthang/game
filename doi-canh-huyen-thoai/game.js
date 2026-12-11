@@ -1,8 +1,7 @@
 (() => {
 "use strict";
-const BUILD_ID = "20261204143032";
+const BUILD_ID = "20261211080844";
 // ---- util.ts ----
-"use strict";
 const TAU = Math.PI * 2;
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 function rand(a, b) { return a + Math.random() * (b - a); }
@@ -63,7 +62,6 @@ function shade(hex, k) {
 }
 
 // ---- data.ts ----
-"use strict";
 const CLASSES = {
     warrior: {
         id: 'warrior', name: 'Chiến binh', color: '#e04848', weapon: 'sword',
@@ -261,7 +259,6 @@ function weaponAtk(ilvl) { return 6 + ilvl * 1.2 + ilvl * ilvl * 0.004; }
 function armorDef(ilvl) { return 2 + ilvl * 0.35 + ilvl * ilvl * 0.001; }
 
 // ---- state.ts ----
-"use strict";
 const G = {
     player: null,
     slot: -1,
@@ -295,7 +292,6 @@ function defaultAuto(cls) {
 }
 
 // ---- stats.ts ----
-"use strict";
 function plusMul(it) { return 1 + 0.04 * (it.plus || 0); }
 function itemAtk(it) {
     return it.slot === 'weapon' ? Math.round(weaponAtk(it.ilvl) * RARITY[it.rarity].mul * plusMul(it)) : 0;
@@ -487,7 +483,6 @@ function isUpgrade(it) {
 }
 
 // ---- items.ts ----
-"use strict";
 const BAG_SIZE = 48;
 function weaponTypeOf(cls) { return CLASSES[cls].weapon; }
 function rollRarity(ilvl, boss) {
@@ -761,7 +756,6 @@ function tryUpgrade(it) {
 }
 
 // ---- world.ts ----
-"use strict";
 const TILE = 32;
 const THEMES = {
     town: { base: '#8c8270', alt: '#a39882', detail: '#6e6556', grid: 'rgba(0,0,0,.18)', tall: ['lamp'], flat: ['pebble'], tallN: 0, flatN: 120 },
@@ -1074,7 +1068,6 @@ function enterMap(id, x, y) {
 }
 
 // ---- combat.ts ----
-"use strict";
 const PLAYER_SPEED = 165;
 const PICK_RADIUS = 30;
 function addText(x, y, text, color, size = 14) {
@@ -1791,7 +1784,6 @@ function updateMisc(dt) {
 }
 
 // ---- auto.ts ----
-"use strict";
 function teleCost(def) { return def.safe ? 0 : def.min * 5; }
 function setAuto(on) {
     const A = G.auto, p = G.player;
@@ -2034,7 +2026,6 @@ function autoShop() {
 }
 
 // ---- rift.ts ----
-"use strict";
 const RIFT_COOLDOWN_MIN = 15;
 const RIFT_TIME = 300;
 const RIFT_WAVES = 3;
@@ -2268,7 +2259,6 @@ function riftPanelHtml() {
 }
 
 // ---- save.ts ----
-"use strict";
 const SAVE_VERSION = 1;
 const SLOT_COUNT = 3;
 const DB_NAME = 'mu-lite';
@@ -2462,7 +2452,7 @@ async function requestPersist() {
 }
 function exportSave(data) {
     const json = JSON.stringify(data, null, 1);
-    const name = `mu-lite-${data.player.name}-cap${data.player.level}.json`.replace(/[^\w.\-À-ỹ]/g, '_');
+    const name = `doi-canh-${data.player.name}-cap${data.player.level}.json`.replace(/[^\w.\-À-ỹ]/g, '_');
     const showCopy = (why) => showModal(`<h3>Sao chép dữ liệu save</h3><p class="muted">${why}</p>
       <textarea id="savetext" readonly style="width:100%;height:150px;background:#0d0b14;color:#ddd;border:1px solid #6a5590;border-radius:8px">${escapeHtml(json)}</textarea>
       <div class="row"><button class="btn primary" data-m="copy">Sao chép</button><button class="btn" data-m="close">Đóng</button></div>`, (act) => {
@@ -2518,7 +2508,6 @@ function importSaveFile(file, slot, done) {
 }
 
 // ---- render.ts ----
-"use strict";
 let cv, ctx, dpr = 1, vw = 0, vh = 0;
 function initRender() {
     cv = document.getElementById('game');
@@ -3736,7 +3725,6 @@ function renderMinimap(dt) {
 }
 
 // ---- ui.ts ----
-"use strict";
 const $ = (id) => document.getElementById(id);
 function toast(msg, kind = '') {
     const box = $('toasts');
@@ -4256,7 +4244,7 @@ async function showSelect() {
     $('hud').classList.add('hidden');
     closePanel();
     $('screen-select').classList.remove('hidden');
-    $('screen-select').innerHTML = '<div><h1 class="logo">MU LITE</h1><p class="sub">Đang tải…</p></div>';
+    $('screen-select').innerHTML = '<div><h1 class="logo">ĐÔI CÁNH<br>HUYỀN THOẠI</h1><p class="sub">Đang tải…</p></div>';
     selectSaves = await listSlots();
     renderSelect();
 }
@@ -4270,7 +4258,7 @@ function renderSelect() {
       <div class="muted">${CLASSES[p.cls].name} · Cấp ${p.level} · ${mapById(p.mapId).name}</div></div>
       <button class="btn primary" data-sel="play" data-i="${i}">Chơi</button><button class="btn" data-sel="export" data-i="${i}">Xuất</button><button class="btn danger" data-sel="delete" data-i="${i}">Xóa</button></div>`;
     }).join('');
-    $('screen-select').innerHTML = `<div><h1 class="logo">MU LITE</h1><p class="sub">Train quái · Nhặt đồ · Nâng cấp +15</p>${cards}
+    $('screen-select').innerHTML = `<div><h1 class="logo">ĐÔI CÁNH<br>HUYỀN THOẠI</h1><p class="sub">Train quái · Nhặt đồ · Nâng cấp +15</p>${cards}
     <p class="muted" style="text-align:center">Dữ liệu lưu ngay trong trình duyệt này. Hãy xuất file save để chuyển sang máy khác.</p></div>`;
 }
 function gladiatorUnlocked() { return selectSaves.some((s) => s && s.player.level >= 150); }
@@ -4431,7 +4419,6 @@ function initUi() {
 }
 
 // ---- input.ts ----
-"use strict";
 const JOY_R = 55;
 let joyId = -1, joyX = 0, joyY = 0, mouseHeld = false;
 function tapWorld(sx, sy) {
@@ -4618,7 +4605,6 @@ function initInput() {
 }
 
 // ---- main.ts ----
-"use strict";
 let lastTs = 0;
 function step(dt) {
     G.time += dt;

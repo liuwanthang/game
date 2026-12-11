@@ -1,6 +1,7 @@
-# MU Lite
+# Đôi Cánh Huyền Thoại
 
-Game nhập vai hành động 2D kiểu MU, chạy trên trình duyệt (máy tính và điện thoại), không cần server.
+Tên cũ: MU Lite (đổi tháng 12/2026 để tránh trùng nhãn hiệu MU của Webzen; link /mu-lite/ tự chuyển sang /doi-canh-huyen-thoai/).
+Game nhập vai hành động 2D cày cấp kiểu ngày xưa, chạy trên trình duyệt (máy tính và điện thoại), không cần server.
 Viết bằng TypeScript, vẽ bằng Canvas 2D, không dùng thư viện ngoài.
 
 ## Tính năng bản 0.1
@@ -37,16 +38,16 @@ Thêm `?debug` vào URL để mở biến `window.__dbg` phục vụ kiểm th�
 
 ## Đưa lên trang tổng hợp game (thư mục Game)
 
-Mã nguồn nằm ở `Game/_src/mu-lite/`, bản build nằm ở `Game/mu-lite/` (thư mục game mà `node build.mjs` của trang tổng hợp đọc).
+Mã nguồn nằm ở `Game/_src/doi-canh-huyen-thoai/`, bản build nằm ở `Game/doi-canh-huyen-thoai/` (thư mục game mà `node build.mjs` của trang tổng hợp đọc).
 Cloudflare chỉ chạy `node build.mjs` của trang tổng hợp, không biên dịch TypeScript, nên sau khi sửa code:
 
 ```bash
-cd _src/mu-lite
+cd _src/doi-canh-huyen-thoai
 npm install        # lần đầu
-npm run hub        # build rồi chép bản build sang ../../mu-lite
+npm run hub        # build rồi chép bản build sang ../../doi-canh-huyen-thoai
 ```
 
-Sau đó commit và push cả `mu-lite/` lẫn `_src/mu-lite/` như các game khác.
+Sau đó commit và push cả `doi-canh-huyen-thoai/` lẫn `_src/doi-canh-huyen-thoai/` như các game khác.
 
 ## Cấu trúc
 

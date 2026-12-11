@@ -393,7 +393,7 @@ async function showSelect() {
   $('hud').classList.add('hidden');
   closePanel();
   $('screen-select').classList.remove('hidden');
-  $('screen-select').innerHTML = '<div><h1 class="logo">MU LITE</h1><p class="sub">Đang tải…</p></div>';
+  $('screen-select').innerHTML = '<div><h1 class="logo">ĐÔI CÁNH<br>HUYỀN THOẠI</h1><p class="sub">Đang tải…</p></div>';
   selectSaves = await listSlots();
   renderSelect();
 }
@@ -406,7 +406,7 @@ function renderSelect() {
       <div class="muted">${CLASSES[p.cls].name} · Cấp ${p.level} · ${mapById(p.mapId).name}</div></div>
       <button class="btn primary" data-sel="play" data-i="${i}">Chơi</button><button class="btn" data-sel="export" data-i="${i}">Xuất</button><button class="btn danger" data-sel="delete" data-i="${i}">Xóa</button></div>`;
   }).join('');
-  $('screen-select').innerHTML = `<div><h1 class="logo">MU LITE</h1><p class="sub">Train quái · Nhặt đồ · Nâng cấp +15</p>${cards}
+  $('screen-select').innerHTML = `<div><h1 class="logo">ĐÔI CÁNH<br>HUYỀN THOẠI</h1><p class="sub">Train quái · Nhặt đồ · Nâng cấp +15</p>${cards}
     <p class="muted" style="text-align:center">Dữ liệu lưu ngay trong trình duyệt này. Hãy xuất file save để chuyển sang máy khác.</p></div>`;
 }
 function gladiatorUnlocked(): boolean { return selectSaves.some((s) => s && s.player.level >= 150); }

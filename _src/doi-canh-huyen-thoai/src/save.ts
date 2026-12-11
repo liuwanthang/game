@@ -3,6 +3,7 @@
 
 const SAVE_VERSION = 1;
 const SLOT_COUNT = 3;
+// Giữ khoá 'mu-lite' (tên cũ của game) để người đã chơi không mất tiến trình.
 const DB_NAME = 'mu-lite';
 const DB_STORE = 'slots';
 
@@ -156,7 +157,7 @@ async function requestPersist() {
 
 function exportSave(data: SaveData) {
   const json = JSON.stringify(data, null, 1);
-  const name = `mu-lite-${data.player.name}-cap${data.player.level}.json`.replace(/[^\w.\-À-ỹ]/g, '_');
+  const name = `doi-canh-${data.player.name}-cap${data.player.level}.json`.replace(/[^\w.\-À-ỹ]/g, '_');
   const showCopy = (why: string) => showModal(`<h3>Sao chép dữ liệu save</h3><p class="muted">${why}</p>
       <textarea id="savetext" readonly style="width:100%;height:150px;background:#0d0b14;color:#ddd;border:1px solid #6a5590;border-radius:8px">${escapeHtml(json)}</textarea>
       <div class="row"><button class="btn primary" data-m="copy">Sao chép</button><button class="btn" data-m="close">Đóng</button></div>`, (act) => {
