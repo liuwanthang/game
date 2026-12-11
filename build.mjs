@@ -208,6 +208,21 @@ for (const g of all) {
   });
 }
 
+// Cloudflare Web Analytics: đếm lượt xem ẩn danh, không cookie, không dữ liệu cá nhân.
+// Token này công khai (vốn nằm trong HTML). Build với CF_BEACON_TOKEN= (rỗng) để tắt, ví dụ khi thử trên máy.
+const CF_BEACON_TOKEN = process.env.CF_BEACON_TOKEN ?? 'b1d323bf81124bf592733a2863f2ca80';
+function injectBeacon(file) {
+  if (!CF_BEACON_TOKEN || !fs.existsSync(file)) return;
+  let html = fs.readFileSync(file, 'utf8');
+  if (html.includes('static.cloudflareinsights.com/beacon')) return;
+  const tag = `<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "${attr(CF_BEACON_TOKEN)}"}'></script><!-- End Cloudflare Web Analytics -->\n`;
+  const end = html.toLowerCase().lastIndexOf('</body>');
+  html = end >= 0 ? html.slice(0, end) + tag + html.slice(end) : html + '\n' + tag;
+  fs.writeFileSync(file, html);
+}
+injectBeacon(path.join(OUT, 'index.html'));
+for (const g of all) injectBeacon(path.join(OUT, g.slug, 'index.html'));
+
 const sitemap = [`${SITE}/`, ...games.map((g) => `${SITE}/${g.url}`)];
 fs.writeFileSync(
   path.join(OUT, 'sitemap.xml'),

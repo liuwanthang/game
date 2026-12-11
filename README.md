@@ -83,7 +83,7 @@ Khi dán link lên Facebook, Zalo hay Messenger, các trang này lấy ảnh và
   Chỉ làm lại một game: `node _tools/make-og.mjs quan-pho-pho-co`. Muốn đổi nhãn cam trên ảnh thì thêm `"ogBadge": "Cho bé 7–12 tuổi"` vào `game.json`.
 - Build cũng tạo `sitemap.xml` và `robots.txt` (khi chưa có `robots.txt` riêng). Đổi tên miền bằng biến môi trường `SITE_URL`.
 - **Link lọc theo thể loại** để gửi cho từng nhóm người chơi: `/#tre-em`, `/#gia-dinh`, `/#nhap-vai`, `/#chien-thuat`… (tên thể loại viết không dấu, nối bằng `-`).
-- **Thống kê:** bật Cloudflare **Web Analytics** trong dự án Pages (Metrics → Web Analytics). Công cụ này không dùng cookie, nên hợp với game cho trẻ em.
+- **Thống kê:** `build.mjs` gắn mã Cloudflare **Web Analytics** vào trang chủ và mọi trang game (token ở biến `CF_BEACON_TOKEN`; build với `CF_BEACON_TOKEN=` để tắt khi thử trên máy). Công cụ này không dùng cookie, không thu thập dữ liệu cá nhân. Xem số liệu ở Cloudflare → Analytics & Logs → Web Analytics. Đừng bật thêm chế độ tự gắn (automatic setup) cho cùng tên miền, kẻo đếm lượt xem hai lần.
 
 ## Lưu ý
 
