@@ -406,7 +406,7 @@
   UI.huongDan = function (trongTran) {
     hien(`<div class="hop hop-giua"><h2>❓ Cách chơi</h2>
       <p>Bạn dẫn dắt đội bóng làng đá 7 người, leo từ <b>Hạng Xã</b> lên <b>Vô Địch Quốc Gia</b>. Mỗi mùa 14 vòng; top 2 lên hạng, 2 đội cuối xuống hạng. Xen giữa là <b>${VD.TEN_CUP}</b> đấu loại trực tiếp.</p>
-      <p class="goi-y">Nút bố trí hình thoi như tay cầm PES: <b>dưới</b> Chuyền · <b>trái</b> Sút · <b>trên</b> Chọc khe · <b>phải</b> Chuyền bổng. Bàn phím dùng I / J / K / L theo đúng hình thoi đó.</p>
+      <p class="goi-y">Nút bố trí hình thoi như tay cầm máy chơi game: <b>dưới</b> Chuyền · <b>trái</b> Sút · <b>trên</b> Chọc khe · <b>phải</b> Chuyền bổng. Bàn phím dùng I / J / K / L theo đúng hình thoi đó.</p>
       <table class="phim">
         <tr><th></th><th>Máy tính</th><th>Điện thoại</th><th>Tay cầm</th></tr>
         <tr><td>Di chuyển</td><td>Mũi tên / WASD</td><td>Kéo ở nửa trái</td><td>Cần trái</td></tr>

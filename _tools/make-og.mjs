@@ -7,6 +7,7 @@
 // Kết quả: <thư-mục-game>/og.jpg và og.jpg ở thư mục gốc. Commit các file này lên git;
 // build.mjs sẽ tự gắn thẻ og:image trỏ tới chúng.
 // Tuỳ chỉnh trong game.json:  "ogBadge": "Cho bé 7–12 tuổi"  (dòng nhãn màu cam trên ảnh)
+//                                "ogTitle": "Vô Địch\nBóng Đá Làng"  (chọn chỗ xuống dòng cho tên game)
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -37,6 +38,7 @@ function readGame(slug) {
     description: extra.description || '',
     tags: extra.tags || [],
     badge: extra.ogBadge,
+    ogTitle: extra.ogTitle,
     color: extra.color || '#101316',
     hidden: extra.hidden === true,
     order: Number.isFinite(extra.order) ? extra.order : 1e9,
@@ -82,7 +84,7 @@ h1{margin:20px 0 14px;font:700 ${size}px/1.05 Oswald,sans-serif;text-transform:u
 </style></head><body>
 <div class="blur"></div><div class="fade"></div><div class="shot"></div>
 <div class="brand">${logo}<span>game.endfa.vn</span></div>
-<div class="txt"><span class="badge">${esc(badgeOf(g))}</span><h1>${esc(g.title)}</h1>
+<div class="txt"><span class="badge">${esc(badgeOf(g))}</span><h1>${(g.ogTitle || g.title).split("\n").map(esc).join("<br>")}</h1>
 <p class="sub">Chơi ngay trên trình duyệt<br>Không cần cài đặt</p></div>
 </body></html>`;
 }

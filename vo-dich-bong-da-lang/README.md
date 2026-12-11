@@ -1,10 +1,10 @@
 # Vô Địch Bóng Đá Làng ⚽
 
-Bóng đá 7 người, góc nhìn truyền hình kiểu PES (camera ngang theo đường biên dọc). Dẫn dắt đội bóng làng leo từ **Hạng Xã → Hạng Huyện → Hạng Tỉnh → Vô Địch Quốc Gia**. Mỗi mùa 14 vòng (8 đội đá vòng tròn 2 lượt), top 2 lên hạng, 2 đội cuối xuống hạng. Xen giữa là **Cúp Làng Quê** (tứ kết sau vòng 4, bán kết sau vòng 8, chung kết sau vòng 12).
+Bóng đá 7 người, góc nhìn như truyền hình trực tiếp (camera ngang theo đường biên dọc). Dẫn dắt đội bóng làng leo từ **Hạng Xã → Hạng Huyện → Hạng Tỉnh → Vô Địch Quốc Gia**. Mỗi mùa 14 vòng (8 đội đá vòng tròn 2 lượt), top 2 lên hạng, 2 đội cuối xuống hạng. Xen giữa là **Cúp Làng Quê** (tứ kết sau vòng 4, bán kết sau vòng 8, chung kết sau vòng 12).
 
 ## Cách chơi
 
-Nút xếp hình thoi như tay cầm PES: **dưới** Chuyền, **trái** Sút, **trên** Chọc khe, **phải** Chuyền bổng. Mọi cú chuyền/sút đều **giữ nút để lấy lực, thả ra để thực hiện** (chạm nhẹ = chuyền cho người gần, giữ lâu = chuyền xa, căng). Vòng nét đứt trên sân báo trước ai sẽ nhận bóng; người nhận tự chạy ra đón.
+Nút xếp hình thoi như tay cầm máy chơi game: **dưới** Chuyền, **trái** Sút, **trên** Chọc khe, **phải** Chuyền bổng. Mọi cú chuyền/sút đều **giữ nút để lấy lực, thả ra để thực hiện** (chạm nhẹ = chuyền cho người gần, giữ lâu = chuyền xa, căng). Vòng nét đứt trên sân báo trước ai sẽ nhận bóng; người nhận tự chạy ra đón.
 
 | | Máy tính | Điện thoại | Tay cầm |
 |---|---|---|---|

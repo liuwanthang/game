@@ -216,7 +216,7 @@ window.GAMES = [
     "slug": "vo-dich-bong-da-lang",
     "url": "vo-dich-bong-da-lang/",
     "title": "Vô Địch Bóng Đá Làng",
-    "description": "Bóng đá 7 người góc nhìn truyền hình kiểu PES cho cả gia đình: dẫn dắt đội bóng làng từ Hạng Xã qua Huyện, Tỉnh tới Vô Địch Quốc Gia. 32 đội, 4 hạng đấu, Cúp Làng Quê, 6 sân, 5 sơ đồ chiến thuật, chuyển nhượng, luyện tập, nâng cấp cơ sở, 28 nhiệm vụ. Có mô phỏng nhanh và 3 mức Dễ/Thường/Khó. Tiến trình tự lưu.",
+    "description": "Bóng đá 7 người góc nhìn như truyền hình trực tiếp, cho cả gia đình: dẫn dắt đội bóng làng từ Hạng Xã qua Huyện, Tỉnh tới Vô Địch Quốc Gia. 32 đội, 4 hạng đấu, Cúp Làng Quê, 6 sân, 5 sơ đồ chiến thuật, chuyển nhượng, luyện tập, nâng cấp cơ sở, 28 nhiệm vụ. Có mô phỏng nhanh và 3 mức Dễ/Thường/Khó. Tiến trình tự lưu.",
     "tags": [
       "Thể thao",
       "Bóng đá",
@@ -224,6 +224,6 @@ window.GAMES = [
     ],
     "icon": "⚽",
     "color": "#1e7a3c",
-    "cover": ""
+    "cover": "vo-dich-bong-da-lang/cover.jpg"
   }
 ];
