@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Vô Địch Bóng Đá Làng</title>
+  <meta name="description" content="Bóng đá 7 người góc nhìn truyền hình kiểu PES cho cả gia đình: dẫn dắt đội bóng làng từ Hạng Xã qua Huyện, Tỉnh tới Vô Địch Quốc Gia. 32 đội, 4 hạng đấu, Cúp Làng Quê, 6 sân, 5 sơ đồ chiến thuật, chuyển nhượng, luyện tập, 28 nhiệm vụ, mô phỏng nhanh, 3 mức khó. Tiến trình tự lưu.">
+  <meta name="theme-color" content="#1e5c2e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Sân bóng vẽ bằng Canvas 2D (cả trận thật lẫn trận chạy nền ở menu) -->
+  <canvas id="cv"></canvas>
+
+  <!-- Vùng nhận chạm cho cần điều khiển ảo (chỉ hiện khi đang đá) -->
+  <div id="vung-choi"></div>
+
+  <!-- Điều khiển cảm ứng -->
+  <div id="dieu-khien">
+    <div id="joy"><div id="joy-num"></div></div>
+    <button id="nut-dung" aria-label="Tạm dừng">⏸</button>
+    <!-- Cụm nút hình thoi kiểu PES: trên Chọc khe, trái Sút, phải Chuyền bổng, dưới Chuyền; bên cạnh là Tăng tốc -->
+    <div class="cum-nut">
+      <button class="nut-ao tang-toc" data-nut="tangToc"><span>Tăng tốc</span></button>
+      <button class="nut-ao khe" data-nut="c"><span>Chọc khe</span></button>
+      <button class="nut-ao sut" data-nut="b"><span>Sút</span></button>
+      <button class="nut-ao bong" data-nut="d"><span>Chuyền bổng</span></button>
+      <button class="nut-ao chuyen" data-nut="a"><span>Chuyền</span></button>
+    </div>
+  </div>
+
+  <!-- Lời nhắc trong trận làm quen -->
+  <div id="nhac"></div>
+
+  <!-- Các màn hình HTML do giao-dien.js tạo -->
+  <div id="ui"></div>
+  <div id="toasts"></div>
+
+  <!-- Thứ tự nạp: cân bằng → dữ liệu → lõi trận → sự nghiệp → âm thanh & lưu → vẽ → điều khiển → giao diện → luồng chính -->
+  <script src="js/can-bang.js"></script>
+  <script src="js/du-lieu.js"></script>
+  <script src="js/tran-dau.js"></script>
+  <script src="js/su-nghiep.js"></script>
+  <script src="js/am-thanh-luu.js"></script>
+  <script src="js/ve.js"></script>
+  <script src="js/dieu-khien.js"></script>
+  <script src="js/giao-dien.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
