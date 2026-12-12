@@ -1,0 +1,12 @@
+// Cấu hình deploy cho Cloudflare Workers Builds (Worker tên "game", tên miền game.endfa.vn).
+// Build command: node build.mjs · Deploy command: npx wrangler deploy · Root directory: /
+// Chỉ đưa thư mục dist/ lên web (có thẻ og, sitemap, _headers, _redirects, mã Web Analytics);
+// mã nguồn, _src/, _tools/ và các file README không bị công khai.
+// "name" phải trùng tên Worker trên dashboard, nếu không build sẽ báo lỗi.
+{
+  "name": "game",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
