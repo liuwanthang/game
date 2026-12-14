@@ -275,7 +275,15 @@
     const g = R.ctx; const CB = VD.CAN_BANG;
     const gx = ben === 0 ? 0 : t.L, sau = ben === 0 ? -1.5 : t.L + 1.5;
     const y0 = t.W / 2 - t.G / 2, y1 = t.W / 2 + t.G / 2, H = t.H;
-    const P = (x, y, z) => chieu(x, y, z);
+    // Lưới phồng ra quanh chỗ bóng chạm khi có bàn thắng
+    const lr = R.luoiRung && R.luoiRung.ben === ben ? R.luoiRung : null;
+    const P = (x, y, z) => {
+      if (lr && Math.abs(x - gx) > 0.5) {
+        const k = Math.exp(-((y - lr.y) ** 2 + (z - lr.z) ** 2) / 1.6) * Math.sin(lr.t * 14) * lr.t * 1.1;
+        x += (ben === 0 ? -1 : 1) * k;
+      }
+      return chieu(x, y, z);
+    };
     // lưới
     g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 1;
     for (let i = 0; i <= 12; i++) {
@@ -324,6 +332,15 @@
     if (chon) {
       g.strokeStyle = '#ffe14d'; g.lineWidth = Math.max(1.5, u * 0.07);
       g.beginPath(); g.ellipse(sx, sy, u * 0.55, u * 0.2, 0, 0, Math.PI * 2); g.stroke();
+    }
+    // Vệt tốc độ khi vừa lắc người
+    if (p.lachNguoi > 0) {
+      g.strokeStyle = 'rgba(255,255,255,' + (p.lachNguoi * 1.4).toFixed(2) + ')'; g.lineWidth = Math.max(1, u * 0.06);
+      const v = Math.hypot(p.vx, p.vy) || 1;
+      for (const k of [-0.5, 0, 0.5]) {
+        const ox = sx - p.vx / v * u * 0.5, oy = sy - u * (1.1 + k * 0.5);
+        g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox - p.vx / v * u * 0.9, oy); g.stroke();
+      }
     }
     const huong = p.fx >= 0 ? 1 : -1;           // nhìn sang phải hay trái
     const mat = p.fy > 0.6 ? 'sau' : p.fy < -0.6 ? 'truoc' : 'ben';
@@ -394,10 +411,16 @@
     }
     g.restore();
 
+    // Người sẽ được chọn khi bấm Đổi người (khi phòng ngự): tam giác rỗng trên đầu
+    if (!chon && t.nguoiDoiTiep === p && d.laNguoi) {
+      const y = sy - 2.05 * u;
+      g.strokeStyle = 'rgba(255,225,77,0.9)'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(sx - 5, y - 8); g.lineTo(sx + 5, y - 8); g.lineTo(sx, y); g.closePath(); g.stroke();
+    }
     // Đồng đội đang chạy chỗ (khi đội người chơi có bóng): mũi tên nhỏ trên đầu chỉ hướng tấn công
     if (!chon && p.doi === 0 && d.laNguoi && p.vaiChay && (p.vaiChay === 'chayTiep' || (VD.VAI_CHAY[p.vaiChay] && VD.VAI_CHAY[p.vaiChay].tc))) {
       const y = sy - 2.05 * u, s3 = Math.max(4, u * 0.16);
-      g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = Math.max(1.5, u * 0.06); g.lineCap = 'round';
+      g.strokeStyle = p.butToc > 0 ? '#ffe14d' : 'rgba(255,255,255,0.85)'; g.lineWidth = Math.max(1.5, u * (p.butToc > 0 ? 0.09 : 0.06)); g.lineCap = 'round';
       for (const k of [0, 1]) {
         const x0 = sx - s3 * 0.6 + k * s3 * 0.9;
         g.beginPath(); g.moveTo(x0, y - s3); g.lineTo(x0 + s3 * 0.8, y - s3 * 0.5); g.lineTo(x0, y); g.stroke();
@@ -413,10 +436,26 @@
       g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 1;
       for (const m of [0.33, 0.66]) { g.beginPath(); g.moveTo(x + w * m, y); g.lineTo(x + w * m, y + 6); g.stroke(); }
       if (t.sacLoai && VD.TEN_SAC) {
+        const ten = t.sacLoai === 'b' && t.ngamSut ? { dat: 'Đặt lòng', thuong: 'Sút', cang: 'Sút căng', lop: 'Lốp bóng' }[t.ngamSut.kieu] : VD.TEN_SAC[t.sacLoai];
         g.font = 'bold 10px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top';
-        g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,0.7)'; g.strokeText(VD.TEN_SAC[t.sacLoai], sx, y + 9);
-        g.fillStyle = '#fff'; g.fillText(VD.TEN_SAC[t.sacLoai], sx, y + 9);
+        g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,0.7)'; g.strokeText(ten, sx, y + 9);
+        g.fillStyle = '#fff'; g.fillText(ten, sx, y + 9);
       }
+    }
+    // Máy tính: gợi ý phím nên bấm ngay trên đầu cầu thủ
+    if (chon && R.goiYPhim && t.goiY && VD.DieuKhien) {
+      const coB = t.bong.chu === p;
+      const ten = coB || t.nguoiNhan === p ? { a: 'Chuyền', b: 'Sút!', c: 'Chọc khe', d: 'Bổng' }[t.goiY] : { a: 'Áp sát', b: 'Tắc!', c: 'Gọi người', d: 'Đổi' }[t.goiY];
+      const chu = VD.DieuKhien.PHIM[t.goiY] + ' · ' + ten;
+      const y = sy - 2.05 * u - (t.sac >= 0 ? 44 : 30);
+      g.font = 'bold 11px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const w = g.measureText(chu).width + 12;
+      const nhay = 0.75 + 0.25 * Math.sin(R.giay * 8);
+      g.globalAlpha = nhay;
+      g.fillStyle = t.goiY === 'b' ? '#e63946' : t.goiY === 'c' ? '#2176d6' : '#2ea043';
+      bo(g, sx - w / 2, y - 8, w, 16, 8); g.fill();
+      g.fillStyle = '#fff'; g.fillText(chu, sx, y);
+      g.globalAlpha = 1;
     }
     if (chon) {
       // mũi tên & tên
@@ -444,6 +483,16 @@
   /* ---------- Bóng ---------- */
   function veBong(t) {
     const g = R.ctx; const b = t.bong;
+    // Vệt bóng khi bóng bay nhanh (sút căng, chuyền dài)
+    const v = Math.hypot(b.vx, b.vy);
+    R.vet = R.vet || [];
+    if (!b.chu && v > 16) R.vet.push([b.x, b.y, b.z]); else if (R.vet.length) R.vet.shift();
+    if (R.vet.length > 9) R.vet.shift();
+    R.vet.forEach((q, i) => {
+      const [vx, vy, s2] = chieu(q[0], q[1], q[2] + 0.13);
+      g.fillStyle = 'rgba(255,255,255,' + (0.05 + i * 0.035).toFixed(3) + ')';
+      g.beginPath(); g.arc(vx, vy, Math.max(2, s2 * 0.15) * (0.5 + i / 18), 0, Math.PI * 2); g.fill();
+    });
     const [hx, hy, s] = chieu(b.x, b.y, 0);
     g.fillStyle = 'rgba(0,0,0,' + Math.max(0.1, 0.3 - b.z * 0.04) + ')';
     g.beginPath(); g.ellipse(hx, hy, s * 0.2, s * 0.07, 0, 0, Math.PI * 2); g.fill();
@@ -479,11 +528,42 @@
     g.fillStyle = t.doi[1].mau; g.fillRect(cx, y + 7, 5, 14); cx += 12;
     g.fillStyle = '#9fe870'; g.fillText(phut + "'", cx, y + 15);
 
+    // Bảng luân lưu
+    if (t.luanLuu) {
+      const ll = t.luanLuu, so = Math.max(5, ll.ket[0].length, ll.ket[1].length);
+      const pw = 120 + so * 22, px = R.w / 2 - pw / 2, py = 10;
+      g.fillStyle = 'rgba(10,20,30,0.88)'; bo(g, px, py, pw, 66, 10); g.fill();
+      g.font = '900 12px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = '#ffe14d'; g.fillText('LOẠT SÚT LUÂN LƯU', R.w / 2, py + 12);
+      for (const di of [0, 1]) {
+        const yy = py + 31 + di * 21;
+        g.textAlign = 'left'; g.font = 'bold 12px system-ui, sans-serif'; g.fillStyle = '#fff';
+        g.fillText(rutGon(t.doi[di].ten, 10), px + 10, yy);
+        for (let i = 0; i < so; i++) {
+          const k = ll.ket[di][i], cx = px + 100 + i * 22;
+          g.beginPath(); g.arc(cx, yy, 7, 0, Math.PI * 2);
+          if (k === true) { g.fillStyle = '#34c759'; g.fill(); }
+          else if (k === false) { g.fillStyle = '#ff3b30'; g.fill(); }
+          else { g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 1.5; g.stroke(); }
+        }
+      }
+    }
+    // Thanh thế trận (ngay dưới bảng tỉ số): lệch về đội đang ép sân
+    {
+      const bw = W, bx0 = x, by0 = y + 31, giua = bx0 + bw / 2;
+      g.fillStyle = 'rgba(10,20,30,0.7)'; g.fillRect(bx0, by0, bw, 5);
+      const v = VD.kep(t.theTran || 0, -1, 1);
+      g.fillStyle = v >= 0 ? t.doi[0].mau : t.doi[1].mau;
+      if (v >= 0) g.fillRect(giua - bw / 2 * v, by0, bw / 2 * v, 5);
+      else g.fillRect(giua, by0, bw / 2 * -v, 5);
+      g.fillStyle = '#fff'; g.fillRect(giua - 0.5, by0 - 1, 1, 7);
+    }
     // Radar (bản đồ nhỏ)
     const rw = nho ? 110 : 150, rh = rw * t.W / t.L;
     // Màn hình dọc: radar lên góc trên bên trái cho khỏi vướng cụm nút
     const doc = R.h > R.w;
-    const rx = doc ? 10 : R.w / 2 - rw / 2, ry = doc ? 10 + (opts.antoanTren || 0) + 44 : R.h - rh - (opts.antoanDuoi || 0) - 8;
+    // điện thoại nằm ngang màn hình hẹp: dời radar sang trái để khỏi đè nút Tăng tốc
+    const rx = doc ? 10 : (opts.antoanDuoi && R.w < 900 ? R.w * 0.3 - rw / 2 : R.w / 2 - rw / 2), ry = doc ? 10 + (opts.antoanTren || 0) + 44 : R.h - rh - (opts.antoanDuoi || 0) - 8;
     g.fillStyle = 'rgba(20,60,30,0.55)'; g.fillRect(rx, ry, rw, rh);
     g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = 1; g.strokeRect(rx, ry, rw, rh);
     g.beginPath(); g.moveTo(rx + rw / 2, ry); g.lineTo(rx + rw / 2, ry + rh); g.stroke();
@@ -517,14 +597,17 @@
     tb.forEach((m, i) => {
       const a = Math.min(1, m.t * 2, (m.tong - m.t) * 6 + 0.2);
       g.globalAlpha = a;
-      const co = m.to ? Math.min(64, R.w / 9) : (nho ? 15 : 19);
+      // màn hình thấp (điện thoại nằm ngang): chữ nhỏ hơn để không che sân
+      const thap = R.h < 500;
+      const co = m.to ? Math.min(64, R.w / 9, R.h * (thap ? 0.1 : 0.14)) : (nho || thap ? 14 : 19);
+      if (m.to && thap) g.globalAlpha = a * 0.9;
       g.font = '900 ' + co + 'px system-ui, sans-serif';
       g.textAlign = 'center'; g.textBaseline = 'middle';
       const yy = m.to ? R.h * 0.36 : R.h * 0.2 + i * 30;
       g.lineWidth = m.to ? 8 : 4; g.strokeStyle = 'rgba(0,0,0,0.75)'; g.strokeText(m.chu, R.w / 2, yy);
       g.fillStyle = m.mau || '#fff'; g.fillText(m.chu, R.w / 2, yy);
       if (m.phu) {
-        g.font = 'bold ' + (nho ? 14 : 18) + 'px system-ui, sans-serif';
+        g.font = 'bold ' + (nho || thap ? 12 : 18) + 'px system-ui, sans-serif';
         g.lineWidth = 4; g.strokeText(m.phu, R.w / 2, yy + co * 0.8);
         g.fillStyle = '#fff'; g.fillText(m.phu, R.w / 2, yy + co * 0.8);
       }
@@ -563,6 +646,8 @@
       g.fillStyle = h.m; g.save(); g.translate(h.x, h.y); g.rotate(h.a); g.fillRect(-4, -2, 8, 4); g.restore();
     }
   }
+  R.rungManHinh = function (giay, manh) { R.rungCam = Math.max(R.rungCam || 0, giay); R.rungManh = Math.max(manh, R.rungCam > 0 ? (R.rungManh || 0) : 0); };
+  R.giamChuyenDong = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   R.banHoaGiay = function (mau) {
     for (let i = 0; i < 90; i++) {
       R.hoaGiay.push({ x: R.w / 2 + (Math.random() - 0.5) * R.w * 0.6, y: R.h * 0.3, vx: (Math.random() - 0.5) * 500, vy: -200 - Math.random() * 400,
@@ -577,21 +662,50 @@
     R.giay += dt;
     if (R.rung > 0) R.rung -= dt;
     g.setTransform(R.dpr, 0, 0, R.dpr, 0, 0);
+    // Rung màn hình (sút căng, trúng cột, bàn thắng)
+    if (R.rungCam > 0 && !R.giamChuyenDong) {
+      R.rungCam -= dt;
+      const m = R.rungManh * Math.min(1, R.rungCam * 6);
+      g.translate((Math.random() - 0.5) * m * 2, (Math.random() - 0.5) * m * 2);
+    }
+    if (R.luoiRung) { R.luoiRung.t -= dt; if (R.luoiRung.t <= 0) R.luoiRung = null; }
     capNhatCamera(t, dt);
     const san = VD.SAN[opts.san || 0];
     R.sanHienTai = san;
+    R.goiYPhim = !!opts.goiYPhim;
     veNen(t, san);
     veQuangCao(t, san);
     veSan(t, san);
     // sắp xếp theo độ sâu: xa vẽ trước
+    // Dấu ngắm trên khung thành khi đang giữ nút Sút (màu/tên theo kiểu sút)
+    if (opts.hienChon && t.ngamSut && t.sacLoai === 'b') {
+      const gx = t.doi[0].huong > 0 ? t.L : 0;
+      const ns = t.ngamSut, mau = { dat: '#4cd964', thuong: '#ffcc00', cang: '#ff3b30', lop: '#4aa8ff' }[ns.kieu];
+      const z = ns.kieu === 'lop' ? 1.7 : ns.kieu === 'dat' ? 0.5 : 1.0;
+      const [a3, b3, s3] = chieu(gx, ns.y, z);
+      const r3 = Math.max(10, s3 * 0.45);
+      g.globalAlpha = 0.25 + 0.15 * Math.sin(R.giay * 10); g.fillStyle = mau;
+      g.beginPath(); g.arc(a3, b3, r3, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+      g.strokeStyle = mau; g.lineWidth = 2.5;
+      g.beginPath(); g.arc(a3, b3, r3, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.moveTo(a3 - r3 * 1.5, b3); g.lineTo(a3 + r3 * 1.5, b3); g.moveTo(a3, b3 - r3 * 1.5); g.lineTo(a3, b3 + r3 * 1.5); g.stroke();
+    }
     // Đánh dấu người sắp nhận / điểm rơi khi đang giữ nút chuyền
     if (opts.hienChon && t.nham && t.sacLoai && t.sacLoai !== 'b') {
       const nx = t.nham.r ? t.nham.r.x : t.nham.diem.x, ny = t.nham.r ? t.nham.r.y : t.nham.diem.y;
       const [a2, b2, s2] = chieu(nx, ny, 0);
-      g.strokeStyle = { a: '#4cd964', c: '#4aa8ff', d: '#ffa53b' }[t.sacLoai]; g.lineWidth = Math.max(2, s2 * 0.08);
+      // Màu theo độ an toàn của đường chuyền: xanh = an toàn, vàng = có rủi ro, đỏ = dễ bị cắt
+      const an = t.nham.an != null ? t.nham.an : 0.3, kip = t.nham.kip != null ? t.nham.kip : 0;
+      const mauAT = an > 0.2 && kip > -0.15 ? '#4cd964' : an > -0.15 && kip > -0.35 ? '#ffcc00' : '#ff3b30';
+      g.strokeStyle = mauAT; g.lineWidth = Math.max(2, s2 * 0.09);
       g.setLineDash([5, 4]);
       g.beginPath(); g.ellipse(a2, b2, s2 * 0.75, s2 * 0.26, 0, 0, Math.PI * 2); g.stroke();
       g.setLineDash([]);
+      if (t.nham.tat) {
+        g.font = 'bold 11px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top';
+        g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,0.7)'; g.strokeText('Tạt', a2, b2 + s2 * 0.3);
+        g.fillStyle = '#fff'; g.fillText('Tạt', a2, b2 + s2 * 0.3);
+      }
     }
     const ds = [];
     for (const p of t.cauThu) ds.push({ y: p.y, ve: () => veCauThu(t, p, opts.hienChon && p === t.dieuKhien) });
@@ -606,6 +720,18 @@
     }
     if (opts.mua) veMua(dt);
     veHoaGiay(dt);
+    if (opts.phatLai) {
+      // Khung phát lại: viền đen trên dưới + nhãn
+      const vien = Math.round(R.h * 0.07);
+      g.fillStyle = 'rgba(0,0,0,0.85)'; g.fillRect(0, 0, R.w, vien); g.fillRect(0, R.h - vien, R.w, vien);
+      g.font = '900 ' + Math.max(14, vien * 0.5) + 'px system-ui, sans-serif'; g.textBaseline = 'middle';
+      g.textAlign = 'left'; g.fillStyle = (R.giay * 2) % 2 < 1 ? '#ff3b30' : '#8a1f1a';
+      g.beginPath(); g.arc(20, vien / 2, 6, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#fff'; g.fillText('PHÁT LẠI', 34, vien / 2);
+      g.textAlign = 'right'; g.font = 'bold 12px system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,0.75)';
+      g.fillText('Chạm / bấm nút bất kỳ để bỏ qua', R.w - 70, R.h - vien / 2);
+      return;
+    }
     if (!opts.anHud) veHud(t, Object.assign({ dt }, opts));
   };
 })(globalThis.VD = globalThis.VD || {});

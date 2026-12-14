@@ -163,6 +163,7 @@
         </div>
         <div class="thong-tin">🏟️ ${VD.SAN[tr.san].ten} · Đối thủ: <b style="color:${mucMau}">${mucTen}</b></div>
         ${tr.loai === 'lamQuen' ? '<p class="goi-y">Trận giao hữu để làm quen cách điều khiển. Có hướng dẫn ngay trên sân.</p>' : ''}
+        ${dsThuThach(sn, tr)}
         <div class="hang-nut">
           <button class="nut chinh to" data-act="daTran">⚽ Vào sân</button>
           ${tr.loai !== 'lamQuen' ? `<button class="nut" data-act="moPhong">⏩ Mô phỏng nhanh<small>nhận ${Math.round(CB.HE_SO_MO_PHONG * 100)}% thưởng</small></button>` : ''}
@@ -183,6 +184,15 @@
         </div>
       </div>`;
   }
+
+  function dsThuThach(sn, tr, ketQua) {
+    const ds = ketQua || VD.thuThachTran(sn, tr).map((id) => ({ id, ten: VD.THU_THACH[id].ten }));
+    if (!ds.length) return '';
+    const moi = VD.thuongThuThach(sn, tr);
+    return `<div class="thu-thach"><b>🎯 Thử thách trận</b> <small>+${moi} xu mỗi mục, đủ 3 mục thưởng thêm 50% · chỉ tính khi tự đá</small>
+      <ul>${ds.map((x) => `<li class="${x.dat === true ? 'dat' : x.dat === false ? 'truot' : ''}">${x.dat === true ? '✔' : x.dat === false ? '✘' : '○'} ${esc(x.ten)}</li>`).join('')}</ul></div>`;
+  }
+  UI.dsThuThach = dsThuThach;
 
   function tabBxh(sn) {
     const bang = VD.bangXepHang(sn);
@@ -212,7 +222,7 @@
     const ovr = VD.chiSoTong(c);
     return `<div class="ct ${opt.lop || ''}" ${opt.act ? `data-act="${opt.act}" data-id="${c.id}"` : ''}>
       <span class="so-ao">${c.so || ''}</span>${vtTag(c.vt)}
-      <div class="ct-ten"><b>${esc(c.ten)}</b><small>${c.tuoi} tuổi · tiềm năng ${c.tiemNang}</small></div>
+      <div class="ct-ten"><b>${esc(c.ten)}</b><small>${c.tuoi} tuổi · tiềm năng ${c.tiemNang}${c.tkMua && c.tkMua.tran && G().sn && c.tkMua.mua === G().sn.mua ? ` · mùa này: ${c.tkMua.tran} trận, ${c.tkMua.ban} ⚽, ${c.tkMua.kt} 🅰️, điểm ${(c.tkMua.diem / c.tkMua.tran).toFixed(1)}` : ''}</small></div>
       <span class="ovr">${ovr}</span>
       ${thanhChiSo(c)}
       ${opt.phai || ''}
@@ -336,12 +346,16 @@
     const ks = tk.kiemSoat[0] + tk.kiemSoat[1] || 1;
     const dong = (ten, a, b) => `<tr><td>${a}</td><th>${ten}</th><td>${b}</td></tr>`;
     return `<table class="tk">${dong('Kiểm soát bóng', Math.round(tk.kiemSoat[0] / ks * 100) + '%', Math.round(tk.kiemSoat[1] / ks * 100) + '%')}
-      ${dong('Sút', tk.sut[0], tk.sut[1])}${dong('Trúng đích', tk.trungDich[0], tk.trungDich[1])}${dong('Phạm lỗi', tk.phamLoi[0], tk.phamLoi[1])}</table>`;
+      ${dong('Sút', tk.sut[0], tk.sut[1])}${dong('Trúng đích', tk.trungDich[0], tk.trungDich[1])}
+      ${tk.xg ? dong('Cơ hội ghi bàn (xG)', tk.xg[0].toFixed(1), tk.xg[1].toFixed(1)) : ''}
+      ${(() => { const cp = (i) => { let c = 0, ct = 0; for (const p of t.cauThu) if (p.doi === i && p.tk) { c += p.tk.chuyen; ct += p.tk.chuyenTrung; } return c ? Math.round(ct / c * 100) + '%' : '-'; }; return dong('Chuyền chính xác', cp(0), cp(1)); })()}${dong('Phạm lỗi', tk.phamLoi[0], tk.phamLoi[1])}</table>`;
   }
   UI.bangThongKe = bangThongKe;
 
   UI.tamDung = function (laLamQuen) {
+    const g = G();
     hien(`<div class="hop hop-giua nho-gon"><h2>⏸ Tạm dừng</h2>
+      ${g.sn && g.tranInfo ? dsThuThach(g.sn, g.tranInfo) : ''}
       <div class="nut-doc">
         <button class="nut chinh" data-act="tiepTucTran">▶ Đá tiếp</button>
         <button class="nut" data-act="moPhongConLai">⏩ Mô phỏng phần còn lại</button>
@@ -358,14 +372,21 @@
     const thang = a > b || (kq.pen && kq.pen[0] > kq.pen[1]);
     const hoa = a === b && !kq.pen;
     const tieuDe = tran.loai === 'giaoHuu' || tran.loai === 'lamQuen' ? 'Kết thúc trận' : thang ? '🎉 Chiến thắng!' : hoa ? 'Hoà' : 'Thất bại';
-    const ghi = (kq.ghiBan || []).map((g) => `<li class="${g.doi === 0 ? 'ta' : 'dich'}">⚽ ${g.phut}' ${esc(g.ten)}${g.phanLuoi ? ' (phản lưới)' : ''}</li>`).join('');
+    const ghi = (kq.ghiBan || []).map((g) => `<li class="${g.doi === 0 ? 'ta' : 'dich'}">⚽ ${g.phut}' ${esc(g.ten)}${g.phanLuoi ? ' (phản lưới)' : ''}${g.kienTao ? `<small> · kiến tạo: ${esc(g.kienTao)}</small>` : ''}</li>`).join('');
     const tenB = VD.layDoi(sn, tran.doiThu).ten;
+    const bd = info.bangDiem;
+    const motm = bd ? `<div class="motm">⭐ Cầu thủ xuất sắc nhất trận: <b>${esc(bd.motm.ten)}</b> <small>(${esc(bd.motm.doi === 0 ? sn.tenDoi : tenB)})</small> <span class="diem-ct">${bd.motm.diem.toFixed(1)}</span></div>` : '';
+    const bangDiem = bd ? '<div class="bang-diem">' + bd.ds.filter((x) => x.doi === 0).sort((x, y) => y.diem - x.diem).map((x) =>
+      `<div class="dong-diem"><span class="vt" style="background:${VD.VI_TRI[x.vt].mau}">${VD.VI_TRI[x.vt].ngan}</span><span class="ten">${esc(x.ten)}${x.ban ? ' ⚽'.repeat(Math.min(3, x.ban)) : ''}${x.kt ? ' 🅰️' : ''}</span><span class="diem-ct ${x.diem >= 7.5 ? 'cao' : x.diem < 6 ? 'thap' : ''}">${x.diem.toFixed(1)}</span></div>`).join('') + '</div>' : '';
     hien(`<div class="hop hop-giua"><h2 class="${thang ? 'xanh' : hoa ? '' : 'do'}">${tieuDe}</h2>
       <div class="ti-so lon">${huyHieu(sn.tenDoi, sn.mau, sn.phu, 40)} <b>${a} - ${b}</b> ${huyHieu(tenB, VD.layDoi(sn, tran.doiThu).mau, VD.layDoi(sn, tran.doiThu).phu, 40)}</div>
       <div class="nho">${esc(sn.tenDoi)} vs ${esc(tenB)}${kq.pen ? ` · Luân lưu ${kq.pen[0]}-${kq.pen[1]}` : ''}${kq.moPhong ? ' · mô phỏng' : ''}</div>
       ${ghi ? '<ul class="ghi-ban">' + ghi + '</ul>' : ''}
+      ${motm}
       ${t ? bangThongKe(t) : ''}
-      ${tom && (tom.tien || tom.diemTap) ? `<div class="thuong-tran">💰 +${so(tom.tien)} xu &nbsp; 🏋️ +${tom.diemTap} điểm tập</div>` : ''}
+      ${bangDiem}
+      ${tom && tom.thuThach && tom.thuThach.length ? dsThuThach(sn, tran, tom.thuThach) : ''}
+      ${tom && (tom.tien || tom.diemTap) ? `<div class="thuong-tran">💰 +${so(tom.tien + (tom.tienThuThach || 0))} xu${tom.tienThuThach ? ` <small>(gồm ${so(tom.tienThuThach)} từ thử thách)</small>` : ''} &nbsp; 🏋️ +${tom.diemTap} điểm tập</div>` : ''}
       ${tom && tom.cup ? `<p class="${tom.cup.thang ? 'xanh' : 'do'}">${tom.cup.voDich ? '🏆 VÔ ĐỊCH CÚP!' : tom.cup.thang ? 'Đi tiếp ở cúp!' : 'Dừng bước ở cúp.'}</p>` : ''}
       ${info.nvMoi ? `<p class="xanh">🎯 Có ${info.nvMoi} nhiệm vụ hoàn thành — vào tab Nhiệm vụ để nhận thưởng</p>` : ''}
       <button class="nut chinh to" data-act="veTruSo">Tiếp tục ➜</button></div>`, 'phu-mo');
@@ -397,6 +418,10 @@
       <div class="chon-ngang">${['de', 'thuong', 'kho'].map((k) => `<button class="chip ${g.sn.doKho === k ? 'chon' : ''}" data-act="cdKho" data-k="${k}">${CB.DO_KHO[k].ten}</button>`).join('')}</div>` : ''}
       <label class="nhan">Âm thanh</label>
       <div class="chon-ngang"><button class="chip ${cd.amThanh ? 'chon' : ''}" data-act="cdAm" data-v="1">Bật</button><button class="chip ${!cd.amThanh ? 'chon' : ''}" data-act="cdAm" data-v="0">Tắt</button></div>
+      <label class="nhan">Gợi ý nút theo tình huống</label>
+      <div class="chon-ngang"><button class="chip ${cd.goiYNut !== false ? 'chon' : ''}" data-act="cdGoiY" data-v="1">Bật</button><button class="chip ${cd.goiYNut === false ? 'chon' : ''}" data-act="cdGoiY" data-v="0">Tắt</button></div>
+      <label class="nhan">Phát lại bàn thắng</label>
+      <div class="chon-ngang"><button class="chip ${cd.phatLai !== false ? 'chon' : ''}" data-act="cdPhatLai" data-v="1">Bật</button><button class="chip ${cd.phatLai === false ? 'chon' : ''}" data-act="cdPhatLai" data-v="0">Tắt</button></div>
       <label class="nhan">Tự đổi người khi phòng ngự</label>
       <div class="chon-ngang"><button class="chip ${cd.tuDoiNguoi ? 'chon' : ''}" data-act="cdDoi" data-v="1">Bật</button><button class="chip ${!cd.tuDoiNguoi ? 'chon' : ''}" data-act="cdDoi" data-v="0">Tắt</button></div>
       ${g.sn ? '<label class="nhan">Dữ liệu</label><button class="nut-nho do" data-act="xoaSN">' + (g.xacNhanXoa ? 'Bấm lần nữa để xoá hẳn' : '🗑️ Xoá sự nghiệp') + '</button>' : ''}
@@ -406,7 +431,7 @@
   UI.huongDan = function (trongTran) {
     hien(`<div class="hop hop-giua"><h2>❓ Cách chơi</h2>
       <p>Bạn dẫn dắt đội bóng làng đá 7 người, leo từ <b>Hạng Xã</b> lên <b>Vô Địch Quốc Gia</b>. Mỗi mùa 14 vòng; top 2 lên hạng, 2 đội cuối xuống hạng. Xen giữa là <b>${VD.TEN_CUP}</b> đấu loại trực tiếp.</p>
-      <p class="goi-y">Nút bố trí hình thoi như tay cầm máy chơi game: <b>dưới</b> Chuyền · <b>trái</b> Sút · <b>trên</b> Chọc khe · <b>phải</b> Chuyền bổng. Bàn phím dùng I / J / K / L theo đúng hình thoi đó.</p>
+      <p class="goi-y">Nút bố trí hình thoi như tay cầm PES: <b>dưới</b> Chuyền · <b>trái</b> Sút · <b>trên</b> Chọc khe · <b>phải</b> Chuyền bổng. Bàn phím dùng I / J / K / L theo đúng hình thoi đó.</p>
       <table class="phim">
         <tr><th></th><th>Máy tính</th><th>Điện thoại</th><th>Tay cầm</th></tr>
         <tr><td>Di chuyển</td><td>Mũi tên / WASD</td><td>Kéo ở nửa trái</td><td>Cần trái</td></tr>
@@ -425,7 +450,15 @@
         <li><b>Thanh lực:</b> mọi cú chuyền và sút đều giữ nút để lấy lực rồi thả. Chạm nhẹ = chuyền cho người gần, giữ lâu = chuyền xa và căng hơn. Vòng nét đứt dưới sân cho biết ai sẽ nhận bóng.</li>
         <li>Bấm hướng cùng lúc để chọn người nhận. Không có ai ở hướng đó thì bóng đi vào khoảng trống. Người nhận tự chạy ra đón bóng.</li>
         <li><b>Đồng đội tự chạy chỗ:</b> bạn dẫn bóng ở một cánh thì tiền đạo dạt sang cánh xa hoặc chạy chéo vào khoảng trống; gần biên ngang thì có người chiếm cột gần, cột xa để đón tạt. Người có dấu <b>»</b> trên đầu đang chạy chỗ, chuyền cho họ là dễ ghi bàn nhất. Chuyền xong, cầu thủ của bạn tự chạy tiếp để nhận lại (bật tường).</li>
-        <li>Hướng sút: bấm <b>lên/xuống</b> lúc thả nút sút để đặt bóng vào góc xa/góc gần. Không bấm thì bóng đi về góc xa.</li>
+        <li>Hướng sút: bấm <b>lên/xuống</b> lúc thả nút sút để đặt bóng vào góc xa/góc gần. Không bấm thì game tự chọn góc trống hơn (xa thủ môn).</li>
+        <li><b>Chạm một:</b> bấm Chuyền/Sút ngay khi bóng đang lăn tới chân → cầu thủ đá luôn khi nhận bóng, không cần khống chế.</li>
+        <li><b>Lắc người:</b> đang dẫn bóng, gạt hướng gắt (vuông góc hoặc ngược lại) → bứt tốc ngắn, rất khó bị cướp bóng.</li>
+        <li><b>Kiểu sút theo lực:</b> lực nhẹ = <b>đặt lòng</b> (chính xác, xoáy cong, hợp khi gần); lực mạnh = <b>sút căng</b> (hợp khi xa); lực nhẹ lúc thủ môn lao ra = <b>lốp bóng</b>. Dấu ngắm hiện trên khung thành khi giữ nút.</li>
+        <li><b>Tạt & đánh đầu:</b> ở sát biên 1/3 cuối, bấm Chuyền bổng để tạt vào người trong vòng cấm; bấm Sút khi bóng đang bay tới để đánh đầu / vô lê.</li>
+        <li><b>Chọc khe:</b> giữ nút lâu hơn một chút để tiền đạo kịp bứt tốc (mũi tên » chuyển vàng) rồi mới thả. Vòng nét đứt xanh = đường chuyền an toàn, vàng = rủi ro, đỏ = dễ bị cắt.</li>
+        <li><b>Nút sáng nhấp nháy</b> là nút nên bấm lúc đó (máy tính: nhãn phím hiện trên đầu cầu thủ). Tắt được trong Cài đặt.</li>
+        <li>Khi phòng ngự, <b>tam giác vàng rỗng</b> đánh dấu người sẽ được chọn nếu bấm Đổi người.</li>
+        <li>Mỗi trận tự đá có <b>3 thử thách</b> thưởng xu. Cúp hoà sau 2 hiệp thì tự đá <b>luân lưu</b>.</li>
         <li>Giữ nút sút quá lâu (thanh đỏ) bóng dễ bay vọt xà.</li>
         <li>Tắc bóng sát người thì dễ; xoạc từ phía sau trúng người là phạm lỗi, trong vòng cấm là phạt đền.</li>
         <li>Phạt đền: bấm lên/xuống để chọn góc, giữ rồi thả nút Sút. Khi bắt phạt đền: bấm lên/xuống để chọn hướng bay người.</li>
@@ -435,13 +468,18 @@
   };
 
   /* ---------- Lời nhắc trong trận làm quen ---------- */
+  // [tiêu đề, chữ cho máy tính, chữ ngắn cho điện thoại]
   const NHAC = [
-    ['Di chuyển', 'Phím mũi tên / WASD — điện thoại: kéo ở nửa trái màn hình'],
-    ['Chuyền bóng', 'Giữ K (nút dưới) để lấy lực rồi thả: nhẹ = người gần, lâu = người xa'],
-    ['Sút', 'Giữ J (nút trái) rồi thả. Bấm lên/xuống để chọn góc'],
-    ['Chọc khe & chuyền bổng', 'I (nút trên) chọc khe · L (nút phải) chuyền bổng, tạt bóng'],
-    ['Phòng ngự', 'Giữ K để áp sát và tự tắc · J xoạc · L đổi người · giữ I gọi đồng đội'],
-    ['Chúc vui!', 'Ghi bàn đầu tiên nào! Bấm P hoặc ⏸ để xem lại hướng dẫn']
+    ['Di chuyển', 'Mũi tên hoặc WASD', 'Kéo ngón cái ở nửa trái'],
+    ['Chuyền', 'Giữ K rồi thả: nhẹ = người gần, lâu = người xa', 'Giữ nút Chuyền rồi thả'],
+    ['Sút', 'Giữ J rồi thả, lên/xuống chọn góc', 'Giữ nút Sút rồi thả'],
+    ['Chọc khe · Bổng', 'I chọc khe · L chuyền bổng', 'Nút trên chọc khe · nút phải bổng'],
+    ['Phòng ngự', 'Giữ K áp sát · J xoạc · L đổi người', 'Giữ nút dưới áp sát · nút trái xoạc'],
+    ['Chạm một', 'Bấm Chuyền/Sút khi bóng đang lăn tới', 'Bấm nút khi bóng đang lăn tới'],
+    ['Lắc người', 'Đang dẫn bóng, đổi hướng thật gắt', 'Gạt cần đổi hướng thật gắt'],
+    ['Kiểu sút', 'Lực nhẹ = đặt lòng chính xác · mạnh = sút căng', 'Lực nhẹ = đặt lòng · mạnh = căng'],
+    ['Vòng nhắm', 'Xanh = chuyền an toàn · đỏ = dễ bị cắt', 'Xanh = an toàn · đỏ = dễ bị cắt'],
+    ['Mẹo', 'Nút sáng là nút nên bấm · P để tạm dừng', 'Nút sáng là nút nên bấm']
   ];
   UI.capNhatNhac = function (giay) {
     const el = $('#nhac');
@@ -450,7 +488,8 @@
     if (i >= NHAC.length) { el.classList.remove('hien'); return; }
     if (el.dataset.i !== String(i)) {
       el.dataset.i = String(i);
-      el.innerHTML = `<b>${NHAC[i][0]}</b><span>${NHAC[i][1]}</span>`;
+      const dt = VD.DieuKhien && VD.DieuKhien.camUng;
+      el.innerHTML = `<b>${NHAC[i][0]}</b><span>${dt ? NHAC[i][2] : NHAC[i][1]}</span>`;
     }
     el.classList.add('hien');
   };

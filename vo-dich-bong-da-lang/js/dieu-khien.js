@@ -44,6 +44,7 @@
       DK.batCamUng();
       if (e.clientX > window.innerWidth * 0.5 || DK.joy.id !== null) return;
       DK.joy.id = e.pointerId; DK.joy.ox = e.clientX; DK.joy.oy = e.clientY; DK.joy.dx = DK.joy.dy = 0;
+      document.body.classList.add('da-cham-joy');
       joyNen.style.left = e.clientX + 'px'; joyNen.style.top = e.clientY + 'px';
       joyNen.classList.add('hien');
       joyNum.style.transform = 'translate(-50%,-50%)';
@@ -62,6 +63,7 @@
       if (e.pointerId !== DK.joy.id) return;
       DK.joy.id = null; DK.joy.dx = DK.joy.dy = 0;
       joyNen.classList.remove('hien');
+      document.body.classList.remove('da-cham-joy');
     };
     vungChoi.addEventListener('pointerup', tha);
     vungChoi.addEventListener('pointercancel', tha);
@@ -69,7 +71,11 @@
     // Nút bấm ảo
     document.querySelectorAll('[data-nut]').forEach((el) => {
       const ten = el.dataset.nut;
-      const xuong = (e) => { e.preventDefault(); e.stopPropagation(); DK.nut[ten] = true; el.classList.add('nhan'); try { el.setPointerCapture(e.pointerId); } catch (_) { /* bỏ qua */ } };
+      const xuong = (e) => {
+        e.preventDefault(); e.stopPropagation(); DK.nut[ten] = true; el.classList.add('nhan');
+        try { el.setPointerCapture(e.pointerId); } catch (_) { /* bỏ qua */ }
+        try { if (navigator.vibrate) navigator.vibrate(12); } catch (_) { /* máy không hỗ trợ rung */ }
+      };
       const len = (e) => { e.preventDefault(); DK.nut[ten] = false; el.classList.remove('nhan'); };
       el.addEventListener('pointerdown', xuong);
       el.addEventListener('pointerup', len);
@@ -102,6 +108,16 @@
     document.body.classList.toggle('phong-ngu', !coBong);
     for (const k in nhan) { const el = document.querySelector('[data-nut="' + k + '"] span'); if (el) el.textContent = nhan[k]; }
   };
+
+  // Làm sáng nút nên bấm (do lõi trận tính ở t.goiY)
+  let goiYCu = null;
+  DK.capNhatGoiY = function (k) {
+    if (k === goiYCu) return;
+    if (goiYCu) { const el = document.querySelector('[data-nut="' + goiYCu + '"]'); if (el) el.classList.remove('goi-y'); }
+    if (k) { const el = document.querySelector('[data-nut="' + k + '"]'); if (el) el.classList.add('goi-y'); }
+    goiYCu = k;
+  };
+  DK.PHIM = { a: 'K', b: 'J', c: 'I', d: 'L' };
 
   DK.doc = function () {
     let dx = 0, dy = 0;

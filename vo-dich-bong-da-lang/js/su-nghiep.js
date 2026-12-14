@@ -216,6 +216,34 @@
     return Math.abs(r1 - r2) + Math.abs(g1 - g2) + Math.abs(b1 - b2) < 150;
   }
 
+  /* ---------- Thử thách trận (3 mục tiêu phụ mỗi trận tự đá, có thưởng) ---------- */
+  const THU_THACH = {
+    thang: { ten: 'Thắng trận', kt: (k) => k.a > k.b || (!!k.pen && k.pen[0] > k.pen[1]) },
+    cach2: { ten: 'Thắng cách biệt từ 2 bàn', kt: (k) => k.a - k.b >= 2 },
+    ghi2: { ten: 'Ghi ít nhất 2 bàn', kt: (k) => k.a >= 2 },
+    sach: { ten: 'Giữ sạch lưới', kt: (k) => k.b === 0 },
+    kienTao: { ten: 'Ghi một bàn có kiến tạo', kt: (k) => k.ghiBan.some((g) => g.doi === 0 && g.kienTao) },
+    xa: { ten: 'Ghi bàn từ ngoài vòng cấm', kt: (k) => k.ghiBan.some((g) => g.doi === 0 && !g.phanLuoi && g.kc > CB.VONG_CAM_DAI + 0.5) },
+    motCham: { ten: 'Ghi bàn bằng cú sút một chạm', kt: (k) => k.ghiBan.some((g) => g.doi === 0 && g.motCham) },
+    kiemSoat: { ten: 'Kiểm soát bóng trên 55%', kt: (k) => k.kiemSoat > 0.55 },
+    trung5: { ten: 'Có 5 cú sút trúng đích', kt: (k) => k.trungDich >= 5 },
+    lac3: { ten: 'Lắc người qua đối thủ 3 lần', kt: (k) => k.lac >= 3 },
+    khongLoi: { ten: 'Không phạm lỗi nào', kt: (k) => k.phamLoi === 0 },
+    som: { ten: 'Ghi bàn trước phút 30', kt: (k) => k.ghiBan.some((g) => g.doi === 0 && g.phut <= 30) }
+  };
+  VD.THU_THACH = THU_THACH;
+  VD.thuThachTran = function (sn, tran) {
+    if (tran.loai === 'giaoHuu') return [];
+    if (tran.loai === 'lamQuen') return ['thang', 'kienTao', 'lac3'];
+    const rng = VD.taoRng((sn.hatGiong * 7 + sn.mua * 131 + (sn.buoc || 0) * 17) >>> 0);
+    const chinh = VD.chon(rng, sn.hang >= 2 ? ['thang', 'cach2', 'sach'] : ['thang', 'ghi2', 'thang']);
+    const phu = Object.keys(THU_THACH).filter((k) => !['thang', 'cach2', 'ghi2', 'sach'].includes(k) || k === 'sach' && chinh !== 'sach');
+    const kq = [chinh];
+    while (kq.length < 3) { const k = VD.chon(rng, phu); if (!kq.includes(k)) kq.push(k); }
+    return kq;
+  };
+  VD.thuongThuThach = (sn, tran) => (tran.loai === 'lamQuen' ? 50 : CB.THUONG_THU_THACH[sn.hang]);
+
   /* ---------- Ghi nhận kết quả ---------- */
   function capNhatBxh(sn, nha, khach, a, b) {
     const x = sn.bxh[nha], y = sn.bxh[khach];
@@ -284,6 +312,16 @@
     const a = kq.a, b = kq.b;
     const tk = sn.tk;
     const tom = { a, b, tien: 0, diemTap: 0, tinMoi: [] };
+    // Thử thách trận (chỉ khi tự đá)
+    if (kq.dauHieu && !kq.moPhong) {
+      const ds = VD.thuThachTran(sn, tran);
+      const moi = VD.thuongThuThach(sn, tran);
+      tom.thuThach = ds.map((id) => ({ id, ten: THU_THACH[id].ten, dat: !!THU_THACH[id].kt(Object.assign({ a, b, ghiBan: kq.ghiBan || [], pen: kq.pen }, kq.dauHieu)) }));
+      const soDat = tom.thuThach.filter((x) => x.dat).length;
+      tom.tienThuThach = Math.round(soDat * moi * (soDat === 3 ? 1 + CB.THUONG_DU_3_THU_THACH : 1));
+      sn.tien += tom.tienThuThach;
+      sn.tk.thuThach = (sn.tk.thuThach || 0) + soDat;
+    }
     if (tran.loai === 'lamQuen') {
       sn.lamQuen = false;
       tom.tien = 100; sn.tien += 100; tom.diemTap = 3; sn.diemTap += 3;
@@ -305,6 +343,23 @@
       if (g.kc > CB.VONG_CAM_DAI + 0.5) tk.banXa++;
     }
     for (const id in demBan) if (demBan[id] >= 3) tk.hattrick++;
+    // Thống kê mùa của từng cầu thủ đội nhà: số trận, bàn, kiến tạo, điểm trung bình
+    const diemCT = {};
+    for (const x of kq.cauThu || []) diemCT[x.id] = x.diem;
+    for (const id of sn.doiNguoi.doiHinh) {
+      const c = sn.doiNguoi.cauThu.find((x) => x.id === id);
+      if (!c) continue;
+      if (!c.tkMua || c.tkMua.mua !== sn.mua) c.tkMua = { mua: sn.mua, tran: 0, ban: 0, kt: 0, diem: 0 };
+      c.tkMua.tran++;
+      c.tkMua.diem += diemCT[id] != null ? diemCT[id] : 6.2 + (a - b) * 0.15;
+    }
+    for (const g of kq.ghiBan || []) {
+      if (g.doi !== 0 || g.phanLuoi) continue;
+      const c = sn.doiNguoi.cauThu.find((x) => x.id === g.id);
+      if (c && c.tkMua && c.tkMua.mua === sn.mua) c.tkMua.ban++;
+      const k = g.kienTaoId && sn.doiNguoi.cauThu.find((x) => x.id === g.kienTaoId);
+      if (k && k.tkMua && k.tkMua.mua === sn.mua) k.tkMua.kt++;
+    }
     // Thưởng
     tom.tien = VD.tienThuongTran(sn, a, b, kq.moPhong);
     tom.diemTap = CB.DIEM_TAP_MOI_TRAN + (a > b ? CB.DIEM_TAP_THANG : 0);

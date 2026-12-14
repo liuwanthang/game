@@ -8,6 +8,31 @@
   const UI = VD.UI, R = VD.Ve, DK = VD.DieuKhien, AT = VD.AmThanh;
   const $ = (s) => document.querySelector(s);
 
+  /* ---------- Phát lại bàn thắng: ghi trạng thái từng khung hình, dựng lại để vẽ ---------- */
+  VD.PhatLai = {
+    ghi(buf, t) {
+      const b = t.bong;
+      buf.push({
+        b: [b.x, b.y, b.z, b.vx, b.vy, b.xoay],
+        p: t.cauThu.map((p) => [p.x, p.y, p.vx, p.vy, p.fx, p.fy, p.chay, p.sutAnim, p.truot ? 1 : 0, p.nga, p.dangBay ? 1 : 0, p.bayHuong, p.camTay ? 1 : 0, p.lachNguoi || 0])
+      });
+      if (buf.length > 320) buf.shift();
+    },
+    // Tạo một "trận ảo" chỉ để vẽ khung hình đã ghi (không đụng tới trận thật)
+    khungHinh(t, k) {
+      const t2 = Object.create(t);
+      t2.bong = { x: k.b[0], y: k.b[1], z: k.b[2], vx: k.b[3], vy: k.b[4], vz: 0, xoay: k.b[5], chu: null };
+      t2.cauThu = t.cauThu.map((p, i) => {
+        const a = k.p[i], q = Object.create(p);
+        q.x = a[0]; q.y = a[1]; q.vx = a[2]; q.vy = a[3]; q.fx = a[4]; q.fy = a[5]; q.chay = a[6]; q.sutAnim = a[7];
+        q.truot = a[8] ? { t: 0.2 } : null; q.nga = a[9]; q.dangBay = !!a[10]; q.bayHuong = a[11]; q.camTay = !!a[12]; q.lachNguoi = a[13]; q.vaiChay = null;
+        return q;
+      });
+      t2.trangThai = 'dangDa'; t2.dieuKhien = null; t2.nham = null; t2.sacLoai = null; t2.sac = -1; t2.goiY = null; t2.nguoiDoiTiep = null;
+      return t2;
+    }
+  };
+
   const G = VD.Game = {
     sn: null, cd: null, cheDo: 'chinh', tab: 'tran',
     tran: null, tranInfo: null, nen: null, tamDung: false, choKetQua: 0, giayTran: 0
@@ -25,7 +50,8 @@
     window.addEventListener('orientationchange', () => setTimeout(() => R.doiKichThuoc(), 200));
     document.addEventListener('visibilitychange', () => { if (document.hidden && G.cheDo === 'tran' && !G.tamDung) batTamDung(); });
     $('#ui').addEventListener('click', xuLyBam);
-    $('#nut-dung').addEventListener('click', (e) => { e.stopPropagation(); batTamDung(); });
+    $('#nut-dung').addEventListener('click', (e) => { e.stopPropagation(); if (G.phatLai) { G.boQuaPhatLai = true; return; } batTamDung(); });
+    $('#vung-choi').addEventListener('pointerdown', () => { if (G.phatLai) G.boQuaPhatLai = true; });
     // mở âm thanh ở lần chạm đầu tiên (yêu cầu của trình duyệt)
     const mo = () => { AT.mo(); window.removeEventListener('pointerdown', mo); window.removeEventListener('keydown', mo); };
     window.addEventListener('pointerdown', mo); window.addEventListener('keydown', mo);
@@ -54,32 +80,63 @@
   function vongLap(now) {
     let dt = Math.min(0.1, (now - truoc) / 1000);
     truoc = now;
-    if (G.cheDo === 'tran' && G.tran) {
+    if (G.cheDo === 'tran' && G.tran && G.phatLai) {
+      // ---- Đang phát lại bàn thắng (lõi trận tạm dừng) ----
+      const t = G.tran, pl = G.phatLai;
+      pl.i += dt * 60 * pl.tocDo;
+      const nhap = DK.doc();
+      const bam = nhap.a || nhap.b || nhap.c || nhap.d || nhap.tangToc || G.boQuaPhatLai;
+      if (pl.i >= pl.khung.length - 1 || (bam && pl.i > 20)) { G.phatLai = null; G.boQuaPhatLai = false; R.thongBao = []; }
+      else R.veTran(VD.PhatLai.khungHinh(t, pl.khung[Math.floor(pl.i)]), dt, { san: G.tranInfo.san, mua: G.muaTran, phatLai: true });
+    } else if (G.cheDo === 'tran' && G.tran) {
       const t = G.tran;
       if (!G.tamDung) {
-        duBuoc += dt;
+        // Quay chậm khoảnh khắc cú sút trúng đích sắp chạm khung thành (tối đa ~0,5 giây thật mỗi cú)
+        let tiLe = 1;
+        const ds = t.dangSut;
+        if (ds && ds.trung && !t.bong.chu && t.trangThai === 'dangDa' && !t.luanLuu && G.cd.quayCham !== false) {
+          const kcVach = t.doi[ds.doi].huong > 0 ? t.L - t.bong.x : t.bong.x;
+          ds.cham = ds.cham || 0;
+          if (kcVach < 7 && kcVach > -0.5 && ds.cham < 0.5) { tiLe = 0.35; ds.cham += dt; }
+        }
+        duBuoc += dt * tiLe;
         let n = 0;
         while (duBuoc >= BUOC && n < 6) {
           const nhap = DK.doc();
           VD.capNhatTran(t, BUOC, nhap);
           duBuoc -= BUOC; n++;
+          // ghi hình liên tục để phát lại bàn thắng (giữ ~5 giây gần nhất, thêm 0,8 giây sau khi bóng vào lưới)
+          if (t.trangThai === 'dangDa' || (t.trangThai === 'banThang' && t.hen > CB.THOI_GIAN_AN_MUNG - 0.8)) VD.PhatLai.ghi(G.banGhi, t);
           xuLySuKien(t);
           if (t.trangThai === 'nghiHiep' || t.trangThai === 'ketThuc') break;
         }
         if (n >= 6) duBuoc = 0;
         G.giayTran += dt;
         DK.capNhatNhan(t.bong.chu && t.bong.chu.doi === 0);
+        DK.capNhatGoiY(G.cd.goiYNut !== false ? t.goiY : null);
         if (G.tranInfo.loai === 'lamQuen') UI.capNhatNhac(G.giayTran);
+        // Tiếng khán giả to dần khi bóng tới gần khung thành
+        const gan = Math.max(0, 1 - Math.min(t.bong.x, t.L - t.bong.x) / 22);
+        AT.nenKhanGia(true, VD.SAN[G.tranInfo.san].dong + 0.3 + gan * 1.2);
+        // Hết màn ăn mừng → phát lại bàn thắng
+        if (t.trangThai === 'banThang' && t.hen < 0.35 && G.cd.phatLai !== false && G.daPhatLai !== t.ghiBan.length && G.banGhi.length > 60) {
+          G.daPhatLai = t.ghiBan.length;
+          G.phatLai = { khung: G.banGhi.slice(-200), i: 0, tocDo: 0.6 };
+          G.banGhi.length = 0;
+        }
         if (t.trangThai === 'nghiHiep' && !G.daBaoNghi) {
           G.daBaoNghi = true; AT.coi('dai'); DK.thaHet();
           setTimeout(() => { if (G.tran === t) { G.tamDung = true; anDieuKhien(true); UI.nghiHiep(t); } }, 900);
         }
         if (t.trangThai === 'ketThuc') {
           G.choKetQua += dt;
-          if (G.choKetQua > 1.8 && !G.daXong) { G.daXong = true; ketThucTran(false); }
+          // Cúp mà hoà khi tự đá → vào loạt luân lưu ngay trên sân
+          if (G.choKetQua > 1.8 && !G.daXong && G.tranInfo.loai === 'cup' && !t.luanLuu && t.doi[0].banThang === t.doi[1].banThang) {
+            VD.batDauLuanLuu(t); G.choKetQua = 0;
+          } else if (G.choKetQua > (t.luanLuu ? 1.2 : 1.8) && !G.daXong) { G.daXong = true; ketThucTran(false); }
         }
       } else dt = 0.0001;
-      R.veTran(t, dt, { san: G.tranInfo.san, hienChon: true, mua: G.muaTran, antoanDuoi: DK.camUng ? 4 : 0 });
+      R.veTran(t, dt, { san: G.tranInfo.san, hienChon: true, goiYPhim: !DK.camUng && G.cd.goiYNut !== false, mua: G.muaTran, antoanDuoi: DK.camUng ? 4 : 0 });
     } else if (G.nen) {
       // trận nền ở menu
       duBuoc += dt;
@@ -96,29 +153,48 @@
   function xuLySuKien(t) {
     const nguoi = t.doi[0];
     for (const e of t.suKien) {
+      const bl = VD.BinhLuan.cau(e, G.giayTran);
+      if (bl) VD.BinhLuan.hien(bl);
       switch (e.loai) {
         case 'chuyen': AT.da(0.2); break;
-        case 'sut': AT.da(0.5 + e.luc * 0.5); break;
+        case 'dauDau': case 'voLe': AT.da(0.7); AT.reo(0.5, 1.2); if (e.trung) R.rungManHinh(0.12, 3); break;
+        case 'sut':
+          AT.da(0.5 + e.luc * 0.5);
+          if (e.luc > 0.85) R.rungManHinh(0.15, 3);
+          if (!e.trung && e.kc < 18) setTimeout(() => AT.o(), 450);
+          break;
         case 'tacBong': if (e.thanhCong) AT.da(0.25); break;
         case 'banThang': {
           const ta = e.doi === 0;
           R.bao(ta ? 'VÀOOOO!' : 'Bàn thua…', { to: true, t: 2.4, mau: ta ? '#ffe14d' : '#ff8a8a', phu: (e.phanLuoi ? 'Phản lưới — ' : '') + e.ten + ' ' + e.phut + "'" });
           AT.reo(ta ? 1 : 0.5, 3); AT.coi('ngan');
-          if (ta) { R.banHoaGiay(nguoi.mau); R.rung = 2.2; }
+          if (ta) { R.banHoaGiay(nguoi.mau); R.rung = 2.2; AT.ken(); }
+          R.rungManHinh(0.45, 6);
+          R.luoiRung = { ben: e.doi === 0 ? 1 : 0, y: t.bong.y, z: Math.min(t.H - 0.2, t.bong.z), t: 0.9 };
           break;
         }
         case 'cuuThua': R.bao('Cứu thua!', { mau: '#9fe870' }); AT.reo(0.5, 1.2); break;
         case 'batBong': R.bao('Thủ môn bắt gọn'); break;
-        case 'cotDoc': R.bao('Trúng cột dọc!', { mau: '#ffcc00' }); AT.reo(0.6, 1.5); AT.da(0.9); break;
-        case 'xaNgang': R.bao('Trúng xà ngang!', { mau: '#ffcc00' }); AT.reo(0.6, 1.5); AT.da(0.9); break;
+        case 'cotDoc': R.bao('Trúng cột dọc!', { mau: '#ffcc00' }); AT.o(); AT.da(0.9); R.rungManHinh(0.3, 5); break;
+        case 'xaNgang': R.bao('Trúng xà ngang!', { mau: '#ffcc00' }); AT.o(); AT.da(0.9); R.rungManHinh(0.3, 5); break;
         case 'phatGoc': R.bao('Phạt góc'); AT.coi('ngan'); break;
         case 'nemBien': R.bao('Ném biên'); break;
         case 'phatBong': R.bao('Phát bóng'); break;
         case 'phat': R.bao('Đá phạt'); break;
         case 'phamLoi': AT.coi('ngan'); R.bao('Phạm lỗi! (' + e.ten + ')', { mau: '#ff8a5c' }); break;
-        case 'phatDen': R.bao('PHẠT ĐỀN!', { to: true, t: 1.6, mau: '#ff5d5d', phu: e.doi === 0 ? 'Bấm lên/xuống chọn góc, giữ rồi thả Sút' : 'Bấm lên/xuống để đoán hướng bay người' }); AT.coi('dai'); break;
+        case 'phatDen':
+          if (e.luanLuu) { R.bao((e.doi === 0 ? 'Lượt sút: ' : 'Bắt bóng! Đối thủ: ') + e.ten, { mau: e.doi === 0 ? '#9fe870' : '#ffcc00', t: 1.6 }); break; }
+          R.bao('PHẠT ĐỀN!', { to: true, t: 1.6, mau: '#ff5d5d', phu: e.doi === 0 ? 'Bấm lên/xuống chọn góc, giữ rồi thả Sút' : 'Bấm lên/xuống để đoán hướng bay người' }); AT.coi('dai'); break;
         case 'hetHiep1': R.bao('Hết hiệp 1', { to: true, t: 1.5 }); break;
         case 'ketThuc': R.bao('Hết giờ!', { to: true, t: 1.8 }); AT.coi('ket'); break;
+        case 'batDauLuanLuu': R.bao('LUÂN LƯU!', { to: true, t: 1.8, mau: '#ffe14d', phu: 'Sút: lên/xuống chọn góc, giữ & thả Sút · Bắt: lên/xuống đoán hướng' }); AT.coi('dai'); break;
+        case 'luanLuuKet': {
+          const ta = e.doi === 0;
+          R.bao(e.vao ? 'VÀO!' : 'HỎNG!', { to: true, t: 1.3, mau: (e.vao === ta) ? '#9fe870' : '#ff8a8a', phu: e.ten });
+          if (e.vao === ta) { AT.reo(0.9, 2); if (ta) R.banHoaGiay(nguoi.mau); } else AT.reo(0.4, 1);
+          break;
+        }
+        case 'ketThucLuanLuu': AT.coi('ket'); break;
       }
     }
     t.suKien.length = 0;
@@ -133,18 +209,21 @@
     G.tran = VD.taoTran(cfg);
     G.muaTran = cfg.mua;
     G.cheDo = 'tran'; G.tamDung = false; G.choKetQua = 0; G.daXong = false; G.daBaoNghi = false; G.giayTran = 0;
+    G.banGhi = []; G.phatLai = null; G.daPhatLai = 0;
     R.thongBao = []; R.hoaGiay = []; R.datCamera(32);
+    VD.BinhLuan.xoa();
     UI.an();
     anDieuKhien(false);
     AT.mo(); AT.nenKhanGia(true, VD.SAN[tranInfo.san].dong + 0.3); AT.coi('dai');
     R.bao(tranInfo.ten, { t: 2.2 });
+    if (VD.thuThachTran(sn, tranInfo).length) setTimeout(() => { if (G.tran) UI.toast('🎯 Trận này có 3 thử thách thưởng xu — xem trong ⏸'); }, 2500);
     if (DK.camUng && window.innerHeight > window.innerWidth) UI.toast('📱 Xoay ngang màn hình để nhìn sân rộng hơn');
     DK.dangChoi = true;
   }
 
   function anDieuKhien(an) {
     document.body.classList.toggle('dang-choi', !an);
-    if (an) DK.thaHet();
+    if (an) { DK.thaHet(); DK.capNhatGoiY(null); }
   }
 
   // Kết thúc trận (boCuoc: thua 0-3; moPhongConLai: mô phỏng nốt)
@@ -163,8 +242,11 @@
       moPhong = conLai > 0.5;
     }
     let pen = null;
-    if (tran.loai === 'cup' && a === b) pen = luanLuu();
-    const kq = { a, b, ghiBan, moPhong, pen };
+    if (tran.loai === 'cup' && a === b) pen = t.ketQuaLuanLuu && !cheDo ? t.ketQuaLuanLuu.slice() : luanLuu();
+    const bangDiem = cheDo === 'boCuoc' ? null : VD.bangDiem(t);
+    const tk = t.thongKe, ks = tk.kiemSoat[0] + tk.kiemSoat[1] || 1;
+    const kq = { a, b, ghiBan, moPhong, pen, cauThu: bangDiem ? bangDiem.ds.filter((x) => x.doi === 0) : [],
+      dauHieu: cheDo === 'boCuoc' ? null : { kiemSoat: tk.kiemSoat[0] / ks, trungDich: tk.trungDich[0], lac: (tk.lac || [0])[0], phamLoi: tk.phamLoi[0] } };
     const nvTruoc = VD.soNhiemVuChoNhan(sn);
     const tom = VD.ghiKetQua(sn, tran, kq);
     ghiGanDay(sn, tran, a, b);
@@ -173,7 +255,7 @@
     anDieuKhien(true);
     AT.nenKhanGia(false);
     UI.capNhatNhac(-1);
-    UI.ketQua({ t, tom, tran, kq, nvMoi: VD.soNhiemVuChoNhan(sn) - nvTruoc });
+    UI.ketQua({ t, tom, tran, kq, bangDiem, nvMoi: VD.soNhiemVuChoNhan(sn) - nvTruoc });
   }
 
   function luanLuu() {
@@ -197,7 +279,11 @@
     const rng = VD.taoRng(Date.now() & 0xffffff);
     const r = VD.moPhongNhanh(VD.layDoi(sn, 'nguoi').diem, VD.layDoi(sn, tran.doiThu).diem, rng);
     const ghiBan = [];
-    for (let i = 0; i < r.a; i++) ghiBan.push({ doi: 0, ten: VD.chon(rng, VD.layDoi(sn, 'nguoi').chinh.slice(1)).ten, phut: 1 + Math.floor(rng() * 90), kc: 0 });
+    const doiTa = VD.layDoi(sn, 'nguoi').chinh.slice(1);
+    for (let i = 0; i < r.a; i++) {
+      const g = VD.chon(rng, doiTa), k = rng() < 0.6 ? VD.chon(rng, doiTa.filter((x) => x !== g)) : null;
+      ghiBan.push({ doi: 0, ten: g.ten, id: g.id, kienTao: k ? k.ten : null, kienTaoId: k ? k.id : null, phut: 1 + Math.floor(rng() * 90), kc: 0 });
+    }
     for (let i = 0; i < r.b; i++) ghiBan.push({ doi: 1, ten: VD.chon(rng, VD.layDoi(sn, tran.doiThu).chinh.slice(1)).ten, phut: 1 + Math.floor(rng() * 90), kc: 0 });
     ghiBan.sort((x, y) => x.phut - y.phut);
     const pen = tran.loai === 'cup' && r.a === r.b ? luanLuu() : null;
@@ -252,6 +338,8 @@
       case 'cdPhut': G.cd.phutMoiHiep = +d.v; VD.Luu.ghiCaiDat(G.cd); UI.caiDat(G.quayLaiCaiDat); break;
       case 'cdKho': sn.doKho = d.k; luu(); UI.caiDat(G.quayLaiCaiDat); break;
       case 'cdAm': G.cd.amThanh = d.v === '1'; AT.datBat(G.cd.amThanh); VD.Luu.ghiCaiDat(G.cd); UI.caiDat(G.quayLaiCaiDat); break;
+      case 'cdGoiY': G.cd.goiYNut = d.v === '1'; VD.Luu.ghiCaiDat(G.cd); UI.caiDat(G.quayLaiCaiDat); break;
+      case 'cdPhatLai': G.cd.phatLai = d.v === '1'; VD.Luu.ghiCaiDat(G.cd); UI.caiDat(G.quayLaiCaiDat); break;
       case 'cdDoi': G.cd.tuDoiNguoi = d.v === '1'; VD.Luu.ghiCaiDat(G.cd); UI.caiDat(G.quayLaiCaiDat); break;
       case 'xoaSN':
         if (!G.xacNhanXoa) { G.xacNhanXoa = true; UI.caiDat(G.quayLaiCaiDat); }

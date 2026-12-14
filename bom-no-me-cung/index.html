@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Bom Nổ Mê Cung</title>
+  <meta name="claude:search" content="Game đặt bom trong mê cung kiểu Bomberman cho bé 4–6 tuổi. Bé đi qua 8 thế giới, 64 màn, phá thùng, nhặt vật phẩm, hạ quái dễ thương và trùm rồi chạy vào cổng cầu vồng. Hình vẽ tươi sáng, có nút cảm ứng, chế độ Đấu Bot và Đấu Đôi.">
+  <meta name="description" content="Game đặt bom trong mê cung cho bé 4–6 tuổi: đi qua 8 thế giới, 64 màn từ Đồng Cỏ Xanh tới Vũ Trụ Sao. Phá thùng, nhặt 12 vật phẩm, hạ 16 loại quái dễ thương và 8 trùm, mở 6 nhân vật. Có Đấu Bot, Đấu Đôi 2 người chung máy, chế độ Dễ. Tiến trình tự lưu.">
+  <meta name="theme-color" content="#2b6fd6">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Sân chơi (vẽ bằng Canvas 2D trong js/ve.js) -->
+  <canvas id="cv"></canvas>
+
+  <!-- Thanh trên cùng khi đang chơi -->
+  <div id="hud" class="an">
+    <button id="nutDung" class="hudNut" aria-label="Tạm dừng (P)">⏸</button>
+    <div id="hudTen"></div>
+    <div id="hudTim"></div>
+    <div id="hudChiSo"></div>
+    <div id="hudXu"></div>
+    <div id="hudQuai"></div>
+  </div>
+
+  <!-- Nút điều khiển cảm ứng (người 1 và người 2) -->
+  <div id="dieuKhien" class="an">
+    <div class="bo" id="bo1">
+      <div class="dpad" id="dpad1"><i class="mt len"></i><i class="mt phai"></i><i class="mt xuong"></i><i class="mt trai"></i><b class="tam"></b></div>
+      <div class="cacNut">
+        <button class="nutNo an" id="nutNo1" aria-label="Kích nổ">💥</button>
+        <button class="nutBom" id="nutBom1" aria-label="Đặt bom">💣</button>
+      </div>
+    </div>
+    <div class="bo an" id="bo2">
+      <div class="dpad" id="dpad2"><i class="mt len"></i><i class="mt phai"></i><i class="mt xuong"></i><i class="mt trai"></i><b class="tam"></b></div>
+      <div class="cacNut">
+        <button class="nutNo an" id="nutNo2" aria-label="Kích nổ">💥</button>
+        <button class="nutBom" id="nutBom2" aria-label="Đặt bom">💣</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu và hộp thoại (do js/giao-dien.js tạo) -->
+  <div id="manHinh"></div>
+  <div id="thongBao"></div>
+
+  <!-- Thứ tự nạp: cân bằng → dữ liệu → bản đồ → logic → bot → lưu → vẽ → âm thanh → giao diện → luồng chính -->
+  <script src="js/can-bang.js"></script>
+  <script src="js/du-lieu.js"></script>
+  <script src="js/ban-do.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/bot.js"></script>
+  <script src="js/luu.js"></script>
+  <script src="js/ve.js"></script>
+  <script src="js/am-thanh.js"></script>
+  <script src="js/giao-dien.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

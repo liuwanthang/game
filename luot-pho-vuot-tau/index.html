@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Lướt Phố Vượt Tàu</title>
+  <meta name="claude:search" content="Game chạy vô tận 3 làn kiểu Subway Surfers, đồ hoạ 3D phối cảnh vẽ bằng canvas. Người chơi vuốt hoặc dùng phím mũi tên để đổi làn, nhảy, trượt người, né tàu và leo nóc tàu, nhặt xu trong khi một con ngỗng rượt theo. Có 6 vùng như phố cổ, chợ nổi, ga tàu, phố đêm đèn lồng, trùm rượt đuổi, nhân vật, ván trượt và nhiệm vụ.">
+  <meta name="description" content="Chạy vô tận 3 làn cho bé 7–12 tuổi và gia đình: né tàu, nhảy rào, trượt dưới biển báo, leo nóc tàu qua 6 vùng từ Phố Cổ, Chợ Nổi tới Phố Đêm. Đồ hoạ 3D, 10 nhân vật, 8 ván trượt, 6 vật phẩm nâng cấp 10 cấp, 60 nhiệm vụ, Săn Chữ hằng ngày, 3 trùm rượt đuổi. Có chế độ Dễ, tiến trình tự lưu.">
+  <meta name="theme-color" content="#2e7bd6">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Cảnh 3D (vẽ bằng Canvas 2D trong js/ve.js) -->
+  <canvas id="cv"></canvas>
+
+  <!-- Thông tin khi đang chạy -->
+  <div id="hud" class="an">
+    <div class="hudTrai">
+      <div id="hudDiem">0</div>
+      <div class="hang"><span id="hudHeSo">✖1</span><span id="hudMet">0 m</span></div>
+      <div id="hudVP"></div>
+    </div>
+    <div class="hudPhai">
+      <button id="nutDung" aria-label="Tạm dừng (P)">⏸</button>
+      <div id="hudXu">🪙 0</div>
+    </div>
+    <div id="hudTrum"></div>
+    <div id="canhBao">⚠️ Ngỗng đuổi sát! Đừng vấp nữa!</div>
+    <button id="nutVan" aria-label="Lướt ván (B hoặc chạm 2 lần)">🛹<b>0</b></button>
+  </div>
+  <div id="goiY"></div>
+
+  <!-- Menu và hộp thoại (do js/giao-dien.js tạo) -->
+  <div id="manHinh"></div>
+  <div id="thongBao"></div>
+
+  <!-- Thứ tự nạp: cân bằng → dữ liệu → lưu → logic → vẽ (nhân vật, cảnh, phố) → âm thanh → điều khiển → giao diện → luồng chính -->
+  <script src="js/can-bang.js"></script>
+  <script src="js/du-lieu.js"></script>
+  <script src="js/luu.js"></script>
+  <script src="js/the-gioi.js"></script>
+  <script src="js/ve-nv.js"></script>
+  <script src="js/ve.js"></script>
+  <script src="js/ve-pho.js"></script>
+  <script src="js/am-thanh.js"></script>
+  <script src="js/dieu-khien.js"></script>
+  <script src="js/giao-dien.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

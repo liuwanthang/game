@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Robot Đấu Trường</title>
+  <meta name="description" content="Lắp ráp robot rồi cho nó tự chiến đấu, cho bé 7–12 tuổi và cả gia đình: 80 linh kiện, 5 giải đấu với 40 đối thủ từ Sân Sau tới Siêu Cúp Vũ Trụ. Khắc chế Lửa – Thép – Điện, nâng cấp linh kiện lên +10, bấm tuyệt chiêu hoặc bật Auto, Leo Hạng không giới hạn, 20 nhiệm vụ. Tiến trình tự lưu.">
+  <meta name="theme-color" content="#1b2440">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Đấu trường (vẽ bằng Canvas 2D trong js/ve.js) -->
+  <canvas id="cv"></canvas>
+
+  <!-- Nút trong trận (chỉ hiện khi đang đấu) -->
+  <div id="tranNut">
+    <button id="nutDung" aria-label="Tạm dừng (P)"><b class="dungIcon"><i></i><i></i></b></button>
+    <button id="nutAuto" aria-label="Bật/tắt Auto (A)"><b>🤖</b><small>Auto</small><kbd>A</kbd></button>
+    <button id="nutTocDo" aria-label="Tốc độ (F)"><b>x1</b><small>Tốc độ</small><kbd>F</kbd></button>
+    <button id="nutPK" class="tron" aria-label="Phụ kiện (W)"><b>🧰</b><small>Phụ kiện</small><kbd>W</kbd></button>
+    <button id="nutUlt" class="tron lon" aria-label="Tuyệt chiêu (Q)"><b>⚡</b><small>Tuyệt chiêu</small><kbd>Q</kbd></button>
+  </div>
+
+  <!-- Menu (do js/giao-dien.js tạo) -->
+  <div id="manHinh"></div>
+  <div id="hop"></div>
+  <div id="thongBao"></div>
+
+  <!-- Thứ tự nạp: cân bằng → dữ liệu → tiến trình & lưu → logic trận → vẽ → âm thanh → giao diện → luồng chính -->
+  <script src="js/can-bang.js"></script>
+  <script src="js/du-lieu.js"></script>
+  <script src="js/tien-trinh.js"></script>
+  <script src="js/tran-dau.js"></script>
+  <script src="js/ve.js"></script>
+  <script src="js/am-thanh.js"></script>
+  <script src="js/giao-dien.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

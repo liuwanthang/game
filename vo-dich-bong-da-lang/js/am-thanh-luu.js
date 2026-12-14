@@ -80,6 +80,29 @@
     } else if (AT.nen) { try { AT.nen.stop(); } catch (_) { /* bỏ qua */ } AT.nen = null; }
   };
 
+  // Khán giả "Ồ…" tiếc nuối (cú sút đi chệch, trúng cột)
+  AT.o = function () {
+    if (!AT.ctx || !AT.bat) return;
+    const c = AT.ctx, t0 = c.currentTime;
+    const s = nguonNhieu(true), f = c.createBiquadFilter(), g = c.createGain();
+    f.type = 'bandpass'; f.Q.value = 3; f.frequency.setValueAtTime(520, t0); f.frequency.exponentialRampToValueAtTime(260, t0 + 1.2);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.32, t0 + 0.15); g.gain.exponentialRampToValueAtTime(0.001, t0 + 1.4);
+    s.connect(f); f.connect(g); g.connect(c.destination); s.start(t0); s.stop(t0 + 1.5);
+  };
+  // Kèn mừng bàn thắng: 3 nốt đi lên
+  AT.ken = function () {
+    if (!AT.ctx || !AT.bat) return;
+    const c = AT.ctx, t0 = c.currentTime;
+    [523, 659, 784, 1047].forEach((tan, i) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sawtooth'; o.frequency.value = tan;
+      const bd = t0 + i * 0.12, dai = i === 3 ? 0.5 : 0.14;
+      g.gain.setValueAtTime(0, bd); g.gain.linearRampToValueAtTime(0.05, bd + 0.02); g.gain.exponentialRampToValueAtTime(0.001, bd + dai);
+      const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2400;
+      o.connect(f); f.connect(g); g.connect(c.destination); o.start(bd); o.stop(bd + dai + 0.05);
+    });
+  };
+
   AT.bam = function () {
     if (!AT.ctx || !AT.bat) return;
     const c = AT.ctx, t0 = c.currentTime;
@@ -110,7 +133,7 @@
     ghi(sn) { try { localStorage.setItem(KHOA_SN, JSON.stringify(sn)); return true; } catch (e) { return false; } },
     xoa() { try { localStorage.removeItem(KHOA_SN); } catch (e) { /* bỏ qua */ } },
     docCaiDat() {
-      const mac = { phutMoiHiep: 3, amThanh: true, tuDoiNguoi: true };
+      const mac = { phutMoiHiep: 3, amThanh: true, tuDoiNguoi: true, goiYNut: true, phatLai: true };
       try { return Object.assign(mac, JSON.parse(localStorage.getItem(KHOA_CD) || '{}')); } catch (e) { return mac; }
     },
     ghiCaiDat(cd) { try { localStorage.setItem(KHOA_CD, JSON.stringify(cd)); } catch (e) { /* bỏ qua */ } }

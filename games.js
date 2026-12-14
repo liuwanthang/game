@@ -225,5 +225,46 @@ window.GAMES = [
     "icon": "⚽",
     "color": "#1e7a3c",
     "cover": "vo-dich-bong-da-lang/cover.jpg"
+  },
+  {
+    "slug": "robot-dau-truong",
+    "url": "robot-dau-truong/",
+    "title": "Robot Đấu Trường",
+    "description": "Lắp ráp robot rồi cho nó tự chiến đấu, cho bé 7–12 tuổi và cả gia đình: 80 linh kiện, 5 giải đấu với 40 đối thủ từ Sân Sau tới Siêu Cúp Vũ Trụ. Khắc chế Lửa – Thép – Điện, nâng cấp lên +10, bấm tuyệt chiêu hoặc bật Auto, Leo Hạng, 20 nhiệm vụ. Tiến trình tự lưu.",
+    "tags": [
+      "Chiến thuật",
+      "Trẻ em"
+    ],
+    "icon": "🤖",
+    "color": "#2d3a6b",
+    "cover": "robot-dau-truong/cover.jpg"
+  },
+  {
+    "slug": "bom-no-me-cung",
+    "url": "bom-no-me-cung/",
+    "title": "Bom Nổ Mê Cung",
+    "description": "Đặt bom trong mê cung cho bé 4–6 tuổi: 8 thế giới, 64 màn từ Đồng Cỏ Xanh tới Vũ Trụ Sao. Phá thùng, nhặt 12 vật phẩm, hạ 16 loại quái dễ thương và 8 trùm, mở 6 nhân vật. Có Đấu Bot, Đấu Đôi 2 người chung máy, chế độ Dễ. Tiến trình tự lưu.",
+    "tags": [
+      "Mê cung",
+      "Hành động",
+      "Trẻ em"
+    ],
+    "icon": "💣",
+    "color": "#3d8bff",
+    "cover": "bom-no-me-cung/cover.jpg"
+  },
+  {
+    "slug": "luot-pho-vuot-tau",
+    "url": "luot-pho-vuot-tau/",
+    "title": "Lướt Phố Vượt Tàu",
+    "description": "Chạy vô tận 3 làn cho bé 7–12 tuổi và gia đình: né tàu, nhảy rào, trượt dưới biển báo, leo nóc tàu qua 6 vùng từ Phố Cổ, Chợ Nổi tới Phố Đêm. Đồ hoạ 3D, 10 nhân vật, 8 ván trượt, 6 vật phẩm nâng cấp 10 cấp, 60 nhiệm vụ, Săn Chữ hằng ngày, 3 trùm rượt đuổi. Có chế độ Dễ, tiến trình tự lưu.",
+    "tags": [
+      "Chạy vô tận",
+      "Hành động",
+      "Trẻ em"
+    ],
+    "icon": "🛹",
+    "color": "#2e7bd6",
+    "cover": "luot-pho-vuot-tau/cover.jpg"
   }
 ];

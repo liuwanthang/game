@@ -30,7 +30,10 @@
     HE_SO_DAN_BONG: 0.9,             // chạy chậm hơn khi đang dẫn bóng (cộng theo Rê bóng)
     TIEU_HAO_TANG_TOC: 11,           // thể lực mất mỗi giây khi tăng tốc
     HOI_THE_LUC: 4,                  // thể lực hồi mỗi giây khi không tăng tốc
-    BAN_KINH_NHAN_BONG: 0.95,        // m, khoảng cách để khống chế bóng lăn
+    BAN_KINH_NHAN_BONG: 0.95,
+    LAC_NGUOI_THOI_GIAN: 0.45,       // giây được bảo vệ + bứt tốc sau khi đổi hướng gắt lúc dẫn bóng
+    LAC_NGUOI_TANG_TOC: 1.22,
+    LAC_NGUOI_HOI: 1.1,              // giây chờ trước khi lắc tiếp        // m, khoảng cách để khống chế bóng lăn
     CHAM_THAN_CUOP_BONG: 0.75,       // xác suất/giây cướp bóng khi áp sát người dẫn bóng (nhân theo Thủ – Rê)
 
     /* ---------- Bóng ---------- */
@@ -43,7 +46,8 @@
     THOI_GIAN_SAC_SUT: 0.85,         // giây giữ nút Sút để đạt lực tối đa
     THOI_GIAN_SAC_CHUYEN: 0.75,      // giây giữ nút Chuyền/Chọc khe/Bổng để đầy thanh lực
     SAI_SO_SUT: 0.12,                // rad, sai số góc khi chỉ số Sút = 0
-    SAI_SO_CHUYEN: 0.16,             // rad, sai số góc khi chỉ số Chuyền = 0
+    SAI_SO_CHUYEN: 0.16,
+    HO_TRO_NGAM_CACH_COT: 0.6,       // hỗ trợ ngắm: không bấm hướng thì sút cách cột trống hơn 0,6m             // rad, sai số góc khi chỉ số Chuyền = 0
 
     /* ---------- Thủ môn ---------- */
     TM_TOC_DO_BAY: 3.0,              // m/s cơ bản khi bay người
@@ -132,6 +136,8 @@
     THUONG_CUOI_MUA: [500, 900, 1500, 2500], // thưởng theo hạng, nhân thêm theo thứ hạng
     THUONG_VO_DICH_CUP: [600, 1000, 1700, 2800],
     DIEM_TAP_MOI_TRAN: 3,
+    THUONG_THU_THACH: [45, 75, 120, 190],  // xu cho mỗi thử thách trận hoàn thành (theo hạng)
+    THUONG_DU_3_THU_THACH: 0.5,             // hoàn thành cả 3: thưởng thêm 50%
     DIEM_TAP_THANG: 2,
 
     /* ---------- Chuyển nhượng & luyện tập ---------- */
