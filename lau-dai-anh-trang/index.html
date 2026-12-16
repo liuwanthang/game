@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Lâu Đài Ánh Trăng</title>
+  <meta name="claude:search" content="Game phiêu lưu khám phá lâu đài kiểu metroidvania cho trẻ em và gia đình. Điều khiển hiệp sĩ nhỏ nhảy, chém, lướt qua 129 phòng, hạ trùm để mở năng lực mới và tìm 7 Mảnh Trăng. Đồ hoạ vẽ tay bằng canvas với đuốc sáng, đom đóm, thư viện, hang pha lê, tháp đồng hồ; chơi bằng bàn phím hoặc nút cảm ứng.">
+  <meta name="description" content="Phiêu lưu khám phá lâu đài kiểu metroidvania cho bé 7–12 tuổi và gia đình: hiệp sĩ nhỏ Nguyệt đi qua 7 vùng, gần 130 phòng, hạ 8 trùm để tìm 7 Mảnh Trăng. Mở 6 năng lực Nhảy Đôi, Búa Sấm, Lướt, Bơi Lặn, Hoá Sương, Móc Xích để mở lối mới; 24 loại quái, 30 trang bị, 8 phép, có bản đồ và dịch chuyển. Chế độ Dễ/Thường/Khó, tiến trình tự lưu.">
+  <meta name="theme-color" content="#1b1640">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Sân chơi: mọi thứ được vẽ bằng Canvas 2D trong js/ve.js -->
+  <canvas id="cv"></canvas>
+
+  <!-- Nút nhỏ góc trên bên phải (dùng được cả chuột và cảm ứng) -->
+  <div id="hudNut" class="an">
+    <button class="hudNut" data-nut="thuoc" aria-label="Uống thuốc (Q)">🧪<b id="soThuoc">0</b></button>
+    <button class="hudNut" data-nut="doiPhep" aria-label="Đổi phép (E)"><span id="iconPhep">✨</span><b id="manaPhep"></b></button>
+    <button class="hudNut" data-nut="banDo" aria-label="Bản đồ (M)">🗺️</button>
+    <button class="hudNut" data-nut="menu" aria-label="Menu (Esc)">☰</button>
+  </div>
+
+  <!-- Điều khiển cảm ứng cho điện thoại / máy tính bảng -->
+  <div id="camUng" class="an">
+    <div id="canDieuHuong" aria-label="Cần điều hướng"><div id="numCan"></div></div>
+    <div id="cumNut">
+      <button class="nutTron to nutNhay" data-nut="nhay">⬆<small>Nhảy</small></button>
+      <button class="nutTron to nutDanh" data-nut="danh">⚔️<small>Đánh</small></button>
+      <button class="nutTron nho nutPhep an" data-nut="phep" id="nutPhepCU">✨<small>Phép</small></button>
+      <button class="nutTron nho nutLuot an" data-nut="luot" id="nutLuotCU">💨<small>Lướt</small></button>
+      <button class="nutTron nho nutDB an" data-nut="dacBiet" id="nutDBCU">✦<small>Đặc biệt</small></button>
+    </div>
+  </div>
+
+  <!-- Màn hình tiêu đề, menu, hộp thoại (do js/giao-dien.js tạo) -->
+  <div id="lop"></div>
+  <div id="xoayMay" class="an">📱↻ Xoay ngang điện thoại để chơi rộng hơn</div>
+
+  <!-- Thứ tự nạp: cân bằng → dữ liệu → thế giới → logic → hiệp sĩ → quái → lưu → điều khiển → vẽ → đồ hoạ nâng cao → âm thanh → giao diện → vòng lặp chính -->
+  <script src="js/can-bang.js"></script>
+  <script src="js/du-lieu.js"></script>
+  <script src="js/the-gioi.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/nguoi-choi.js"></script>
+  <script src="js/quai.js"></script>
+  <script src="js/luu.js"></script>
+  <script src="js/dieu-khien.js"></script>
+  <script src="js/ve.js"></script>
+  <script src="js/ve-dep.js"></script>
+  <script src="js/am-thanh.js"></script>
+  <script src="js/giao-dien.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

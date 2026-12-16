@@ -266,5 +266,33 @@ window.GAMES = [
     "icon": "🛹",
     "color": "#2e7bd6",
     "cover": "luot-pho-vuot-tau/cover.jpg"
+  },
+  {
+    "slug": "lau-dai-anh-trang",
+    "url": "lau-dai-anh-trang/",
+    "title": "Lâu Đài Ánh Trăng",
+    "description": "Phiêu lưu khám phá lâu đài kiểu metroidvania cho bé 7–12 tuổi và gia đình: hiệp sĩ Nguyệt đi qua 7 vùng, 129 phòng, hạ 8 trùm tìm 7 Mảnh Trăng. Mở 6 năng lực Nhảy Đôi, Búa Sấm, Lướt, Bơi Lặn, Hoá Sương, Móc Xích để vào lối mới; 24 loại quái, 30 trang bị, 8 phép, bản đồ và dịch chuyển. Có Dễ/Thường/Khó, tiến trình tự lưu.",
+    "tags": [
+      "Phiêu lưu",
+      "Đi cảnh",
+      "Trẻ em"
+    ],
+    "icon": "🌙",
+    "color": "#2c2468",
+    "cover": "lau-dai-anh-trang/cover.jpg"
+  },
+  {
+    "slug": "dao-hoang-sinh-ton",
+    "url": "dao-hoang-sinh-ton/",
+    "title": "Đảo Hoang Sinh Tồn",
+    "description": "Sinh tồn chế tạo cho bé 7–12 tuổi và gia đình: bé An dạt vào đảo hoang, chặt cây, đập đá, câu cá, nấu ăn, dựng lều qua đêm. Vượt 4 đảo Bãi Cát, Rừng Rậm, Đầm Lầy, Núi Lửa với 60 công thức chế tạo, 15 loài thú, 3 trùm, 4 mùa, 20 nhiệm vụ rồi đóng Bè Lớn về nhà. Có auto thu thập, Dễ/Thường/Khó, tiến trình tự lưu.",
+    "tags": [
+      "Sinh tồn",
+      "Chế tạo",
+      "Trẻ em"
+    ],
+    "icon": "🏝️",
+    "color": "#1f6f8b",
+    "cover": "dao-hoang-sinh-ton/cover.jpg"
   }
 ];

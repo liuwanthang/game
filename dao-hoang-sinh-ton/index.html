@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Đảo Hoang Sinh Tồn</title>
+  <meta name="claude:search" content="Game sinh tồn chế tạo góc nhìn từ trên xuống cho trẻ em và gia đình, kiểu Don't Starve vẽ tay bằng canvas. Bé An dạt vào đảo hoang, chặt cây, đập đá, câu cá, nấu ăn bên lửa trại, dựng lều qua đêm rồi đóng thuyền qua bốn đảo Bãi Cát, Rừng Rậm, Đầm Lầy, Núi Lửa và đánh ba trùm. Có ngày đêm, bốn mùa, ánh sáng đuốc, auto thu thập; chơi bằng bàn phím hoặc nút cảm ứng.">
+  <meta name="description" content="Sinh tồn chế tạo cho bé 7–12 tuổi và gia đình: bé An dạt vào đảo hoang, chặt cây, đập đá, câu cá, nấu ăn, dựng lều qua đêm. Vượt 4 hòn đảo Bãi Cát, Rừng Rậm, Đầm Lầy, Núi Lửa với 60 công thức chế tạo, 15 loài thú, 3 trùm, 4 mùa, 20 nhiệm vụ rồi đóng Bè Lớn về nhà. Có auto thu thập, Dễ/Thường/Khó, tiến trình tự lưu.">
+  <meta name="theme-color" content="#1f6f8b">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Sân chơi: mọi thứ vẽ bằng Canvas 2D (js/ve.js và js/ve-dep.js) -->
+  <canvas id="cv"></canvas>
+
+  <!-- Thanh trạng thái góc trên bên trái -->
+  <div id="hud">
+    <div id="thanh">
+      <div class="tk" id="tkMau"><span>❤️</span><div class="ong mau"><i id="tMau"></i></div><b id="sMau"></b></div>
+      <div class="tk" id="tkNo"><span>🍗</span><div class="ong no"><i id="tNo"></i></div></div>
+      <div class="tk" id="tkNuoc"><span>💧</span><div class="ong nuoc"><i id="tNuoc"></i></div></div>
+    </div>
+    <div id="trangThai"></div>
+    <div id="nhiemVu"></div>
+    <div id="autoTin"></div>
+  </div>
+
+  <!-- Nút góc trên bên phải -->
+  <div id="hudNut">
+    <button class="hudNut an" id="nutKhoi" aria-label="Ra khơi (B)">⛵</button>
+    <button class="hudNut" id="nutTui" aria-label="Túi đồ (I)">🎒</button>
+    <button class="hudNut" id="nutCT" aria-label="Chế tạo (C)">🔨</button>
+    <button class="hudNut" id="nutMenu" aria-label="Menu (Esc)">☰</button>
+  </div>
+
+  <!-- Thanh máu trùm -->
+  <div id="trumBar" class="an"><span id="trumTen"></span><div class="ong"><i id="trumMau"></i></div></div>
+
+  <!-- Điều khiển cảm ứng -->
+  <div id="camUng">
+    <div id="vungCan"></div>
+    <div id="canDieuHuong"><div id="numCan"></div></div>
+    <div id="cumNut">
+      <button id="nutHanhDong" aria-label="Hành động"><span id="iconHD">✋</span><small id="chuHD"></small></button>
+      <button class="nutPhu" id="nutAn" aria-label="Ăn">🍖</button>
+      <button class="nutPhu" id="nutAuto" aria-label="Auto thu thập">🤖</button>
+      <button class="nutPhu an" id="nutBom" aria-label="Ném thuốc nổ">🧨</button>
+    </div>
+  </div>
+
+  <!-- Gợi ý phím cho máy tính -->
+  <div id="goiYPhim"></div>
+  <div id="phimTat">WASD di chuyển · Space hành động · E ăn · C chế tạo · I túi · R auto · M bản đồ · Esc menu</div>
+
+  <div id="banner"></div>
+  <div id="bao"></div>
+  <div id="lop"></div>
+
+  <!-- Thứ tự nạp: cân bằng → dữ liệu → thế giới → logic → quái → lưu → điều khiển → âm thanh → vẽ → đồ hoạ đẹp → giao diện → vòng lặp -->
+  <script src="js/can-bang.js"></script>
+  <script src="js/du-lieu.js"></script>
+  <script src="js/the-gioi.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/quai.js"></script>
+  <script src="js/luu.js"></script>
+  <script src="js/dieu-khien.js"></script>
+  <script src="js/am-thanh.js"></script>
+  <script src="js/ve.js"></script>
+  <script src="js/ve-dep.js"></script>
+  <script src="js/giao-dien.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
