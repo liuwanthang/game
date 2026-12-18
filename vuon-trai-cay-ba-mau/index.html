@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Vườn Trái Cây Ba Màu</title>
+  <meta name="claude:search" content="Game ghép 3 trái cây kiểu Candy Crush cho cả gia đình, vẽ bằng canvas. Người chơi vuốt đổi chỗ táo, cam, khế, lê, việt quất, nho để xếp hàng, tạo quả sọc, bom hoa, ong mật, cầu vồng qua 150 màn. Sao thắng được dùng để sửa lại khu vườn hoạt hình với 40 món trang trí. Có trợ giúp, nhiệm vụ hằng ngày và tự lưu tiến trình.">
+  <meta name="description" content="Ghép 3 trái cây cho cả gia đình: 150 màn qua 5 khu vườn, tạo quả sọc, bom hoa, ong mật, cầu vồng; phá băng, thùng gỗ, dây leo, bùn lan, đá thần, đưa hạt dẻ về giỏ. Dùng sao sửa lại 40 món trong khu vườn của bà Tư, 6 trợ giúp, nhiệm vụ hằng ngày, Dễ/Thường/Khó. Tiến trình tự lưu.">
+  <meta name="theme-color" content="#2e7d32">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="cv"></canvas>
+
+  <!-- Màn hình tiêu đề -->
+  <div id="mhTieuDe" class="man-hinh">
+    <div class="logo">
+      <div class="logo-nho">🍎 🍊 ⭐ 🍐 🫐 🍇</div>
+      <h1>Vườn Trái Cây<br><span>Ba Màu</span></h1>
+      <p class="logo-phu">Ghép trái cây – sửa vườn cho bà</p>
+    </div>
+    <div class="nhom-nut">
+      <button class="nut nut-lon nut-xanh" id="nutBatDau">Chơi</button>
+      <button class="nut nut-vua" id="nutCaiDatTD">⚙️ Cài đặt</button>
+    </div>
+  </div>
+
+  <!-- Khu vườn (màn hình chính) -->
+  <div id="mhVuon" class="man-hinh an">
+    <div class="thanh-tren">
+      <div class="the-tien"><span class="bieu-tuong">★</span><b id="soSao">0</b></div>
+      <div class="the-tien"><span class="bieu-tuong">🪙</span><b id="soXu">0</b></div>
+      <button class="nut-tron" id="nutCaiDat" aria-label="Cài đặt">⚙️</button>
+    </div>
+    <div class="ten-khu">
+      <button class="nut-tron nho" id="khuTruoc" aria-label="Khu trước">◀</button>
+      <div><b id="tenKhu">Sân Trước Nhà</b><small id="tienDoKhu">0/8 món</small></div>
+      <button class="nut-tron nho" id="khuSau" aria-label="Khu sau">▶</button>
+    </div>
+    <div class="thanh-duoi">
+      <button class="nut nut-vua" id="nutNhiemVu">🔨 Sửa vườn <span class="cham" id="chamSua"></span></button>
+      <button class="nut nut-lon nut-xanh" id="nutChoiMan">Màn 1</button>
+      <div class="hang-nut">
+        <button class="nut nut-nho" id="nutChonMan">🗺️ Chọn màn</button>
+        <button class="nut nut-nho" id="nutHangNgay">📅 Hằng ngày <span class="cham" id="chamNgay"></span></button>
+        <button class="nut nut-nho" id="nutCuaHang">🛒 Cửa hàng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Màn chơi -->
+  <div id="mhChoi" class="man-hinh an">
+    <div id="hud">
+      <div class="hud-dau">
+        <button class="nut-tron nho" id="nutDung" aria-label="Tạm dừng">⏸</button>
+        <div class="the-man" id="theMan">Màn 1</div>
+      </div>
+      <div class="hud-luot"><small>Lượt</small><b id="soLuot">20</b></div>
+      <div class="hud-muc-tieu" id="mucTieu"></div>
+      <div class="hud-diem">
+        <div class="thanh-diem"><div id="diemDay"></div><i class="moc m1"></i><i class="moc m2"></i><i class="moc m3"></i></div>
+        <small id="soDiem">0</small>
+      </div>
+    </div>
+    <div id="vungBan"></div>
+    <div id="troGiup"></div>
+  </div>
+
+  <div id="phuMo" class="an"></div>
+  <div id="hopThoai" class="an"></div>
+  <div id="thongBao"></div>
+
+  <script src="js/can-bang.js"></script>
+  <script src="js/du-lieu.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/hieu-chinh.js"></script>
+  <script src="js/man-choi.js"></script>
+  <script src="js/am-thanh.js"></script>
+  <script src="js/luu.js"></script>
+  <script src="js/hinh-ve.js"></script>
+  <script src="js/canh-nen.js"></script>
+  <script src="js/khu-vuon.js"></script>
+  <script src="js/choi.js"></script>
+  <script src="js/giao-dien.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

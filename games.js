@@ -294,5 +294,19 @@ window.GAMES = [
     "icon": "🏝️",
     "color": "#1f6f8b",
     "cover": "dao-hoang-sinh-ton/cover.jpg"
+  },
+  {
+    "slug": "vuon-trai-cay-ba-mau",
+    "url": "vuon-trai-cay-ba-mau/",
+    "title": "Vườn Trái Cây Ba Màu",
+    "description": "Ghép 3 trái cây cho cả gia đình: 150 màn qua 5 khu vườn của bà Tư. Tạo quả sọc, bom hoa, ong mật, cầu vồng; phá băng, thùng gỗ, dây leo, bùn lan, đá thần, quả hẹn giờ, đưa hạt dẻ về giỏ. Dùng sao sửa 40 món trang trí, 6 trợ giúp, nhiệm vụ hằng ngày, Dễ/Thường/Khó. Tiến trình tự lưu.",
+    "tags": [
+      "Giải đố",
+      "Ghép 3",
+      "Gia đình"
+    ],
+    "icon": "🍎",
+    "color": "#43a047",
+    "cover": "vuon-trai-cay-ba-mau/cover.jpg"
   }
 ];
