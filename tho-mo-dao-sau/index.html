@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Thợ Mỏ Đào Sâu</title>
+  <meta name="description" content="Đào mỏ cho bé 4–6 tuổi: lái xe khoan chibi đào sâu 1.000 m qua 5 tầng đất từ Đất Nâu, Đá Xám, Pha Lê, Dung Nham tới Lõi Kỳ Diệu. Gom 20 loại khoáng, nâng cấp 6 bộ phận, né đá rơi, hạ 5 trùm dễ thương, mở 4 bộ trang phục. Có nút Về nhà, tiến trình tự lưu.">
+  <meta name="theme-color" content="#2a1a10">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- THANH TRẠNG THÁI -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div class="bar hp"><span class="ico">❤️</span><div class="track"><div class="fill" id="hp-fill"></div></div></div>
+      <div class="bar fuel"><span class="ico">⛽</span><div class="track"><div class="fill" id="fuel-fill"></div></div></div>
+      <div class="chip" id="cargo-chip">🎒 <b id="cargo">0/5</b></div>
+    </div>
+    <div class="hud-right">
+      <div class="chip gold">🪙 <b id="coins">0</b></div>
+      <div class="chip" id="depth-chip">⬇️ <b id="depth">0 m</b></div>
+      <div class="chip hot hidden" id="temp-chip">🌡️ <b id="temp">0°</b></div>
+      <button class="round" id="b-menu" aria-label="Tạm dừng">⏸️</button>
+    </div>
+    <div id="goal" class="goal"></div>
+    <div id="bossbar" class="bossbar hidden"><div class="bname" id="boss-name"></div><div class="btrack"><div class="bfill" id="boss-fill"></div></div></div>
+  </div>
+
+  <!-- NÚT ẢO CẢM ỨNG -->
+  <div id="controls" class="hidden">
+    <div id="dpad" aria-label="Điều khiển">
+      <div class="arrow up">▲</div><div class="arrow down">▼</div><div class="arrow left">◀</div><div class="arrow right">▶</div>
+      <div class="knob" id="knob"></div>
+    </div>
+    <div id="actions">
+      <div class="items" id="items"></div>
+      <div class="big-row">
+        <button class="act home" id="b-home"><span>🏠</span><small>Về nhà</small></button>
+        <button class="act shop hidden" id="b-shop"><span>🏪</span><small>Cửa hàng</small></button>
+        <button class="act bomb" id="b-bomb"><span>💣</span><small id="bomb-n">0</small></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts"></div>
+  <div id="hint" class="hint hidden"><span class="hint-ico" id="hint-ico">💡</span><span id="hint-text"></span></div>
+
+  <!-- MÀN HÌNH TIÊU ĐỀ -->
+  <section id="title" class="screen">
+    <div class="title-box">
+      <h1 class="logo"><span>Thợ Mỏ</span><b>Đào Sâu</b></h1>
+      <p class="tagline">Đào thật sâu, tìm thật nhiều đá quý!</p>
+      <div class="menu">
+        <button class="btn big" id="b-play">▶ Chơi</button>
+        <button class="btn" id="b-sound">🔊 Âm thanh: Bật</button>
+        <button class="btn ghost" id="b-reset">🔄 Chơi lại từ đầu</button>
+      </div>
+      <div class="stats" id="title-stats"></div>
+      <p class="keys">Máy tính: ← → đi, ↓ đào, ↑ bay · Space đặt bom · H về nhà · 1–6 dùng đồ</p>
+    </div>
+  </section>
+
+  <!-- CỬA HÀNG -->
+  <section id="shop" class="modal hidden">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="sold" id="sold"></div>
+        <div class="chip gold big">🪙 <b id="shop-coins">0</b></div>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="up">⬆️ Nâng cấp</button>
+        <button class="tab" data-tab="items">🎒 Đồ dùng</button>
+        <button class="tab" data-tab="look">👕 Trang phục</button>
+        <button class="tab" data-tab="book">📖 Sưu tập</button>
+      </div>
+      <div class="tab-body" id="tab-body"></div>
+      <div class="panel-foot" id="go-row">
+        <button class="btn big go" id="b-go">⛏️ Đi đào!</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TẠM DỪNG -->
+  <section id="pause" class="modal hidden">
+    <div class="panel small">
+      <h2>Tạm dừng</h2>
+      <button class="btn big" id="b-resume">▶ Chơi tiếp</button>
+      <button class="btn" id="b-sound2">🔊 Âm thanh</button>
+      <button class="btn" id="b-help">❓ Cách chơi</button>
+      <button class="btn ghost" id="b-quit">🏠 Màn hình chính</button>
+    </div>
+  </section>
+
+  <!-- HỘP THOẠI -->
+  <section id="dialog" class="modal hidden">
+    <div class="panel small">
+      <div id="dialog-body"></div>
+      <div class="row" id="dialog-btns"></div>
+    </div>
+  </section>
+
+  <script src="js/data.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/bosses.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

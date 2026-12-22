@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Mèo Mun Đột Nhập</title>
+  <meta name="claude:search" content="Trò chơi giải đố lén lút theo lượt: điều khiển chú mèo đen lẻn qua các màn chơi nhìn từ trên xuống để lấy cá rồi về ổ mà không bị kẻ canh nhìn thấy. Đồ hoạ ban đêm vẽ bằng canvas với đèn pin, đèn lồng, nhân vật dễ thương. Kiểu stealth puzzle như Hitman GO, có 60 màn, kỹ năng mèo, gợi ý và lùi bước.">
+  <meta name="description" content="Giải đố lén lút theo lượt cho bé 7–12 tuổi và gia đình: chú mèo mun lẻn qua 60 màn ở 5 khu từ Nhà Bà Tư, Chợ Đêm, Bến Cá, Tàu Cá tới Dinh Bá Hộ để lấy cá mà không bị phát hiện. 8 loại kẻ canh, 6 kỹ năng mèo, 5 trùm, sưu tập 27 vòng cổ, nút Gợi ý khi bí. Tiến trình tự lưu.">
+  <meta name="theme-color" content="#151a3a">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- MÀN HÌNH TIÊU ĐỀ -->
+    <section id="scr-title" class="screen active">
+      <canvas id="bgcv"></canvas>
+      <div class="title-box">
+        <h1 class="logo"><span>Mèo Mun</span><b>Đột Nhập</b></h1>
+        <p class="tagline">Lẻn vào, lấy cá, đừng để ai thấy!</p>
+        <div class="menu">
+          <button class="btn big" id="b-continue">▶ Chơi tiếp</button>
+          <button class="btn" id="b-levels">🗺️ Chọn màn</button>
+          <button class="btn" id="b-shop">🎀 Tủ đồ</button>
+          <button class="btn" id="b-settings">⚙️ Cài đặt</button>
+        </div>
+        <div class="stats" id="title-stats"></div>
+      </div>
+    </section>
+
+    <!-- CHỌN MÀN -->
+    <section id="scr-map" class="screen">
+      <canvas class="bg2" id="mapcv"></canvas>
+      <div class="topbar">
+        <button class="btn icon" id="b-map-back" aria-label="Quay lại">←</button>
+        <div class="tb-title">Chọn màn</div>
+        <div class="tb-stats" id="map-stats"></div>
+      </div>
+      <div class="zone-tabs" id="zone-tabs"></div>
+      <div class="zone-head" id="zone-head"></div>
+      <div class="level-grid" id="level-grid"></div>
+    </section>
+
+    <!-- TỦ ĐỒ -->
+    <section id="scr-shop" class="screen">
+      <canvas class="bg2" id="shopbg"></canvas>
+      <div class="topbar">
+        <button class="btn icon" id="b-shop-back" aria-label="Quay lại">←</button>
+        <div class="tb-title">Tủ đồ của Mun</div>
+        <div class="tb-stats" id="shop-stats"></div>
+      </div>
+      <div class="shop-body">
+        <canvas id="shopcv" width="200" height="200"></canvas>
+        <div class="shop-lists">
+          <h3>Mũ (mua bằng cá nhỏ)</h3>
+          <div class="chips" id="hat-list"></div>
+          <h3>Vòng cổ (tìm trong các màn)</h3>
+          <div class="chips" id="collar-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHƠI -->
+    <section id="scr-game" class="screen">
+      <header id="hud">
+        <button class="btn icon" id="b-pause" aria-label="Tạm dừng">☰</button>
+        <div class="hud-mid">
+          <div id="hud-name">Màn 1</div>
+          <div id="hud-info"></div>
+        </div>
+        <button class="btn icon" id="b-undo" aria-label="Lùi lại" title="Lùi lại (Z)">↶</button>
+        <button class="btn icon" id="b-restart" aria-label="Chơi lại" title="Chơi lại (R)">⟳</button>
+        <button class="btn icon hint" id="b-hint" aria-label="Gợi ý" title="Gợi ý (H)">💡</button>
+      </header>
+      <div id="stage">
+        <canvas id="cv"></canvas>
+        <div id="toast"></div>
+      </div>
+      <div class="pad" id="pad-move">
+        <div class="dpad">
+          <button class="dp up" data-a="U" aria-label="Lên">▲</button>
+          <button class="dp left" data-a="L" aria-label="Trái">◀</button>
+          <button class="dp mid" data-a="W" aria-label="Chờ">⏸<small>Chờ</small></button>
+          <button class="dp right" data-a="R" aria-label="Phải">▶</button>
+          <button class="dp down" data-a="D" aria-label="Xuống">▼</button>
+        </div>
+      </div>
+      <div class="pad" id="pad-skill"></div>
+    </section>
+
+    <div id="modal" class="modal"><div class="card" id="modal-card"></div></div>
+  </div>
+
+  <script src="js/core.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

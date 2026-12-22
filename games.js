@@ -308,5 +308,33 @@ window.GAMES = [
     "icon": "🍎",
     "color": "#43a047",
     "cover": "vuon-trai-cay-ba-mau/cover.jpg"
+  },
+  {
+    "slug": "meo-mun-dot-nhap",
+    "url": "meo-mun-dot-nhap/",
+    "title": "Mèo Mun Đột Nhập",
+    "description": "Giải đố lén lút theo lượt cho bé 7–12 tuổi và gia đình: mèo Mun lẻn qua 60 màn ở 5 khu từ Nhà Bà Tư, Chợ Đêm, Bến Cá, Tàu Cá tới Dinh Bá Hộ để lấy cá mà không bị phát hiện. 8 loại kẻ canh, 6 kỹ năng mèo, 5 trùm, 27 vòng cổ và 6 mũ, nút Gợi ý khi bí, lùi bước không giới hạn. Tiến trình tự lưu.",
+    "tags": [
+      "Giải đố",
+      "Lén lút",
+      "Trẻ em"
+    ],
+    "icon": "🐱",
+    "color": "#1b2348",
+    "cover": "meo-mun-dot-nhap/cover.jpg"
+  },
+  {
+    "slug": "tho-mo-dao-sau",
+    "url": "tho-mo-dao-sau/",
+    "title": "Thợ Mỏ Đào Sâu",
+    "description": "Đào mỏ cho bé 4–6 tuổi: lái xe khoan chibi đào sâu 1.000 m qua 5 tầng từ Đất Nâu, Đá Xám, Pha Lê, Dung Nham tới Lõi Kỳ Diệu. Gom 20 loại khoáng, nâng cấp 6 bộ phận × 8 cấp, né đá rơi và túi khí, hạ 5 trùm dễ thương, mở 4 trang phục. Có nút Về nhà, thang máy, tiến trình tự lưu.",
+    "tags": [
+      "Đào mỏ",
+      "Phiêu lưu",
+      "Trẻ em"
+    ],
+    "icon": "⛏️",
+    "color": "#8a5530",
+    "cover": "tho-mo-dao-sau/cover.jpg"
   }
 ];
