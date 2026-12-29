@@ -336,5 +336,19 @@ window.GAMES = [
     "icon": "⛏️",
     "color": "#8a5530",
     "cover": "tho-mo-dao-sau/cover.jpg"
+  },
+  {
+    "slug": "chien-tuyen-ngan-nam",
+    "url": "chien-tuyen-ngan-nam/",
+    "title": "Chiến Tuyến Ngàn Năm",
+    "description": "Chiến thuật đẩy đường kiểu Age of War cho bé 7–12 tuổi và gia đình: luyện 30 loại quân qua 5 thời đại từ Đồ Đá, Đồ Đồng, Phong Kiến, Thuốc Súng tới Tương Lai. 40 trận, 5 trùm, 10 thử thách, 20 tháp, 12 phép, Học Viện nâng cấp, Sinh Tồn tiến hoá. Nhạc nền hào hùng riêng từng thời đại, có Auto, Dễ/Thường/Khó, tiến trình tự lưu.",
+    "tags": [
+      "Chiến thuật",
+      "Hành động",
+      "Trẻ em"
+    ],
+    "icon": "🛡️",
+    "color": "#5a3a1a",
+    "cover": "chien-tuyen-ngan-nam/cover.jpg"
   }
 ];

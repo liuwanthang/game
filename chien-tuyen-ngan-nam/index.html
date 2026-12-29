@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Chiến Tuyến Ngàn Năm</title>
+  <meta name="description" content="Chiến thuật đẩy đường kiểu Age of War cho bé 7–12 tuổi và gia đình: luyện 30 loại quân qua 5 thời đại từ Đồ Đá, Đồ Đồng, Phong Kiến, Thuốc Súng tới Tương Lai. 40 trận chiến dịch, 5 trùm, 10 thử thách, 20 tháp, 12 phép, Học Viện nâng cấp, chế độ Sinh Tồn tiến hoá. Nhạc nền hào hùng riêng từng thời đại, có Auto, Dễ/Thường/Khó, tiến trình tự lưu.">
+  <meta name="theme-color" content="#1a1208">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <!-- KHUNG CHIẾN TRƯỜNG -->
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="hud" class="hidden">
+      <div class="hl">
+        <button id="bPause" class="ib" aria-label="Tạm dừng">⏸️</button>
+        <div class="chip gold">🪙 <b id="hGold">0</b><small id="hInc"></small></div>
+      </div>
+      <div class="hc"><span id="hObj">0:00</span></div>
+      <div class="hr">
+        <button id="bAuto" class="ib tg" aria-label="Tự động">🤖<span>Auto</span></button>
+        <button id="bSpeed" class="ib tg" aria-label="Tốc độ">⏩<span id="hSpd">x1</span></button>
+      </div>
+    </div>
+    <div id="banner"></div>
+    <div id="tip" class="hidden"></div>
+    <div id="info" class="hidden"></div>
+  </div>
+  <!-- BẢNG ĐIỀU KHIỂN DƯỚI -->
+  <div id="panel" class="hidden">
+    <div id="gUnits" class="grp units"></div>
+    <div id="gTower" class="grp tower hidden"></div>
+    <div id="gEco" class="grp eco"></div>
+    <div id="gSpells" class="grp spells"></div>
+  </div>
+</div>
+
+<!-- MÀN HÌNH CHÍNH -->
+<div id="sTitle" class="scr">
+  <div class="title-box">
+    <div class="logo"><span class="l1">Chiến Tuyến</span><span class="l2">Ngàn Năm</span></div>
+    <div class="sub">Dẫn dắt bộ tộc vượt 5 thời đại: Đồ Đá → Đồ Đồng → Phong Kiến → Thuốc Súng → Tương Lai</div>
+    <div class="menu">
+      <button class="btn big gold" data-go="map">⚔️ Chiến Dịch</button>
+      <button class="btn" data-go="survival" id="mSurv">♾️ Sinh Tồn</button>
+      <button class="btn" data-go="academy">🏛️ Học Viện</button>
+      <button class="btn" data-go="settings">⚙️ Cài Đặt</button>
+      <button class="btn" data-go="help">📖 Hướng Dẫn</button>
+    </div>
+    <div class="foot" id="titleFoot"></div>
+  </div>
+</div>
+
+<!-- BẢN ĐỒ CHIẾN DỊCH -->
+<div id="sMap" class="scr hidden">
+  <div class="topbar">
+    <button class="btn sm" data-go="title">◀ Về</button>
+    <div class="ttl" id="mapTitle">Chiến Dịch</div>
+    <div class="chip gem">💎 <b class="gems">0</b></div>
+  </div>
+  <div id="eraTabs" class="tabs"></div>
+  <div id="mapBody" class="mapbody">
+    <div id="mapIntro" class="intro"></div>
+    <div id="mapNodes" class="nodes"></div>
+    <div id="mapChal" class="chals"></div>
+  </div>
+  <div class="botbar">
+    <button class="btn" data-go="academy">🏛️ Học Viện</button>
+    <button class="btn" data-go="survival" id="mSurv2">♾️ Sinh Tồn</button>
+  </div>
+</div>
+
+<!-- HỌC VIỆN -->
+<div id="sAcademy" class="scr hidden">
+  <div class="topbar">
+    <button class="btn sm" data-go="back">◀ Về</button>
+    <div class="ttl">🏛️ Học Viện</div>
+    <div class="chip gem">💎 <b class="gems">0</b></div>
+  </div>
+  <div class="hint">Dùng 💎 ngọc thắng trận để nâng cấp vĩnh viễn. Thua trận cũng được chút ngọc, đánh lại trận cũ để kiếm thêm.</div>
+  <div id="upGrid" class="upgrid"></div>
+</div>
+
+<!-- CÀI ĐẶT -->
+<div id="sSettings" class="scr hidden">
+  <div class="topbar">
+    <button class="btn sm" data-go="back">◀ Về</button>
+    <div class="ttl">⚙️ Cài Đặt</div>
+    <div></div>
+  </div>
+  <div class="panelbox">
+    <div class="row"><label>Độ khó</label><div class="seg" id="segDiff"></div></div>
+    <div class="hint" id="diffHint"></div>
+    <div class="row"><label>🎵 Nhạc nền</label><input type="range" id="volM" min="0" max="100"></div>
+    <div class="row"><label>🔊 Âm thanh</label><input type="range" id="volS" min="0" max="100"></div>
+    <div class="row"><label>Xoá tiến trình</label><button class="btn sm red" id="bReset">🗑️ Xoá</button></div>
+  </div>
+</div>
+
+<!-- HƯỚNG DẪN -->
+<div id="sHelp" class="scr hidden">
+  <div class="topbar">
+    <button class="btn sm" data-go="back">◀ Về</button>
+    <div class="ttl">📖 Hướng Dẫn</div>
+    <div></div>
+  </div>
+  <div class="panelbox help">
+    <p><b>Mục tiêu:</b> phá thành địch ở bên phải, giữ thành ta bên trái.</p>
+    <p><b>Luyện quân:</b> bấm vào hình quân ở thanh dưới (phím <kbd>1</kbd>–<kbd>6</kbd>). Quân tự tiến lên đánh. Giữ lâu vào nút để xem thông tin.</p>
+    <p><b>Khắc chế:</b> Bộ binh thắng Kỵ binh · Kỵ binh thắng Tầm xa và Công thành · Tầm xa thắng Bộ binh · Khiên chịu tên đạn giỏi · Công thành phá Khiên và phá thành rất mạnh.</p>
+    <p><b>🏰 Tháp</b> (phím <kbd>T</kbd>): xây trên thành để bắn quân địch đến gần. Bấm vào ô tháp để xây, nâng cấp hoặc bán.</p>
+    <p><b>⛏️ Khai Mỏ</b> (<kbd>M</kbd>): tăng vàng mỗi giây. <b>⚔️ Luyện Binh</b> (<kbd>L</kbd>): quân luyện sau đó khoẻ hơn 15%.</p>
+    <p><b>Phép thuật</b> (<kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd>): chọn trước trận, dùng xong phải chờ hồi.</p>
+    <p><b>Trùm:</b> khi trùm còn sống, thành địch có khiên không thể phá. Hạ trùm trước!</p>
+    <p><b>Đợt tấn công lớn:</b> nghe tiếng tù và là địch kéo đến rất đông. Giữ vàng và phép để chống đỡ.</p>
+    <p><b>Kéo dài trận:</b> địch giàu dần theo thời gian, nên hãy tấn công khi có cơ hội.</p>
+    <p><b>🤖 Auto</b> (<kbd>A</kbd>): máy chơi thay bạn, nhưng không khéo bằng bạn đâu. <b>⏩</b> (<kbd>F</kbd>) tăng tốc x2.</p>
+    <p><b>Máy tính:</b> kéo chuột hoặc phím ← → để nhìn chiến trường, chạm thanh bản đồ nhỏ để nhảy tới. <b>Điện thoại:</b> vuốt màn hình. Xoay ngang để thấy rộng hơn.</p>
+    <p><b>Sinh Tồn:</b> trụ càng lâu càng tốt. Hạ địch lấy kinh nghiệm để <b>Tiến hoá</b> (<kbd>V</kbd>) lên thời đại mới.</p>
+  </div>
+</div>
+
+<!-- CỬA SỔ NỔI -->
+<div id="modal" class="modal hidden"><div class="mbox" id="mbox"></div></div>
+
+<script src="js/data.js"></script>
+<script src="js/logic.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/scene-gfx.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
