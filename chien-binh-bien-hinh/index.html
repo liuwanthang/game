@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Chiến Binh Biến Hình</title>
+<meta name="claude:search" content="Game bắn súng nhìn từ trên xuống: robot biến hình thành xe đua, xe tải, phi cơ, xe tăng, hạ quân địch để nạp vạch cam và hoá robot khổng lồ đánh trùm. Hai phe Hộ Vệ và Hắc Giáp, 22 màn, chơi bằng bàn phím, chuột hoặc cảm ứng. Đồ hoạ Canvas tự vẽ, phong cách thành phố neon và căn cứ robot.">
+<meta name="description" content="Bắn súng nhìn từ trên xuống cho bé 7–12 tuổi và gia đình: robot biến hình thành xe đua, xe tải, phi cơ, xe tăng. Hạ địch nạp đầy vạch cam để hoá Robot Khổng Lồ và vào trận chung kết. Hai phe Hộ Vệ và Hắc Giáp, 22 màn, 10 loại địch, 6 trùm, 16 nâng cấp và kỹ năng, có nút Tự bắn. Tiến trình tự lưu.">
+<meta name="theme-color" content="#0d1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<!-- Nút điều khiển trong trận -->
+<div id="gameUi" style="display:none">
+  <button id="bPause" class="gbtn pause" aria-label="Tạm dừng">❚❚</button>
+  <div id="pad">
+    <button id="bAuto" class="gbtn auto"></button>
+    <button id="bS2" class="gbtn skill"></button>
+    <button id="bS1" class="gbtn skill"></button>
+    <button id="bTrans" class="gbtn trans"></button>
+  </div>
+</div>
+
+<!-- Lớp menu -->
+<div id="ov" class="ov"></div>
+
+<noscript>Trò chơi cần bật JavaScript.</noscript>
+<script src="js/data.js"></script>
+<script src="js/save.js"></script>
+<script src="js/level.js"></script>
+<script src="js/logic.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/render.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/input.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

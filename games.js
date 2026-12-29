@@ -338,6 +338,20 @@ window.GAMES = [
     "cover": "tho-mo-dao-sau/cover.jpg"
   },
   {
+    "slug": "chien-binh-bien-hinh",
+    "url": "chien-binh-bien-hinh/",
+    "title": "Chiến Binh Biến Hình",
+    "description": "Bắn súng nhìn từ trên xuống cho bé 7–12 tuổi và gia đình: robot biến hình thành Xe Đua, Xe Tải, Phi Cơ, Xe Tăng. Hạ địch nạp đầy vạch cam để hoá Robot Khổng Lồ và vào trận chung kết của mỗi màn. 2 phe Hộ Vệ (Lõi Sáng hồi sinh) và Hắc Giáp (phá Xiềng Điều Khiển, lật đổ Chúa Tể), 22 màn, 10 loại địch, 6 trùm, 16 nâng cấp và kỹ năng, nút Tự bắn, Dễ/Thường/Khó. Tiến trình tự lưu.",
+    "tags": [
+      "Bắn súng",
+      "Hành động",
+      "Trẻ em"
+    ],
+    "icon": "🤖",
+    "color": "#1a2140",
+    "cover": "chien-binh-bien-hinh/cover.jpg"
+  },
+  {
     "slug": "chien-tuyen-ngan-nam",
     "url": "chien-tuyen-ngan-nam/",
     "title": "Chiến Tuyến Ngàn Năm",
