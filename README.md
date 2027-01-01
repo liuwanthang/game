@@ -103,5 +103,5 @@ Khi dán link lên Facebook, Zalo hay Messenger, các trang này lấy ảnh và
 - Game nên dùng đường dẫn tương đối (`img/a.png`, không dùng `/img/a.png`) để chạy đúng trong thư mục con.
 - Các game cùng tên miền nên dùng chung `localStorage`. Đặt khoá lưu có tiền tố riêng cho từng game (như `dts_` của Sinh Tồn) để không ghi đè nhau.
 - Thư mục bắt đầu bằng `.` hoặc `_`, cùng `dist/`, `node_modules/`, `functions/`, không được tính là game.
-- Game có file `_headers` riêng (viết đường dẫn như khi game nằm ở gốc, ví dụ `/sw.js`) thì build tự gộp vào `_headers` chung, vì Cloudflare chỉ đọc file ở thư mục gốc. Các file `README.md`, `game.json`, `_headers` trong thư mục game không được đưa lên web.
+- Game có file `_headers` riêng (viết đường dẫn như khi game nằm ở gốc, ví dụ `/sw.js`) thì build tự gộp vào `_headers` chung, vì Cloudflare chỉ đọc file ở thư mục gốc. Quy tắc chỉ ghi `Cache-Control: no-cache` được bỏ qua vì trùng với mặc định của Cloudflare (file `_headers` chung chỉ được tối đa 100 quy tắc). Các file `README.md`, `game.json`, `_headers` trong thư mục game không được đưa lên web.
   -trigger build

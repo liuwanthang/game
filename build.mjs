@@ -28,6 +28,11 @@ const JUNK = new Set(['.DS_Store', 'Thumbs.db', 'desktop.ini', 'game.json', '_he
 
 // Cloudflare chỉ đọc _headers ở thư mục gốc, nên gộp _headers của từng game vào đó
 // và thêm tiền tố /<thư-mục-game> cho mỗi đường dẫn.
+// Cloudflare chỉ cho tối đa 100 quy tắc trong _headers (quá là deploy lỗi 100324), nên bỏ các quy tắc
+// chỉ ghi "Cache-Control: no-cache": mặc định Cloudflare đã trả "public, max-age=0, must-revalidate",
+// trình duyệt cũng luôn hỏi lại server trước khi dùng bản cũ.
+const MAX_HEADER_RULES = 100;
+const isDefaultCache = (b) => b.headers.every((h) => /^\s*cache-control\s*:\s*no-cache\s*$/i.test(h));
 function gameHeaders(slug) {
   const file = path.join(ROOT, slug, '_headers');
   if (!fs.existsSync(file)) return '';
@@ -37,8 +42,10 @@ function gameHeaders(slug) {
     if (line.startsWith('/')) blocks.push({ url: line.trim(), headers: [] });
     else if (/^\s+\S/.test(line) && blocks.length) blocks.at(-1).headers.push(line.trimEnd());
   }
+  const kept = blocks.filter((b) => !isDefaultCache(b));
+  if (!kept.length) return '';
   const out = [`# ${slug}/_headers`];
-  for (const b of blocks) {
+  for (const b of kept) {
     const urls = [`/${slug}${b.url}`];
     // index.html được phục vụ ở địa chỉ thư mục (/game/), nên áp dụng cho cả hai
     if (b.url.endsWith('/index.html')) urls.push(`/${slug}${b.url.slice(0, -'index.html'.length)}`);
@@ -139,7 +146,15 @@ for (const slug of slugs) {
   const h = gameHeaders(slug);
   if (h) headers.push(h);
 }
-if (headers.length) fs.writeFileSync(path.join(OUT, '_headers'), headers.join('\n'));
+if (headers.length) {
+  const text = headers.join('\n');
+  const rules = text.split('\n').filter((l) => /^(\/|https?:\/\/)/.test(l)).length;
+  if (rules > MAX_HEADER_RULES) {
+    console.error(`❌ _headers có ${rules} quy tắc, Cloudflare chỉ cho tối đa ${MAX_HEADER_RULES}. Hãy gộp bớt bằng dấu *, ví dụ /js/*.`);
+    process.exit(1);
+  }
+  fs.writeFileSync(path.join(OUT, '_headers'), text);
+}
 
 // ── Thẻ chia sẻ (Facebook, Zalo, Messenger, Threads…) + sitemap ──────────────
 // Ảnh chia sẻ: og.jpg 1200×630 trong thư mục game (tạo bằng: node _tools/make-og.mjs),
