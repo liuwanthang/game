@@ -364,5 +364,19 @@ window.GAMES = [
     "icon": "🛡️",
     "color": "#5a3a1a",
     "cover": "chien-tuyen-ngan-nam/cover.jpg"
+  },
+  {
+    "slug": "bep-nha-viet",
+    "url": "bep-nha-viet/",
+    "title": "Bếp Nhà Việt",
+    "description": "Mô phỏng nấu ăn theo công thức thật cho người lớn: 50 món Việt chia theo bữa sáng, trưa, tối, ăn vặt & chè. Rửa, thái, băm, ướp, nêm, phi thơm, xào, kho, ninh trong căn bếp có bồn rửa, thớt, bếp ga, nồi chảo; đồng hồ chạy theo thời gian nấu thật. 12 mâm cơm, thử thách Bếp trưởng hằng ngày, gợi ý và tự làm bước. Tiến trình tự lưu.",
+    "tags": [
+      "Nấu ăn",
+      "Mô phỏng",
+      "Người lớn"
+    ],
+    "icon": "🍲",
+    "color": "#8a4a22",
+    "cover": "bep-nha-viet/cover.jpg"
   }
 ];

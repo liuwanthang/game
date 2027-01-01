@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Bếp Nhà Việt</title>
+  <meta name="claude:search" content="Game mô phỏng nấu ăn kiểu Cooking Mama với 50 món Việt nấu theo công thức thật. Người chơi rửa, thái, băm, ướp, nêm, phi thơm, xào, kho, ninh trong căn bếp vẽ tay có bồn rửa, thớt, bếp ga và nồi chảo, chọn bữa sáng, trưa, tối hay ăn vặt. Có đồng hồ thời gian nấu thật, mâm cơm 3 món và thử thách mỗi ngày.">
+  <meta name="description" content="Mô phỏng nấu ăn theo công thức thật cho người lớn: 50 món Việt cho bữa sáng, trưa, tối và ăn vặt. Rửa, thái, băm, ướp, phi thơm, xào, kho, ninh trong căn bếp có bồn rửa, thớt, bếp ga, nồi chảo; đồng hồ chạy theo thời gian nấu thật. 12 mâm cơm, thử thách Bếp trưởng hằng ngày, gợi ý và tự làm bước, tiến trình tự lưu.">
+  <meta name="theme-color" content="#3a2414">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="cv"></canvas>
+
+  <!-- MÀN HÌNH TIÊU ĐỀ -->
+  <div id="title" class="screen">
+    <div class="tbox">
+      <div class="logo"><span class="l1">Bếp Nhà</span><span class="l2">Việt</span></div>
+      <p class="sub">Nấu 50 món Việt theo công thức thật</p>
+      <div class="tbtns">
+        <button class="btn big red" id="bPlay">🍳 Vào bếp</button>
+        <button class="btn" id="bMam">🍱 Mâm cơm</button>
+        <button class="btn" id="bDaily">👨‍🍳 Thử thách hôm nay</button>
+        <button class="btn ghost" id="bHow">❓ Cách chơi</button>
+      </div>
+      <p class="rank" id="tRank"></p>
+    </div>
+  </div>
+
+  <!-- THỰC ĐƠN -->
+  <div id="menu" class="screen hidden">
+    <div class="mtop">
+      <button class="ib" id="mBack" aria-label="Về">⬅</button>
+      <div class="mtitle"><b id="mRank">Phụ bếp</b><small id="mStars">⭐ 0/150</small></div>
+      <button class="ib" id="mSound" aria-label="Âm thanh">🔊</button>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <!-- CÔNG THỨC -->
+  <div id="recipe" class="modal hidden"><div class="card" id="recipeCard"></div></div>
+
+  <!-- GIAO DIỆN KHI NẤU -->
+  <div id="hud" class="hidden">
+    <div id="hudTop">
+      <button class="ib" id="hPause" aria-label="Tạm dừng">⏸</button>
+      <div class="hmid">
+        <div class="hname" id="hName"></div>
+        <div class="hbar"><i id="hProg"></i></div>
+      </div>
+      <div class="hclock" id="hClock" title="Thời gian nấu thật">⏱ 0:00</div>
+      <button class="ib" id="hBook" aria-label="Công thức">📖</button>
+    </div>
+    <div id="instr">
+      <div class="ist"><span id="iNum">1</span><b id="iText"></b></div>
+      <div class="ilab" id="iLab"></div>
+    </div>
+    <div id="actbar">
+      <div class="tools">
+        <button class="tb" id="tHint">💡<span>Gợi ý</span></button>
+        <button class="tb" id="tAuto">🤖<span>Tự làm</span></button>
+      </div>
+      <div class="acts" id="acts"></div>
+    </div>
+    <div id="demoBar" class="hidden"><span>👀 Đang xem mẫu</span><button class="btn small" id="dSpeed">x1</button><button class="btn small" id="dExit">Thoát</button></div>
+  </div>
+
+  <div id="toasts"></div>
+  <div id="modal" class="modal hidden"><div class="card" id="modalCard"></div></div>
+</div>
+<script src="js/config.js"></script>
+<script src="js/recipes.js"></script>
+<script src="js/steps.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/stepdraw.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
