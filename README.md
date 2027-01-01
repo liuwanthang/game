@@ -1,3 +1,5 @@
+#force build
+
 # Trò Chơi
 
 Website liệt kê các game HTML, bấm vào là chơi ngay trên trình duyệt.
@@ -53,11 +55,11 @@ Rồi mở http://localhost:8787. Hoặc mở thẳng file `index.html` bằng t
 
 **Cách đang chạy:** game.endfa.vn là một **Cloudflare Worker tên `game`** (Workers Builds, nối với repo GitHub này), không phải dự án Pages.
 
-| Mục trong Settings → Build | Giá trị |
-|---|---|
-| Build command | `node build.mjs` |
-| Deploy command | `npx wrangler deploy` |
-| Root directory | `/` |
+| Mục trong Settings → Build | Giá trị               |
+| -------------------------- | --------------------- |
+| Build command              | `node build.mjs`      |
+| Deploy command             | `npx wrangler deploy` |
+| Root directory             | `/`                   |
 
 File [`wrangler.jsonc`](wrangler.jsonc) bảo `wrangler` chỉ đưa thư mục `dist/` lên web. Thiếu file này, `wrangler` sẽ tự đoán và đưa **cả thư mục gốc** lên: lộ mã nguồn `_src/`, đồng thời mất thẻ og, sitemap, `_headers` và mã Web Analytics. Trường `name` trong file phải trùng tên Worker trên dashboard.
 
